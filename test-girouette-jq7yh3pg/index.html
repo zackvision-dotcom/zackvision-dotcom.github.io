@@ -28,11 +28,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card b{display:block;font-size:30px}
 .toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#1d1626cc;padding:10px 16px;border-radius:12px;font-weight:800;max-width:80vw;text-align:center;pointer-events:none;transition:opacity .3s}
 @keyframes spin{to{transform:rotate(360deg)}}
+#sh{white-space:nowrap}#fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:calc(100vw - 330px)}
+@media (max-width:600px){#fl{display:none}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div class="hud"><span class="hearts" id="hp"></span><span id="sh">✦ 0</span><span id="fl"></span></div>
+<div class="hud"><span class="hearts" id="hp"></span><span id="sh">✦ 0</span><span id="vw" style="white-space:nowrap;color:#e9b44c">Vue N</span><span id="fl"></span></div>
 <div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div>
 <div class="btn" id="ba">⚔</div><div class="btn" id="bj">⤒</div>
 <div class="btn" id="rl" title="Q">⟲</div><div class="btn" id="rr" title="E">⟳</div>
@@ -166,7 +168,7 @@ function nextFloor() {
   $('pick').hidden = false;
 }
 function newRun() { Object.assign(UP, { dj: false, dmg: 1, speed: 6, maxJ: 1 }); P.max = 5; P.hp = 5; P.inv = 0; floor = 0; run = { shards: 0, kills: 0, t0: performance.now() }; loadFloor(0); state = 'play'; $('title').hidden = $('end').hidden = $('pick').hidden = true; }
-function hud() { $('hp').textContent = '♥'.repeat(Math.max(0, P.hp)) + '♡'.repeat(Math.max(0, P.max - P.hp)); $('sh').textContent = '✦ ' + run.shards; }
+function hud() { $('hp').textContent = '♥'.repeat(Math.max(0, P.hp)) + '♡'.repeat(Math.max(0, P.max - P.hp)); $('sh').textContent = '✦ ' + run.shards; $('vw').textContent = 'Vue ' + 'NESO'[view]; }
 let tt = 0; function toast(t, ms) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => e.style.opacity = 0, ms || 1800); }
 
 /* ---------------- drawing (true 3D rotation of the boxes around Lina) ---------------- */

@@ -257,7 +257,7 @@ function update(dt) {
       const inFront = UP.spin ? Math.abs(du) < range : du * P.face > -.3 && Math.abs(du) < range;
       if (!inFront || Math.abs(toD(ep.x, ep.z, view) - d) > 1.8 || !(ep.y < P.y + PH + .6 && ep.y + 1 > P.y - .6)) continue;
       e.hp -= UP.dmg * (fin ? 2 + UP.fin : 1); e.hurt = .08; hit++;
-      const ax = e.axis === 'x' ? c : s; if (Math.abs(ax) > .5) e.kbv = Math.sign(du || P.face) * (fin ? 9 : 4) / ax;
+      const ax = e.axis === 'x' ? c : s; if (Math.abs(ax) > .5) e.kbv = Math.sign(du || P.face) * (fin ? 9 : 2) / ax;
       if (e.type === 'mite') { e.charge = 0; e.warn = 0; } if (e.type === 'crow') { e.dv = 0; e.dd = 0; }
       for (let i = 0; i < 8; i++) spawn(ep.x, ep.z, ep.y + .5, 'ink', P.face);
       if (!P.on && P.vy < 2 && ep.y < P.y) pogo = true;
@@ -282,7 +282,7 @@ function update(dt) {
       if (e.dv) { e.dv += dt / .9; e.dd = e.dmax * Math.sin(Math.PI * Math.min(1, e.dv)); if (e.dv >= 1) { e.dv = 0; e.dd = 0; e.diveT = rnd(2.5, 3.5); e.cried = false; } } }
     if (e.t < e.min) { e.t = e.min; e.dir = 1; e.charge = 0; } if (e.t > e.max) { e.t = e.max; e.dir = -1; e.charge = 0; }
     ep = entPos(e); eu = toU(ep.x, ep.z, view);
-    if (P.inv <= 0 && P.dash <= 0 && Math.abs(eu - u) < .8 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2 && ep.y < P.y + PH && ep.y + .9 > P.y) { hurt(1); P.vy = 8; P.vu = (u < eu ? -1 : 1) * 7; e.charge = 0; e.warn = 0; e.cool = 1.2; if (Math.abs(ax) > .5) e.kbv = Math.sign(eu - u || 1) * 5 / ax; e.dir = -e.dir; } }
+    if (P.inv <= 0 && P.dash <= 0 && Math.abs(eu - u) < .8 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2 && ep.y < P.y + PH && ep.y + .9 > P.y) { hurt(1); P.vy = 8; P.vu = (u < eu ? -1 : 1) * 7; e.charge = 0; e.warn = 0; e.cool = 1.2; if (e.type === 'crow') { e.dv = 0; e.dd = 0; e.diveT = rnd(2.5, 3.5); e.cried = false; } if (Math.abs(ax) > .5) e.kbv = Math.sign(eu - u || 1) * 5 / ax; e.dir = -e.dir; } }
   const mag = .7 + UP.mag * .8;
   for (const sh of shards) if (!sh.got) { const su = toU(sh.x, sh.z, view); if (Math.abs(su - u) < mag && Math.abs(sh.y + .3 - (P.y + .8)) < 1 + UP.mag * .4) { sh.got = true; run.shards += combo.n >= 5 ? 2 : 1; addScore(50); for (let i = 0; i < 6; i++) spawn(sh.x, sh.z, sh.y + .3, 'gold'); sfx('coin'); chal(); } }
   const xu = toU(exitP.x, exitP.z, view); if (Math.abs(xu - u) < .8 && Math.abs(exitP.y - P.y) < 1.2) nextFloor();

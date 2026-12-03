@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Girouette — la tour qui tourne</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#2b2135;--paper:#f3e7d3;--rust:#c8553d;--teal:#2f8f83;--gold:#e9b44c}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1626;color:var(--paper);font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;font-weight:800;font-size:18px;text-shadow:0 2px 0 #0008;pointer-events:none}
+.hud .hearts{letter-spacing:2px;color:#ff6b6b}
+.btn{position:fixed;width:64px;height:64px;border-radius:50%;background:#f3e7d322;border:2px solid #f3e7d366;color:var(--paper);font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;touch-action:none}
+.btn:active,.btn.on{background:#f3e7d355}
+#bl{left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+#br{left:calc(92px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+#bj{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:76px;height:76px}
+#ba{right:calc(104px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
+#rl{right:calc(96px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));background:#2f8f8344;border-color:#7fd6c9}
+#rr{right:calc(18px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));background:#2f8f8344;border-color:#7fd6c9}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1d1626e6;text-align:center;padding:20px}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:clamp(34px,7vw,64px);letter-spacing:1px;color:var(--gold);text-shadow:3px 3px 0 var(--rust)}
+.ov p{margin:0;max-width:560px;opacity:.9;line-height:1.35}
+.ov button{font:inherit;font-weight:900;font-size:20px;padding:12px 28px;border-radius:14px;border:0;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--rust)}
+.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.card{width:150px;padding:14px;border-radius:14px;background:var(--paper);color:var(--ink);font-weight:800;box-shadow:0 4px 0 var(--rust)}
+.card b{display:block;font-size:30px}
+.toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#1d1626cc;padding:10px 16px;border-radius:12px;font-weight:800;max-width:80vw;text-align:center;pointer-events:none;transition:opacity .3s}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud"><span class="hearts" id="hp"></span><span id="sh">✦ 0</span><span id="fl"></span></div>
+<div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div>
+<div class="btn" id="ba">⚔</div><div class="btn" id="bj">⤒</div>
+<div class="btn" id="rl" title="Q">⟲</div><div class="btn" id="rr" title="E">⟳</div>
+<div class="toast" id="toast" style="opacity:0"></div>
+<div class="ov" id="title"><h1>Girouette</h1><p>La tour de papier tourne au vent. Lina, la cartographe, peut la faire pivoter : ce qui est loin en profondeur s'aligne quand on tourne. Grimpe les 3 étages.</p><p style="font-size:14px;opacity:.7">◀ ▶ marcher · ⤒ sauter · ⚔ boussole-lame · ⟲ ⟳ faire pivoter la tour<br>Clavier : flèches / A D, Espace, J, Q / E</p><button id="go">Jouer</button></div>
+<div class="ov" id="pick" hidden><h1 style="font-size:36px">Étage franchi !</h1><p>Choisis une faveur du vent :</p><div class="cards" id="cards"></div></div>
+<div class="ov" id="end" hidden><h1 id="endT">Emportée par le vent</h1><p id="endP"></p><button id="again">Recommencer</button></div>
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, S = 40;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; S = Math.max(30, Math.min(52, Math.min(W / 18, H / 10))); }
+addEventListener('resize', resize); resize();
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------------- levels: boxes [x, z, y, w, d, h, kind] ; y is UP ; units = tiles ---------------- */
+// kind: 0 stone, 1 wood, 2 paper, 3 brass. Enemies: [boxIndex, axis 'x'|'z', type 'mite'|'crow']. Shards: [x, z, y].
+const LEVELS = [
+  // design rule: in a turned view EVERY box blocks whatever its depth, so each puzzle uses its own depth lane
+  { name: 'Le jardin des girouettes', start: [2, 1.5, 1],
+    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 0], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0]],
+    enemies: [[1, 'x', 'mite'], [4, 'x', 'mite']], shards: [[5, 1.5, 2], [24, 4.5, 2], [27, 4.5, 2], [39, 11, 6], [58, 14, 6], [61, 14, 6]],
+    exit: [61.5, 14, 5], hints: [[6, 'Le vide est trop large… Tourne la tour avec ⟳ : les blocs lointains vont s\'aligner.'], [38, 'Encore un vide : tourne, avance, puis retourne.']] },
+  { name: 'La tour des corbeaux', start: [1, 1, 1],
+    boxes: [[0, 0, 0, 10, 10, 1, 0], [2, 2, 1, 2, 2, 3, 3], [11, 4, 5, 6, 2, 1, 1], [19, 4, 7, 6, 2, 1, 2], [33, 6, 7, 6, 3, 1, 1], [40, 6, 9, 9, 3, 1, 0], [-2, -3, 0, 2, 3, 12, 0], [50, 20, 9, 2, 3, 6, 0]],
+    enemies: [[0, 'x', 'mite'], [3, 'x', 'crow'], [4, 'x', 'mite'], [5, 'x', 'crow']], shards: [[3, 3, 5], [14, 5, 7], [22, 5, 9], [36, 7.5, 9], [45, 7.5, 11], [6, 6, 2]],
+    exit: [47, 7.5, 10], hints: [[3, 'Monte sur le pilier, tourne : la passerelle lointaine s\'aligne avec toi.']] },
+  { name: 'Le sommet dans la tempête', start: [2, 1.5, 1], storm: true,
+    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 3], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0], [44, -8, 2, 6, 2, 1, 2]],
+    enemies: [[0, 'x', 'mite'], [1, 'x', 'mite'], [3, 'x', 'crow'], [4, 'x', 'mite'], [4, 'x', 'crow']], shards: [[5, 1.5, 2], [24, 4.5, 2], [39, 11, 6], [58, 14, 6], [47, -7, 4]],
+    exit: [61.5, 14, 5], hints: [[2, 'Tempête ! La tour tourne toute seule par moments. Garde l\'équilibre…']] }
+];
+const KIND = [{ f: '#8d7b6a', s: '#5e4f45', e: '#3a2f2b' }, { f: '#b7793f', s: '#7d4f28', e: '#4a2e17' }, { f: '#e9dcc2', s: '#bba98a', e: '#6d5f4c' }, { f: '#d6a943', s: '#9a7425', e: '#5b4210' }];
+
+/* ---------------- state ---------------- */
+const P = { x: 0, z: 0, y: 0, vu: 0, vy: 0, on: null, face: 1, hp: 5, max: 5, inv: 0, atk: 0, jumps: 0, coyote: 0 };
+let L, boxes, ents, shards, exitP, view = 0, rot = null, floor = 0, run = null, state = 'title', hintDone = {}, stormT = 0, shake = 0;
+const UP = { dj: false, dmg: 1, speed: 6, maxJ: 1 };
+const keys = {};
+const cs = a => [[1, 0], [0, 1], [-1, 0], [0, -1]][((a % 4) + 4) % 4];   // [cos, sin] of view a*90deg
+const toU = (x, z, a) => { const [c, s] = cs(a); return x * c + z * s; };
+const toD = (x, z, a) => { const [c, s] = cs(a); return -x * s + z * c; };
+const fromUD = (u, d, a) => { const [c, s] = cs(a); return [u * c - d * s, u * s + d * c]; };
+function projBox(b, a) { const us = [toU(b[0], b[1], a), toU(b[0] + b[3], b[1], a), toU(b[0], b[1] + b[4], a), toU(b[0] + b[3], b[1] + b[4], a)], ds = [toD(b[0], b[1], a), toD(b[0] + b[3], b[1], a), toD(b[0], b[1] + b[4], a), toD(b[0] + b[3], b[1] + b[4], a)];
+  return { u0: Math.min(...us), u1: Math.max(...us), d0: Math.min(...ds), d1: Math.max(...ds), y0: b[2], y1: b[2] + b[5], b }; }
+let rects = [];
+function setView(a) { view = ((a % 4) + 4) % 4; rects = boxes.map(b => projBox(b, view)); }
+const PW = .8, PH = 1.6;
+function hits(u, y, a, list) { const r = list || rects; for (const q of r) if (u + PW / 2 > q.u0 && u - PW / 2 < q.u1 && y + PH > q.y0 && y < q.y1) return q; return null; }
+
+function loadFloor(i) {
+  L = LEVELS[i]; boxes = L.boxes.map(b => b.slice()); hintDone = {}; stormT = 7;
+  ents = L.enemies.map(([bi, axis, type]) => { const b = boxes[bi]; const along = axis === 'x' ? [b[0] + .5, b[0] + b[3] - .5] : [b[1] + .5, b[1] + b[4] - .5];
+    return { bi, axis, type, t: rnd(along[0], along[1]), min: along[0], max: along[1], dir: Math.random() < .5 ? -1 : 1, hp: type === 'crow' ? 2 : 3, hurt: 0, ph: rnd(0, 6) }; });
+  shards = L.shards.map(s => ({ x: s[0], z: s[1], y: s[2], got: false }));
+  exitP = { x: L.exit[0], z: L.exit[1], y: L.exit[2] };
+  P.x = L.start[0]; P.z = L.start[1]; P.y = L.start[2]; P.vu = P.vy = 0; P.on = null; rot = null; setView(0);
+  $('fl').textContent = 'Étage ' + (i + 1) + '/3 · ' + L.name; toast(L.name, 2200);
+}
+function entPos(e) { const b = boxes[e.bi]; let x, z; if (e.axis === 'x') { x = e.t; z = b[1] + b[4] / 2; } else { x = b[0] + b[3] / 2; z = e.t; }
+  const y = b[2] + b[5] + (e.type === 'crow' ? 2.2 + Math.sin(e.ph) * .6 : 0); return { x, z, y }; }
+
+/* ---------------- rotation ---------------- */
+function tryRotate(dir, forced) {
+  if (rot || state !== 'play') return;
+  const na = view + dir, u = toU(P.x, P.z, na), q = hits(u, P.y + .02, na, boxes.map(b => projBox(b, na)));
+  if (q) { shake = .25; if (!forced) toast('Bloquée : un mur serait là après la rotation', 1200); return; }
+  rot = { from: view * 90, to: na * 90, t: 0, dur: forced ? .55 : .42, na }; sfx('rot');
+}
+
+/* ---------------- loop ---------------- */
+let last = performance.now();
+function step(now) {
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
+  if (state === 'play') update(dt);
+  draw(now / 1000);
+  requestAnimationFrame(step);
+}
+function update(dt) {
+  if (shake > 0) shake -= dt;
+  if (rot) { rot.t += dt; if (rot.t >= rot.dur) { setView(rot.na); rot = null; } return; }
+  if (L.storm) { stormT -= dt; if (stormT < 1 && stormT + dt >= 1) toast('Le vent tourne…', 900); if (stormT <= 0) { stormT = rnd(8, 12); tryRotate(Math.random() < .5 ? 1 : -1, true); if (rot) return; } }
+  const [c, s] = cs(view);
+  const want = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  P.vu += (want * UP.speed - P.vu) * Math.min(1, dt * 14); if (want) P.face = want;
+  P.vy -= 32 * dt; if (P.vy < -22) P.vy = -22;
+  let u = toU(P.x, P.z, view);
+  // horizontal
+  const nu = u + P.vu * dt; if (!hits(nu, P.y, view)) u = nu; else P.vu = 0;
+  // vertical
+  const ny = P.y + P.vy * dt, q = hits(u, ny, view);
+  if (q) { if (P.vy < 0) { P.y = q.y1; P.on = q; P.jumps = 0; P.coyote = .1; } else P.y = q.y0 - PH - .001; P.vy = 0; }
+  else { P.y = ny; if (P.on && !hits(u, P.y - .05, view)) P.on = null; }
+  if (P.on) P.coyote = .1; else P.coyote -= dt;
+  // depth snap on the supporting block (keeps her ON it when the tower turns)
+  let d = toD(P.x, P.z, view);
+  if (P.on) { const q2 = P.on; d = q2.d1 - q2.d0 > .6 ? Math.max(q2.d0 + .3, Math.min(q2.d1 - .3, d)) : (q2.d0 + q2.d1) / 2; }
+  [P.x, P.z] = fromUD(u, d, view);
+  if (keys.jump) { keys.jump = false; if (P.coyote > 0 || P.jumps < UP.maxJ) { if (P.coyote <= 0) P.jumps++; P.vy = 13.2; P.on = null; P.coyote = 0; sfx('jump'); } }
+  if (keys.atk) { keys.atk = false; if (P.atk <= 0) { P.atk = .28; sfx('slash'); for (const e of ents) { if (e.hp <= 0) continue; const ep = entPos(e), eu = toU(ep.x, ep.z, view);
+        if ((eu - u) * P.face > -.3 && Math.abs(eu - u) < 1.9 && ep.y < P.y + PH + .6 && ep.y + 1 > P.y - .4) { e.hp -= UP.dmg; e.hurt = .2; e.dir = P.face * (e.axis === 'x' ? c || 1 : s || 1); if (e.hp <= 0) { run.kills++; sfx('pop'); } } } } }
+  if (P.atk > 0) P.atk -= dt; if (P.inv > 0) P.inv -= dt;
+  if (P.y < -12) { hurt(1); respawn(); }
+  for (const e of ents) { if (e.hp <= 0) continue; e.ph += dt * 2.4; e.t += e.dir * (e.type === 'crow' ? 1.8 : 1.3) * dt; if (e.t < e.min) { e.t = e.min; e.dir = 1; } if (e.t > e.max) { e.t = e.max; e.dir = -1; } if (e.hurt > 0) e.hurt -= dt;
+    const ep = entPos(e), eu = toU(ep.x, ep.z, view); if (P.inv <= 0 && Math.abs(eu - u) < .8 && ep.y < P.y + PH && ep.y + .9 > P.y) { hurt(1); P.vy = 8; P.vu = (u < eu ? -1 : 1) * 7; } }
+  for (const sh of shards) if (!sh.got) { const su = toU(sh.x, sh.z, view); if (Math.abs(su - u) < .7 && Math.abs(sh.y + .3 - (P.y + .8)) < 1) { sh.got = true; run.shards++; sfx('coin'); } }
+  const xu = toU(exitP.x, exitP.z, view); if (Math.abs(xu - u) < .8 && Math.abs(exitP.y - P.y) < 1.2) nextFloor();
+  for (const [hx, txt] of L.hints || []) if (!hintDone[hx] && Math.abs(P.x - hx) < 1.5 && view === 0) { hintDone[hx] = 1; toast(txt, 3800); }
+  hud();
+}
+let safe = null;
+function respawn() { P.x = L.start[0]; P.z = L.start[1]; P.y = L.start[2] + .2; P.vu = P.vy = 0; P.on = null; setView(0); }
+function hurt(n) { if (P.inv > 0) return; P.hp -= n; P.inv = 1.1; shake = .3; sfx('hurt'); if (P.hp <= 0) die(); }
+function die() { state = 'end'; $('endT').textContent = 'Emportée par le vent'; $('endP').textContent = `Étage ${floor + 1} atteint · ${run.shards} éclats d'encre · ${run.kills} ennemis repliés. Chaque run recommence au pied de la tour.`; $('end').hidden = false; }
+function nextFloor() {
+  sfx('win');
+  if (floor >= LEVELS.length - 1) { state = 'end'; $('endT').textContent = 'Le sommet ! La girouette chante'; $('endP').textContent = `${run.shards} éclats d'encre · ${run.kills} ennemis repliés · ${((performance.now() - run.t0) / 1000).toFixed(0)} s`; $('end').hidden = false; return; }
+  state = 'pick'; const pool = [{ i: '❤', t: '+1 cœur', f: () => { P.max++; P.hp = Math.min(P.max, P.hp + 2); } }, { i: '⤒', t: 'Double saut', f: () => { UP.maxJ = 2; } }, { i: '⚔', t: 'Lame +1', f: () => { UP.dmg++; } }, { i: '➶', t: 'Pas de vent (+25 % vitesse)', f: () => { UP.speed *= 1.25; } }, { i: '✚', t: 'Soin complet', f: () => { P.hp = P.max; } }];
+  const pick = pool.sort(() => Math.random() - .5).slice(0, 3), box = $('cards'); box.innerHTML = '';
+  pick.forEach(o => { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>${o.i}</b>${o.t}`; d.onclick = () => { o.f(); $('pick').hidden = true; floor++; loadFloor(floor); state = 'play'; }; box.appendChild(d); });
+  $('pick').hidden = false;
+}
+function newRun() { Object.assign(UP, { dj: false, dmg: 1, speed: 6, maxJ: 1 }); P.max = 5; P.hp = 5; P.inv = 0; floor = 0; run = { shards: 0, kills: 0, t0: performance.now() }; loadFloor(0); state = 'play'; $('title').hidden = $('end').hidden = $('pick').hidden = true; }
+function hud() { $('hp').textContent = '♥'.repeat(Math.max(0, P.hp)) + '♡'.repeat(Math.max(0, P.max - P.hp)); $('sh').textContent = '✦ ' + run.shards; }
+let tt = 0; function toast(t, ms) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => e.style.opacity = 0, ms || 1800); }
+
+/* ---------------- drawing (true 3D rotation of the boxes around Lina) ---------------- */
+function easeIO(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function draw(t) {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3b2d52'); sky.addColorStop(.6, '#7a4e6b'); sky.addColorStop(1, '#d98b5f'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  if (!L) return;
+  let th = view * Math.PI / 2; if (rot) th = (rot.from + (rot.to - rot.from) * easeIO(Math.min(1, rot.t / rot.dur))) * Math.PI / 180;
+  const c = Math.cos(th), s = Math.sin(th), px = P.x, pz = P.z;
+  const U = (x, z) => (x - px) * c + (z - pz) * s, D = (x, z) => -(x - px) * s + (z - pz) * c;
+  const sx0 = W / 2 + (Math.random() - .5) * (shake > 0 ? 10 : 0), sy0 = H * .62 + P.y * S;
+  const X = u => sx0 + u * S, Y = y => sy0 - y * S;
+  // far paper hills (parallax on the angle)
+  for (let k = 0; k < 3; k++) { g.fillStyle = ['#4a3760', '#5b4170', '#6e4d78'][k]; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= 12; i++) { const xx = i / 12 * W, hh = H * (.45 + k * .08) + Math.sin(i * 1.7 + th * (k + 1) + k) * 26; g.lineTo(xx, hh); } g.lineTo(W, H); g.fill(); }
+  // boxes sorted far -> near
+  const list = boxes.map(b => ({ b, dc: D(b[0] + b[3] / 2, b[1] + b[4] / 2) })).sort((a, q) => q.dc - a.dc);
+  for (const { b } of list) {
+    const k = KIND[b[6]], x0 = b[0], x1 = b[0] + b[3], z0 = b[1], z1 = b[1] + b[4], y0 = Y(b[2]), y1 = Y(b[2] + b[5]);
+    const faces = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]];   // edges with outward normals
+    for (const [ax, az, bx, bz, nx, nz] of faces) { const nd = -nx * s + nz * c; if (nd > -1e-3) continue;   // only faces turned to the camera
+      const ua = X(U(ax, az)), ub = X(U(bx, bz)); if (Math.abs(ub - ua) < .5) continue;
+      const lit = .55 + .45 * Math.abs(nx * c + nz * s) * 0 + .45 * (-nd);
+      g.fillStyle = shadeMix(k.s, k.f, -nd); g.fillRect(Math.min(ua, ub), y1, Math.abs(ub - ua), y0 - y1);
+      g.strokeStyle = k.e; g.lineWidth = 2; g.strokeRect(Math.min(ua, ub), y1, Math.abs(ub - ua), y0 - y1);
+      // paper fibres
+      g.globalAlpha = .12; g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) g.fillRect(Math.min(ua, ub) + 3, y1 + 4 + i * 7, Math.abs(ub - ua) - 6, 1); g.globalAlpha = 1; }
+    // grass / trim on top
+    const us = [U(x0, z0), U(x1, z0), U(x0, z1), U(x1, z1)].map(X); g.fillStyle = b[6] === 3 ? '#f4d27a' : '#7fb069'; g.fillRect(Math.min(...us), y1 - 3, Math.max(...us) - Math.min(...us), 5);
+  }
+  // shards
+  for (const sh of shards) if (!sh.got) { const xx = X(U(sh.x, sh.z)), yy = Y(sh.y + .4 + Math.sin(t * 3 + sh.x) * .12); g.fillStyle = '#7fd6c9'; g.beginPath(); g.moveTo(xx, yy - 10); g.lineTo(xx + 7, yy); g.lineTo(xx, yy + 10); g.lineTo(xx - 7, yy); g.fill(); g.strokeStyle = '#1d4e48'; g.lineWidth = 2; g.stroke(); }
+  // exit rune
+  { const xx = X(U(exitP.x, exitP.z)), yy = Y(exitP.y); g.save(); g.translate(xx, yy - S * .9); g.rotate(t); g.strokeStyle = '#e9b44c'; g.lineWidth = 4; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -S * .7); g.stroke(); } g.restore(); g.fillStyle = '#e9b44c55'; g.beginPath(); g.arc(xx, yy - S * .9, S * .8, 0, 7); g.fill(); }
+  // enemies
+  for (const e of ents) { if (e.hp <= 0) continue; const ep = entPos(e), xx = X(U(ep.x, ep.z)), yy = Y(ep.y); g.save(); g.translate(xx, yy);
+    if (e.type === 'mite') { g.fillStyle = e.hurt > 0 ? '#fff' : '#3d6f9a'; g.beginPath(); g.ellipse(0, -S * .32, S * .42, S * .32, 0, 0, 7); g.fill(); g.strokeStyle = '#1b2b3d'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#e9b44c'; g.beginPath(); g.arc(S * .15 * e.dir, -S * .4, 4, 0, 7); g.fill(); for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 10, -4); g.lineTo(i * 12 + Math.sin(t * 12 + i) * 3, 2); g.stroke(); } }
+    else { g.fillStyle = e.hurt > 0 ? '#fff' : '#26203a'; g.beginPath(); g.ellipse(0, -S * .3, S * .35, S * .25, 0, 0, 7); g.fill(); const fl = Math.sin(t * 14 + e.ph) * S * .3; g.beginPath(); g.moveTo(-4, -S * .35); g.lineTo(-S * .6, -S * .35 - fl); g.lineTo(-S * .2, -S * .2); g.moveTo(4, -S * .35); g.lineTo(S * .6, -S * .35 - fl); g.lineTo(S * .2, -S * .2); g.fill(); g.fillStyle = '#ff6b6b'; g.beginPath(); g.arc(0, -S * .36, 3, 0, 7); g.fill(); }
+    g.restore(); }
+  // Lina
+  { const xx = X(0), yy = Y(P.y); if (!(P.inv > 0 && Math.floor(t * 20) % 2)) { g.save(); g.translate(xx, yy); g.scale(P.face, 1);
+      g.fillStyle = '#2f8f83'; g.beginPath(); g.moveTo(-S * .32, 0); g.lineTo(S * .32, 0); g.lineTo(S * .22, -S * 1.05); g.lineTo(-S * .22, -S * 1.05); g.fill();   // coat
+      g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(0, -S * 1.25, S * .24, 0, 7); g.fill();
+      g.fillStyle = '#c8553d'; g.beginPath(); g.moveTo(-S * .3, -S * 1.32); g.quadraticCurveTo(0, -S * 1.75, S * .3, -S * 1.32); g.lineTo(-S * .42, -S * 1.18); g.fill();   // hat
+      g.fillStyle = '#2b2135'; g.beginPath(); g.arc(S * .09, -S * 1.25, 2.6, 0, 7); g.fill();
+      const a = P.atk > 0 ? (1 - P.atk / .28) * Math.PI * 1.1 - .4 : .5; g.rotate(-a + .4); g.strokeStyle = '#e9b44c'; g.lineWidth = 4; g.beginPath(); g.moveTo(S * .2, -S * .7); g.lineTo(S * .95, -S * .7); g.stroke();
+      g.restore(); if (P.atk > 0) { g.strokeStyle = 'rgba(233,180,76,.6)'; g.lineWidth = 5; g.beginPath(); g.arc(xx, yy - S * .7, S * 1.1, P.face > 0 ? -1.2 : Math.PI - .4, P.face > 0 ? .4 : Math.PI + 1.2); g.stroke(); } } }
+  // rotation veil
+  if (rot) { g.fillStyle = `rgba(233,180,76,${.12 * Math.sin(Math.PI * rot.t / rot.dur)})`; g.fillRect(0, 0, W, H); }
+}
+function shadeMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',') + ')'; }
+
+/* ---------------- sound (tiny synth) ---------------- */
+let AC = null; function sfx(n) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), gg = AC.createGain(), t0 = AC.currentTime;
+  const p = { jump: [520, 760, .12], slash: [300, 120, .1], coin: [880, 1320, .12], hurt: [200, 90, .25], pop: [400, 900, .15], rot: [220, 440, .4], win: [520, 1040, .5] }[n] || [440, 440, .1];
+  o.type = n === 'slash' || n === 'hurt' ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(p[0], t0); o.frequency.exponentialRampToValueAtTime(p[1], t0 + p[2]); gg.gain.setValueAtTime(.12, t0); gg.gain.exponentialRampToValueAtTime(.001, t0 + p[2]);
+  o.connect(gg); gg.connect(AC.destination); o.start(t0); o.stop(t0 + p[2] + .02); } catch (e) {} }
+
+/* ---------------- input ---------------- */
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowleft', 'a', 'q'].includes(k) && k !== 'q') keys.l = true; if (['arrowright', 'd'].includes(k)) keys.r = true;
+  if ((k === ' ' || k === 'arrowup' || k === 'w' || k === 'z') && !e.repeat) keys.jump = true; if ((k === 'j' || k === 'x') && !e.repeat) keys.atk = true;
+  if (k === 'q' && !e.repeat) tryRotate(-1); if (k === 'e' && !e.repeat) tryRotate(1); });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (['arrowleft', 'a'].includes(k)) keys.l = false; if (['arrowright', 'd'].includes(k)) keys.r = false; });
+function hold(id, k) { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; el.classList.add('on'); el.setPointerCapture(e.pointerId); });
+  const up = () => { keys[k] = false; el.classList.remove('on'); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
+function tap(id, f) { $(id).addEventListener('pointerdown', e => { e.preventDefault(); f(); }); }
+hold('bl', 'l'); hold('br', 'r'); tap('bj', () => keys.jump = true); tap('ba', () => keys.atk = true); tap('rl', () => tryRotate(-1)); tap('rr', () => tryRotate(1));
+$('go').onclick = newRun; $('again').onclick = newRun;
+window.GIR = { P, get view() { return view; }, tryRotate, newRun, get state() { return state; }, LEVELS, loadFloor: i => { floor = i; loadFloor(i); } };
+requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>

@@ -243,7 +243,8 @@ function update(dt) {
   if (P.buf > 0) { P.buf -= dt; if (P.coyote > 0 || P.jumps < UP.maxJ - 1) { if (P.coyote <= 0) P.jumps++; P.vy = MV.jump; P.on = null; P.coyote = 0; P.buf = 0; P.cut = false; P.dash = 0; sfx('jump'); } }
   /* 3-hit combo (Expert 3), hitstop / knockback / shake / ink (Expert 4) */
   if (P.chainT > 0) P.chainT -= dt; else P.chain = 0;
-  if (keys.atk) { keys.atk = false; if (P.atk <= 0 && P.dash <= 0) {
+  if (keys.atk) { keys.atk = false; P.abuf = .2; } if (P.abuf > 0) P.abuf -= dt;
+  if (P.abuf > 0) { if (P.atk <= 0 && P.dash <= 0) { P.abuf = 0;
     const n = P.chain % UP.chainLen, fin = n === UP.chainLen - 1; P.chain = n + 1; P.chainT = .51; P.atk = .16; P.atkN = n; sfx('slash');
     const lu = u + P.face * .3; if (!hits(lu, P.y, view)) { u = lu; [P.x, P.z] = fromUD(u, d, view); }
     const range = fin ? 2.4 : 1.9; let hit = 0, killed = 0, pogo = false;
@@ -255,7 +256,7 @@ function update(dt) {
       if (e.type === 'mite') { e.charge = 0; e.warn = 0; } if (e.type === 'crow') { e.dv = 0; e.dd = 0; }
       for (let i = 0; i < 8; i++) spawn(ep.x, ep.z, ep.y + .5, 'ink');
       if (!P.on && P.vy < 2 && ep.y < P.y) pogo = true;
-      combo.n++; combo.t = 2; if (combo.n > combo.best) combo.best = combo.n; HUDK = '';
+      combo.n++; combo.t = 2; if (combo.n > combo.best) combo.best = combo.n; HUDK = ''; addScore(10);
       if (e.hp <= 0) { killed++; kill(e, ep); } }
     if (hit) { FX.freeze = killed ? .11 : .05; shakeK(killed ? 8 : 4, killed ? .2 : .1); sfx(killed ? 'kill' : 'tchok'); chal(); }
     if (pogo) { P.vy = 11; P.cut = true; P.airDash = UP.airDash; } } }
@@ -267,7 +268,7 @@ function update(dt) {
     if (e.kbv) { e.t += e.kbv * dt; e.kbv *= Math.pow(.01, dt); if (Math.abs(e.kbv) < .3) e.kbv = 0; }
     let ep = entPos(e), eu = toU(ep.x, ep.z, view); const dist = Math.abs(eu - u);
     if (e.type === 'mite') {
-      if (!e.charge && e.warn <= 0 && dist < 5 && Math.abs(ep.y - P.y) < 1.6 && Math.abs(ax) > .5 && P.inv <= 0 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2) { e.warn = .35; sfx('warn'); }
+      if (e.cool > 0) e.cool -= dt; if (!e.charge && e.warn <= 0 && !(e.cool > 0) && dist < 5 && Math.abs(ep.y - P.y) < 1.6 && Math.abs(ax) > .5 && P.inv <= 0 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2) { e.warn = .35; sfx('warn'); }
       if (e.warn > 0) { e.warn -= dt; if (e.warn <= 0) { e.charge = 1.1; e.dir = Math.sign((u - eu) / ax) || 1; } }
       else { const sp = e.charge > 0 ? 3.2 : floor === 0 ? 1 : 1.3; if (e.charge > 0) e.charge -= dt; e.t += e.dir * sp * dt; } }
     else { e.t += e.dir * 1.8 * dt; e.diveT -= dt;
@@ -276,7 +277,7 @@ function update(dt) {
       if (e.dv) { e.dv += dt / .9; e.dd = e.dmax * Math.sin(Math.PI * Math.min(1, e.dv)); if (e.dv >= 1) { e.dv = 0; e.dd = 0; e.diveT = rnd(2.5, 3.5); e.cried = false; } } }
     if (e.t < e.min) { e.t = e.min; e.dir = 1; e.charge = 0; } if (e.t > e.max) { e.t = e.max; e.dir = -1; e.charge = 0; }
     ep = entPos(e); eu = toU(ep.x, ep.z, view);
-    if (P.inv <= 0 && P.dash <= 0 && Math.abs(eu - u) < .8 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2 && ep.y < P.y + PH && ep.y + .9 > P.y) { hurt(1); P.vy = 8; P.vu = (u < eu ? -1 : 1) * 7; } }
+    if (P.inv <= 0 && P.dash <= 0 && Math.abs(eu - u) < .8 && Math.abs(toD(ep.x, ep.z, view) - d) < 1.2 && ep.y < P.y + PH && ep.y + .9 > P.y) { hurt(1); P.vy = 8; P.vu = (u < eu ? -1 : 1) * 7; e.charge = 0; e.warn = 0; e.cool = 1.2; if (Math.abs(ax) > .5) e.kbv = Math.sign(eu - u || 1) * 5 / ax; e.dir = -e.dir; } }
   const mag = .7 + UP.mag * .8;
   for (const sh of shards) if (!sh.got) { const su = toU(sh.x, sh.z, view); if (Math.abs(su - u) < mag && Math.abs(sh.y + .3 - (P.y + .8)) < 1 + UP.mag * .4) { sh.got = true; run.shards += combo.n >= 5 ? 2 : 1; addScore(50); for (let i = 0; i < 6; i++) spawn(sh.x, sh.z, sh.y + .3, 'gold'); sfx('coin'); chal(); } }
   const xu = toU(exitP.x, exitP.z, view); if (Math.abs(xu - u) < .8 && Math.abs(exitP.y - P.y) < 1.2) nextFloor();

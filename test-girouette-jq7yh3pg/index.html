@@ -63,15 +63,15 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const LEVELS = [
   // design rule: in a turned view EVERY box blocks whatever its depth, so each puzzle uses its own depth lane
   { name: 'Le jardin des girouettes', start: [2, 1.5, 1],
-    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 0], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0]],
+    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 0], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0], [80, 9.2, 0, 1, 0.6, 12, 2]],
     enemies: [[1, 'x', 'mite'], [4, 'x', 'mite']], shards: [[5, 1.5, 2], [24, 4.5, 2], [27, 4.5, 2], [39, 11, 6], [58, 14, 6], [61, 14, 6]],
     exit: [61.5, 14, 5], hints: [[6, 'Le vide est trop large… Tourne la tour avec ⟳ : les blocs lointains vont s\'aligner.'], [38, 'Encore un vide : tourne, avance, puis retourne.']] },
   { name: 'La tour des corbeaux', start: [1, 1, 1],
-    boxes: [[0, 0, 0, 10, 10, 1, 0], [2, 2, 1, 2, 2, 3, 3], [11, 4, 5, 6, 2, 1, 1], [19, 4, 7, 6, 2, 1, 2], [33, 6, 7, 6, 3, 1, 1], [40, 6, 9, 9, 3, 1, 0], [-2, -3, 0, 2, 3, 12, 0], [50, 20, 9, 2, 3, 6, 0]],
-    enemies: [[0, 'x', 'mite'], [3, 'x', 'crow'], [4, 'x', 'mite'], [5, 'x', 'crow']], shards: [[3, 3, 5], [14, 5, 7], [22, 5, 9], [36, 7.5, 9], [45, 7.5, 11], [6, 6, 2]],
-    exit: [47, 7.5, 10], hints: [[3, 'Monte sur le pilier, tourne : la passerelle lointaine s\'aligne avec toi.']] },
+    boxes: [[0, 0, 0, 10, 10, 1, 0], [2, 2, 1, 2, 2, 2, 3], [11, 4, 4, 6, 2, 1, 1], [19, 7, 6, 6, 2, 1, 2], [33, 10, 7, 6, 3, 1, 1], [40, 14, 9, 9, 3, 1, 0], [-2, -3, 0, 2, 3, 12, 0], [50, 20, 9, 2, 3, 6, 0], [-8, 6.3, 0, 1, 0.4, 14, 2]],
+    enemies: [[0, 'x', 'mite'], [3, 'x', 'crow'], [4, 'x', 'mite'], [5, 'x', 'crow']], shards: [[3, 3, 4], [14, 5, 6], [22, 8, 8], [36, 11.5, 9], [45, 15.5, 11], [6, 6, 2]],
+    exit: [47, 15.5, 10], hints: [[3, 'Monte sur le pilier, tourne : la passerelle lointaine s\'aligne avec toi.']] },
   { name: 'Le sommet dans la tempête', start: [2, 1.5, 1], storm: true,
-    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 3], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0], [44, -8, 2, 6, 2, 1, 2]],
+    boxes: [[0, 0, 0, 9, 3, 1, 0], [21, 3, 0, 9, 3, 1, 1], [32, 7, 0, 2, 2, 3, 3], [36, 10, 4, 7, 2, 1, 2], [55, 12, 4, 8, 4, 1, 1], [-3, -3, 0, 3, 3, 6, 0], [64, 20, 4, 2, 3, 5, 0], [44, -8, 2, 6, 2, 1, 2], [80, 9.2, 0, 1, 0.6, 12, 2]],
     enemies: [[0, 'x', 'mite'], [1, 'x', 'mite'], [3, 'x', 'crow'], [4, 'x', 'mite'], [4, 'x', 'crow']], shards: [[5, 1.5, 2], [24, 4.5, 2], [39, 11, 6], [58, 14, 6], [47, -7, 4]],
     exit: [61.5, 14, 5], hints: [[2, 'Tempête ! La tour tourne toute seule par moments. Garde l\'équilibre…']] }
 ];
@@ -241,7 +241,7 @@ function hold(id, k) { const el = $(id); el.addEventListener('pointerdown', e =>
 function tap(id, f) { $(id).addEventListener('pointerdown', e => { e.preventDefault(); f(); }); }
 hold('bl', 'l'); hold('br', 'r'); tap('bj', () => keys.jump = true); tap('ba', () => keys.atk = true); tap('rl', () => tryRotate(-1)); tap('rr', () => tryRotate(1));
 $('go').onclick = newRun; $('again').onclick = newRun;
-window.GIR = { P, get view() { return view; }, tryRotate, newRun, get state() { return state; }, LEVELS, loadFloor: i => { floor = i; loadFloor(i); } };
+window.GIR = { ev: /[?&]dev(&|$)/.test(location.search) ? src => eval(src) : null, P, get view() { return view; }, tryRotate, newRun, get state() { return state; }, LEVELS, loadFloor: i => { floor = i; loadFloor(i); } };
 requestAnimationFrame(step);
 })();
 </script>

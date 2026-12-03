@@ -397,7 +397,7 @@ function draw(t) {
   // Lina
   { const xx = X(0), yy = Y(P.y); const fr = rot && FR.lina_rot ? frameAt('lina_rot', rot.t / rot.dur) : P.atk > 0 ? frameAt('lina_atk', 1 - P.atk / .28) : !P.on ? frameAt('lina_jump', P.vy > 4 ? .3 : P.vy > -4 ? .6 : .9) : Math.abs(P.vu) > .6 ? frame('lina_run', t, 12) : frame('lina_idle', t, 4);
     for (const gh of P.trail) { g.globalAlpha = Math.max(0, gh.a) * .6; spr(frame('lina_run', t, 12), X(U(gh.x, gh.z)), Y(gh.y) + 2, S * 2.35, gh.f < 0); } g.globalAlpha = 1;
-    if (ok(fr) && !(P.inv > 0 && Math.floor(t * 20) % 2)) { sprT(fr, xx, yy + 2, S * 2.35, P.face < 0); }
+    if (ok(fr)) { if (P.inv > 0 && Math.floor(t * 16) % 2) g.globalAlpha = .35; sprT(fr, xx, yy + 2, S * 2.35, P.face < 0); g.globalAlpha = 1; }
     else if (!(P.inv > 0 && Math.floor(t * 20) % 2)) { g.save(); g.translate(xx, yy); g.scale(P.face, 1);
       g.fillStyle = '#2f8f83'; g.beginPath(); g.moveTo(-S * .32, 0); g.lineTo(S * .32, 0); g.lineTo(S * .22, -S * 1.05); g.lineTo(-S * .22, -S * 1.05); g.fill();   // coat
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(0, -S * 1.25, S * .24, 0, 7); g.fill();

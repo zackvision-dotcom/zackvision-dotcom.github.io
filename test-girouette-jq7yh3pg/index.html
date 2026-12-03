@@ -44,7 +44,7 @@ body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times N
 .toast{background:#efe0bdee;color:var(--sepia);border:2px solid #8a6630;font-style:italic}
 .btn:not(.skin){background:radial-gradient(circle at 40% 35%,#f1d98f55,#8a663055);border:3px solid #c9973acc;color:#f6ead0}
 #rl:not(.skin),#rr:not(.skin){background:radial-gradient(circle at 40% 35%,#f1d98f88,#8a663077);border-color:#e8c46c}
-.btn.skin{filter:drop-shadow(0 2px 2px #0007);opacity:.9}
+.btn.skin{opacity:.92}
 #title.art{background-size:cover;background-position:center;justify-content:flex-end;cursor:pointer}
 #title.art>*:not(#go):not(.hint){display:none}
 #title.art #go{position:absolute;opacity:0;inset:0;width:100%;height:100%}
@@ -52,10 +52,14 @@ body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times N
 @media (orientation:portrait){#title.art{background:var(--tt) center 42%/contain no-repeat,var(--tb,none) left center/cover no-repeat,#e3cfa3!important}}
 @media (pointer:coarse){#title.art .hint{display:none}}
 @media (max-width:600px){#bp{top:calc(84px + env(safe-area-inset-top))!important;right:calc(28px + env(safe-area-inset-right))!important}#hp img{height:17px!important;margin-right:1px!important}#vw img{height:26px!important}.hud{gap:8px}}
+#bgl{position:fixed;top:0;left:0;width:108vw;height:100vh;background:#e8d8b4 center/cover no-repeat;will-change:transform;pointer-events:none}
+@media (orientation:landscape){#title.art{background-position:center 78%}}
+.toast{top:max(58px,9%)!important;font-size:15px;padding:7px 14px}
+@media (max-height:500px){.toast{max-width:46vw;top:54px!important}}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<div id="bgl"></div><canvas id="cv"></canvas>
 <div class="hud"><span class="hearts" id="hp"></span><span id="sh">✦ 0</span><span id="vw" style="white-space:nowrap;color:#e9b44c">Vue N</span><span id="fl"></span></div>
 <div class="btn" id="bp" style="width:40px;height:40px;font-size:15px;right:calc(174px + env(safe-area-inset-right));top:calc(22px + env(safe-area-inset-top))">II</div><div class="btn" id="bl">◀</div><div class="btn" id="br">▶</div>
 <div class="btn" id="ba">⚔</div><div class="btn" id="bj">⤒</div>
@@ -71,7 +75,8 @@ body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times N
 'use strict';
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, S = 40;
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; S = Math.max(30, Math.min(52, Math.min(W / 18, H / 10))); }
+let GEN = 0;
+function resize() { W = innerWidth; H = innerHeight; DPR = Math.min(1.5, devicePixelRatio || 1); if (W * H * DPR * DPR > 1.3e6) DPR = Math.max(1, Math.sqrt(1.3e6 / (W * H))); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); GEN++; S = Math.max(30, Math.min(52, Math.min(W / 18, H / 10))); }
 addEventListener('resize', resize); resize();
 const $ = id => document.getElementById(id);
 (function () { const A = window.ART || {}, T = document.getElementById('title'); if (!T || !A.title) return; T.classList.add('art'); T.style.backgroundImage = 'url(' + A.title + ')'; T.style.setProperty('--tt', 'url(' + A.title + ')'); if (A.bg1) T.style.setProperty('--tb', 'url(' + A.bg1 + ')'); })();
@@ -83,7 +88,8 @@ const $ = id => document.getElementById(id);
   if (A.parch) document.documentElement.style.setProperty('--parch', 'url(' + A.parch + ')');
   if (A.logo) { const E = document.getElementById('end'), L = document.createElement('img'); L.src = A.logo; L.style.cssText = 'width:min(420px,70vw);height:auto;margin-bottom:-6px'; E.insertBefore(L, E.firstChild); }
   if (A.ui_cartouche) { const st = document.createElement('style'); st.textContent = '.ov:not(.art) h1{background:url(' + A.ui_cartouche + ') center/100% 100% no-repeat;padding:16px 64px 20px;text-shadow:none;font-size:clamp(24px,4.6vw,42px)}'; document.head.appendChild(st); } })();
-const IMG = {}; for (const k in (window.ART || {})) { if (k.startsWith('__')) continue; const im = new Image(); im.src = ART[k]; IMG[k] = im; }   // ChatGPT cut-paper art (build_art.py) ; vector fallback while missing
+const IMG = {}; for (const k in (window.ART || {})) { if (k.startsWith('__')) continue; const im = new Image(); im.src = ART[k]; IMG[k] = im; }
+const WARM = document.createElement('canvas').getContext('2d'); for (const k in IMG) { const im = IMG[k]; const w = () => { try { WARM.drawImage(im, 0, 0, 1, 1); } catch (e) {} }; if (im.decode) im.decode().then(w, w); else im.onload = w; }   // ChatGPT cut-paper art (build_art.py) ; vector fallback while missing
 const ok = k => IMG[k] && IMG[k].complete && IMG[k].naturalWidth;
 const FR = {}; for (const k in IMG) { const m = k.match(/^(.*)_(\d+)$/); if (m) (FR[m[1]] = FR[m[1]] || []).push(k); }
 for (const b in FR) FR[b].sort((a, q) => +a.split('_').pop() - +q.split('_').pop());
@@ -203,15 +209,28 @@ function nextFloor() {
   $('pick').hidden = false;
 }
 function newRun() { Object.assign(UP, { dj: false, dmg: 1, speed: 6, maxJ: 1 }); P.max = 5; P.hp = 5; P.inv = 0; floor = 0; run = { shards: 0, kills: 0, t0: performance.now() }; loadFloor(0); state = 'play'; $('title').hidden = $('end').hidden = $('pick').hidden = true; }
-function hud() { if (ART.ui_heart) { const k = P.hp + '/' + P.max; if ($('hp').dataset.k !== k) { $('hp').dataset.k = k; let h = ''; for (let i = 0; i < P.max; i++) h += '<img src="' + (i < P.hp ? ART.ui_heart : ART.ui_heart0 || ART.ui_heart) + '" style="height:22px;margin-right:2px;vertical-align:middle' + (i < P.hp ? '' : ';opacity:.7') + '">'; $('hp').innerHTML = h; } } else $('hp').textContent = '♥'.repeat(Math.max(0, P.hp)) + '♡'.repeat(Math.max(0, P.max - P.hp)); if (ART.shard) $('sh').innerHTML = '<img src="' + ART.shard + '" style="height:22px;vertical-align:middle"> ' + run.shards; else $('sh').textContent = '✦ ' + run.shards; if (ART.ui_compass) { if ($('vw').dataset.v != view) { $('vw').dataset.v = view; $('vw').innerHTML = '<img src="' + ART.ui_compass + '" style="height:34px;vertical-align:middle;transition:transform .4s;transform:rotate(' + (-view * 90) + 'deg)"> ' + 'NESO'[view]; } } else $('vw').textContent = 'Vue ' + 'NESO'[view]; }
+let HUDK = '';
+function hud() { const hk = P.hp + '/' + P.max + '/' + (run ? run.shards : 0) + '/' + view + '/' + (typeof combo !== 'undefined' ? combo.n : 0); if (hk === HUDK) return; HUDK = hk; if (ART.ui_heart) { const k = P.hp + '/' + P.max; if ($('hp').dataset.k !== k) { $('hp').dataset.k = k; let h = ''; for (let i = 0; i < P.max; i++) h += '<img src="' + (i < P.hp ? ART.ui_heart : ART.ui_heart0 || ART.ui_heart) + '" style="height:22px;margin-right:2px;vertical-align:middle' + (i < P.hp ? '' : ';opacity:.7') + '">'; $('hp').innerHTML = h; } } else $('hp').textContent = '♥'.repeat(Math.max(0, P.hp)) + '♡'.repeat(Math.max(0, P.max - P.hp)); if (ART.shard) $('sh').innerHTML = '<img src="' + ART.shard + '" style="height:22px;vertical-align:middle"> ' + run.shards; else $('sh').textContent = '✦ ' + run.shards; if (ART.ui_compass) { if ($('vw').dataset.v != view) { $('vw').dataset.v = view; $('vw').innerHTML = '<img src="' + ART.ui_compass + '" style="height:34px;vertical-align:middle;transition:transform .4s;transform:rotate(' + (-view * 90) + 'deg)"> ' + 'NESO'[view]; } } else $('vw').textContent = 'Vue ' + 'NESO'[view]; }
 let tt = 0; function toast(t, ms) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => e.style.opacity = 0, ms || 1800); }
 
 /* ---------------- drawing (true 3D rotation of the boxes around Lina) ---------------- */
+let BGC = null; const BGL = { el: document.getElementById('bgl'), k: '', o: -1 };
+function bgCache(k) { const key = k + GEN; if (BGC && BGC.key === key) return BGC.c; const im = IMG[k], c = document.createElement('canvas'), w = Math.round(W * 1.08 * DPR), h = Math.round(H * DPR); c.width = w; c.height = h;
+  const x = c.getContext('2d'), r = Math.max(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * r, ih = im.naturalHeight * r; x.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); BGC = { key, c }; return c; }
+const FC = new Map();
+function faceCache(b, len) {   // one pre-rendered canvas per box side (textured + engraved), drawn scaled to the projected width
+  const key = b.join(',') + '|' + len + '|' + GEN; let c = FC.get(key); if (c) return c;
+  const pw = Math.max(1, Math.round(len * S * DPR)), ph = Math.max(1, Math.round(b[5] * S * DPR)); c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d'), k = KIND[b[6]], tk = 'tex' + b[6];
+  if (ok(tk)) { const pat = x.createPattern(IMG[tk], 'repeat'); pat.setTransform(new DOMMatrix().scaleSelf(S * DPR / 110, S * DPR / 110)); x.fillStyle = pat; x.fillRect(0, 0, pw, ph); }
+  else { x.fillStyle = k.f; x.fillRect(0, 0, pw, ph); x.strokeStyle = 'rgba(42,26,12,.28)'; x.lineWidth = DPR; for (let i = -ph; i < pw; i += 5 * DPR) { x.beginPath(); x.moveTo(i, ph); x.lineTo(i + ph * .6, ph * .35); x.stroke(); }
+    x.fillStyle = 'rgba(42,26,12,.10)'; x.fillRect(0, ph * .65, pw, ph * .35); x.fillStyle = '#c9973a'; x.fillRect(0, 0, pw, Math.min(4 * DPR, ph)); }
+  x.strokeStyle = k.e; x.lineWidth = 2 * DPR; x.strokeRect(DPR, DPR, pw - 2 * DPR, ph - 2 * DPR);
+  if (FC.size > 400) FC.clear(); FC.set(key, c); return c; }
 function easeIO(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 function draw(t) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3b2d52'); sky.addColorStop(.6, '#7a4e6b'); sky.addColorStop(1, '#d98b5f'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const BGK = ok('bg' + (floor + 1)) ? 'bg' + (floor + 1) : 'bg'; if (ok(BGK)) { const im = IMG[BGK], r = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.15, w = im.naturalWidth * r, h = im.naturalHeight * r; g.drawImage(im, (W - w) / 2 - ((view * 90 + (rot ? 0 : 0)) % 360) / 360 * W * .08, (H - h) / 2, w, h); }
+  g.clearRect(0, 0, W, H);
+  const BGK = ok('bg' + (floor + 1)) ? 'bg' + (floor + 1) : 'bg'; if (ok(BGK)) { const ang = rot ? (rot.from + (rot.to - rot.from) * easeIO(Math.min(1, rot.t / rot.dur))) : view * 90; const off = Math.round((((ang % 360) + 360) % 360) / 360 * W * .08); if (BGL.k !== BGK) { BGL.k = BGK; BGL.el.style.backgroundImage = 'url(' + ART[BGK] + ')'; } if (BGL.o !== off) { BGL.o = off; BGL.el.style.transform = 'translate3d(' + (-off) + 'px,0,0)'; } }
   if (!L) return;
   let th = view * Math.PI / 2; if (rot) th = (rot.from + (rot.to - rot.from) * easeIO(Math.min(1, rot.t / rot.dur))) * Math.PI / 180;
   const c = Math.cos(th), s = Math.sin(th), px = P.x, pz = P.z;
@@ -227,21 +246,10 @@ function draw(t) {
     const faces = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]];   // edges with outward normals
     for (const [ax, az, bx, bz, nx, nz] of faces) { const nd = -nx * s + nz * c; if (nd > -1e-3) continue;   // only faces turned to the camera
       const ua = X(U(ax, az)), ub = X(U(bx, bz)); if (Math.abs(ub - ua) < .5) continue;
-      const lit = .55 + .45 * Math.abs(nx * c + nz * s) * 0 + .45 * (-nd);
-      g.fillStyle = 'rgba(20,12,30,.35)'; g.fillRect(Math.min(ua, ub) + 5, y1 + 6, Math.abs(ub - ua), y0 - y1);
-      const tk = 'tex' + b[6]; if (ok(tk)) { PAT[tk] = PAT[tk] || g.createPattern(IMG[tk], 'repeat'); const m = new DOMMatrix().translateSelf(ua, y1).scaleSelf(S / 110, S / 110); PAT[tk].setTransform(m); g.fillStyle = PAT[tk]; g.fillRect(Math.min(ua, ub), y1, Math.abs(ub - ua), y0 - y1); g.globalAlpha = .55 * (1 + nd); g.fillStyle = '#2a1d10'; }
-      else g.fillStyle = shadeMix(k.s, k.f, -nd); g.fillRect(Math.min(ua, ub), y1, Math.abs(ub - ua), y0 - y1);
-      g.globalAlpha = 1;
-      g.strokeStyle = k.e; g.lineWidth = 2; g.strokeRect(Math.min(ua, ub), y1, Math.abs(ub - ua), y0 - y1);
-      // paper fibres
-      if (!ok('tex' + b[6])) { const fx = Math.min(ua, ub), fw = Math.abs(ub - ua), fh = y0 - y1;   // engraving: hatching that thickens downward + brass trim + stars on enamel
-        g.save(); g.beginPath(); g.rect(fx, y1, fw, fh); g.clip(); g.strokeStyle = 'rgba(42,26,12,.28)'; g.lineWidth = 1;
-        for (let i = -fh; i < fw; i += 5) { g.beginPath(); g.moveTo(fx + i, y0); g.lineTo(fx + i + fh * .6, y1 + fh * .35); g.stroke(); }
-        g.fillStyle = 'rgba(42,26,12,.10)'; g.fillRect(fx, y1 + fh * .65, fw, fh * .35);
-        if (b[6] === 1) { g.fillStyle = '#e8c46c'; for (let i = 8; i < fw - 4; i += 22) { const sy = y1 + 6 + ((i * 7) % Math.max(1, fh - 12)); g.beginPath(); g.arc(fx + i, sy, 1.6, 0, 7); g.fill(); } }
-        g.fillStyle = '#c9973a'; g.fillRect(fx, y1, fw, Math.min(4, fh)); g.fillStyle = '#f1d98f'; g.fillRect(fx, y1, fw, 1);
-        if (fw > 30) { g.fillStyle = '#8a6630'; for (let i = 6; i < fw; i += 26) { g.beginPath(); g.arc(fx + i, y1 + 2, 1.4, 0, 7); g.fill(); } }
-        g.restore(); } }
+      const fx = Math.min(ua, ub), fw = Math.abs(ub - ua), fh = y0 - y1;
+      g.fillStyle = 'rgba(20,12,30,.35)'; g.fillRect(fx + 5, y1 + 6, fw, fh);
+      g.drawImage(faceCache(b, nz ? b[3] : b[4]), fx, y1, fw, fh);
+      const sh = 1 + nd; if (sh > .02) { g.globalAlpha = .55 * sh; g.fillStyle = '#2a1d10'; g.fillRect(fx, y1, fw, fh); g.globalAlpha = 1; } }
     // grass / trim on top
     const us = [U(x0, z0), U(x1, z0), U(x0, z1), U(x1, z1)].map(X); { const ul = Math.min(...us), ur = Math.max(...us); g.fillStyle = b[6] === 3 ? '#f1d98f' : b[6] === 0 ? '#8fa86a' : '#efe0bd'; g.beginPath(); g.moveTo(ul, y1 + 4); for (let xx = ul; xx <= ur; xx += 9) g.lineTo(xx, y1 - 3 + ((xx * 7.3 + b[0] * 13) % 5)); g.lineTo(ur, y1 + 4); g.closePath(); g.fill(); }
   }

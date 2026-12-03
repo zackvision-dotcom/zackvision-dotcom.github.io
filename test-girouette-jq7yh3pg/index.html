@@ -143,7 +143,7 @@ function update(dt) {
   let d = toD(P.x, P.z, view);
   if (P.on) { const q2 = P.on; d = q2.d1 - q2.d0 > .6 ? Math.max(q2.d0 + .3, Math.min(q2.d1 - .3, d)) : (q2.d0 + q2.d1) / 2; }
   [P.x, P.z] = fromUD(u, d, view);
-  if (keys.jump) { keys.jump = false; if (P.coyote > 0 || P.jumps < UP.maxJ) { if (P.coyote <= 0) P.jumps++; P.vy = 13.2; P.on = null; P.coyote = 0; sfx('jump'); } }
+  if (keys.jump) { keys.jump = false; if (P.coyote > 0 || P.jumps < UP.maxJ - 1) { if (P.coyote <= 0) P.jumps++; P.vy = 13.2; P.on = null; P.coyote = 0; sfx('jump'); } }
   if (keys.atk) { keys.atk = false; if (P.atk <= 0) { P.atk = .28; sfx('slash'); for (const e of ents) { if (e.hp <= 0) continue; const ep = entPos(e), eu = toU(ep.x, ep.z, view);
         if ((eu - u) * P.face > -.3 && Math.abs(eu - u) < 1.9 && ep.y < P.y + PH + .6 && ep.y + 1 > P.y - .4) { e.hp -= UP.dmg; e.hurt = .2; e.dir = P.face * (e.axis === 'x' ? c || 1 : s || 1); if (e.hp <= 0) { run.kills++; sfx('pop'); } } } } }
   if (P.atk > 0) P.atk -= dt; if (P.inv > 0) P.inv -= dt;

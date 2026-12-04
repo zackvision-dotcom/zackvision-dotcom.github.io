@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Word Bloom</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#3D405B;--bg:#FDF6EC;--pet:#FFC8DD;--pet2:#FFAFCC;--gold:#FFD166;--leaf:#7FB77E;--rose:#E5679A;--ban:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;color:var(--ink);touch-action:none}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:radial-gradient(circle at 12% 18%,#FFE3EE 0 26px,transparent 27px),radial-gradient(circle at 90% 30%,#FFF0C9 0 34px,transparent 35px),radial-gradient(circle at 8% 78%,#FFF0C9 0 22px,transparent 23px),radial-gradient(ellipse 140% 30% at 50% 110%,#E4F1DD 0 50%,transparent 51%),linear-gradient(#FFF9F1,#FDF6EC 60%,#FBEEDD)}
+#hud{position:relative;z-index:2;width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
+.pill{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#ffffffeb;color:var(--ink);border:3px solid var(--pet2);border-radius:22px;padding:3px 12px 3px 4px;font-weight:700;font-size:18px;box-shadow:0 3px 0 #3D405B22}
+.pill img{width:30px;height:30px;object-fit:contain}
+#lvl{flex:1;min-width:0;text-align:center;font-weight:900;font-size:clamp(15px,4.6vw,20px);white-space:nowrap;overflow:hidden;color:var(--ink);text-shadow:0 2px 0 #fff}
+.ib{flex-shrink:0;width:48px;height:48px;border:0;padding:0;background:none center/contain no-repeat;cursor:pointer}
+#board{position:relative;z-index:1;flex:1;width:100%;max-width:640px;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#bar{position:relative;z-index:2;display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
+.bb{position:relative;width:64px;height:64px;border:0;background:none center/contain no-repeat;cursor:pointer}
+.bb small{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--pet2);border-radius:10px;padding:0 7px;font:700 13px 'Trebuchet MS',sans-serif;white-space:nowrap}
+.bb.off{opacity:.45}
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:20px;overflow-y:auto;
+ background:radial-gradient(ellipse at center,#FFFDF8 0%,#FDF6EC 65%,#F8E6D2 100%);text-align:center}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:38px;color:var(--ink);text-shadow:0 3px 0 #fff;font-weight:900}
+.btn{min-width:220px;border:0;padding:14px 30px;border-radius:30px;font:900 22px 'Trebuchet MS',sans-serif;color:#fff;background:#C2477A;box-shadow:0 5px 0 #8E2F58,inset 0 -4px 0 #0002,inset 0 3px 0 #fff4;cursor:pointer}
+.btn.sec{background:var(--ink);box-shadow:0 4px 0 #24263A,inset 0 3px 0 #fff3;font-size:17px;min-width:170px;padding:10px 22px}
+.btn.vid{background:#fff;color:var(--ink);border:3px solid var(--rose);box-shadow:0 4px 0 #C2477A55;font-size:16px}
+#title{justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top));
+ background:radial-gradient(circle at 14% 22%,#FFE3EE 0 30px,transparent 31px),radial-gradient(circle at 86% 36%,#FFF0C9 0 40px,transparent 41px),radial-gradient(circle at 20% 70%,#FFF0C9 0 24px,transparent 25px),radial-gradient(ellipse 160% 34% at 50% 108%,#CFE7C6 0 50%,transparent 51%),linear-gradient(#FFF9F1,#FDF6EC 60%)}
+#logo{margin-top:3vh;display:flex;flex-direction:column;align-items:center}
+#logo svg{width:min(46vw,200px);height:auto}
+#logo b{display:block;font:900 clamp(46px,14vw,74px)/1 'Trebuchet MS',sans-serif;color:var(--pet2);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 #3D405B44;letter-spacing:1px}
+#logo b+b{color:var(--gold);margin-top:-2px}
+#tag{font-weight:700;font-size:17px;max-width:300px;margin-top:6px}
+#title .sp{flex:1}
+#title .btn{font-size:28px;padding:16px 56px;margin-bottom:calc(30px + env(safe-area-inset-bottom))}
+#titleTop{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
+#titleTop .pill{font-size:16px}
+#endS{display:flex;gap:6px;justify-content:center}#endS img{width:76px;height:76px}#endS img.mid{width:96px;height:96px;margin-top:-14px}#endS img.off{opacity:.3}
+#end{background:radial-gradient(ellipse at center,#FFFDF8f2 0%,#FDF6ECf2 60%,#F8E6D2f2 100%)}#end h1{font-size:42px}
+#endG{font-size:18px;font-weight:700;margin:0}
+#endB{font-size:16px;margin:0}
+#settings label{display:flex;justify-content:space-between;align-items:center;width:min(86vw,340px);font-size:18px}
+#settings select{font:16px 'Trebuchet MS',sans-serif;padding:4px}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:40;background:#3D405Bee;color:#fff;padding:10px 18px;border-radius:14px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+html.ban #title,html.ban #end,html.ban #settings{bottom:var(--ban)!important;padding-bottom:44px!important}
+html.ban.tight #end h1{font-size:28px}
+@media (orientation:landscape) and (max-height:500px){#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{margin-top:0}#logo svg{width:auto;max-height:18vh}#logo b{font-size:clamp(30px,9vh,48px)}#tag{display:none}#title .btn{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}#bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:14px}#hud{padding-top:6px}.bb{width:56px;height:56px}}
+@media (max-width:420px){#hud{gap:5px;padding-left:8px;padding-right:8px}.pill{font-size:15px;padding:2px 8px 2px 2px;gap:4px}.pill img{width:26px;height:26px}.ib{width:42px;height:42px}#bar{gap:20px}.bb{width:58px;height:58px}}
+</style></head><body>
+<div id="game">
+ <div id="hud"><div class="pill" id="timeP"><img id="i_timer" alt=""><span id="time">0/0</span></div><div id="lvl"></div>
+  <div class="pill"><img id="i_coin" alt=""><span id="coins">0</span></div><button class="ib" id="b_pause" aria-label="Pause"></button></div>
+ <div id="board"><canvas id="cv"></canvas></div>
+ <div id="bar"><button class="bb" id="b_shuf"></button><button class="bb" id="b_hint"><small>25</small></button><button class="bb" id="b_word"><small>60</small></button></div>
+</div>
+<div class="ov" id="title"><div id="titleTop"><div class="pill"><span id="titleLvl"></span></div><div class="pill"><img id="i_coin2" alt=""><span id="titleCoins">0</span></div><button class="ib" id="b_set" aria-label="Settings"></button></div>
+ <div id="logo" role="img" aria-label="Word Bloom"><svg id="logoArt" viewBox="0 0 200 130"></svg><b>Word</b><b>Bloom</b></div><p id="tag" data-t="tagline"></p><div class="sp"></div><button class="btn" id="go" data-t="play">Jouer</button></div>
+<div class="ov" id="end" hidden><h1 id="endT"></h1><div id="endS"></div><p id="endG"></p><p id="endB"></p><button class="btn" id="endNext"></button><button class="btn vid" id="endDbl" hidden></button><button class="btn sec" id="endHome" data-t="home"></button></div>
+<div class="ov" id="cont" hidden><h1 id="contT"></h1><button class="btn vid" id="contY"></button><button class="btn sec" id="contN"></button></div>
+<div class="ov" id="pause" hidden><h1 data-t="pause"></h1><button class="btn" id="resume" data-t="resume"></button><button class="btn sec" id="restart" data-t="restart"></button><button class="btn sec" id="home" data-t="home"></button></div>
+<div class="ov" id="settings" hidden><h1 data-t="settings"></h1>
+ <label><span data-t="sound"></span><input type="checkbox" id="sMus"></label><label><span data-t="vibration"></span><input type="checkbox" id="sVib"></label>
+ <label><span data-t="language"></span><select id="sLang"></select></label>
+ <button class="btn sec" id="adch" data-t="adch" hidden></button><a href="https://zackvision.fr/jeux/confidentialite/" target="_blank" rel="noopener" data-t="privacy" style="color:#A3355F;font-weight:700"></a>
+ <button class="btn" id="setX" data-t="back"></button></div>
+<div id="toast"></div>
+<script>/* zvkit.js : kit qualité commun à toutes les apps et jeux ZVision (Expert Stratégie, 30/11/2026).
+ * Un seul fichier, sans dépendance, hors ligne. À inliner dans le jeu (build.py) ou à charger avant le code du jeu.
+ *
+ *   ZVK.sfx('pose')                 son (synthèse soignée ; remplaçable par de vrais fichiers : ZVK.sfx.use({pose: 'sons/pose.ogg'}))
+ *   ZVK.sfx.mute(true|false)        coupe/remet les sons (mémorisé)   ZVK.sfx.muted()
+ *   ZVK.haptic('light'|'medium'|'heavy'|'success'|'error')
+ *   ZVK.confetti({x, y, colors})    ZVK.stars(x, y)    ZVK.sparkle(x, y)
+ *   ZVK.pop(el)  ZVK.shake(el)  ZVK.bounce(el)  ZVK.flyTo(el, cible)  ZVK.transition(() => changerEcran())
+ *   ZVK.victory({title, subtitle, stars, stats:[{label,value}], theme:{bg,fg,accent,card}, buttons:[{label,primary,action}]})
+ *   ZVK.hand.tap(cible) / ZVK.hand.drag(de, vers) / ZVK.hand.hide()      cible = élément ou {x, y}
+ *   ZVK.icon('calendar', {size: 24})  -> chaîne SVG (trait = currentColor)     ZVK.icons.fill(racine) : <i data-icon="star"></i>
+ *   ZVK.buttons(racine)             « pop » + son + vibration légère sur tous les .zvk-btn / [data-zvk]
+ */
+(function (W) {
+  'use strict';
+  var D = W.document, ZVK = W.ZVK = W.ZVK || {};
+  var store = { get: function (k) { try { return W.localStorage.getItem('zvk.' + k); } catch (e) { return null; } },
+                set: function (k, v) { try { W.localStorage.setItem('zvk.' + k, v); } catch (e) {} } };
+  var reduceMotion = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ===================================================================== SONS ===== */
+  var AC = W.AudioContext || W.webkitAudioContext, ctx = null, master = null, bufs = {}, files = {}, muted = store.get('mute') === '1';
+  function audio() {
+    if (ctx || !AC) return ctx;
+    try {
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.9;
+      var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ctx.destination);
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+  function unlock() {
+    if (W.ZVADS && W.ZVADS.occupe) return;   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
+    try { if (!W.webkit && navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* Safari previews: audible even with the silent switch on; in the app the shell sets .ambient (Expert 04/12) */
+    var c = audio(); if (!c || c.state === 'running') return;
+    c.resume();
+    var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); try { s.start(0); } catch (e) {}
+  }
+  (function () { var ric = W.requestIdleCallback || function (f) { return setTimeout(f, 200); }, go = function () { ric(function () { audio(); }); };
+    if (D.readyState === 'complete') go(); else W.addEventListener('load', go); })();
+  ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, unlock, { capture: true, passive: true }); });   /* iOS Safari resumes Web Audio only on touchend/click */
+  D.addEventListener('visibilitychange', function () { if (ctx && D.hidden) ctx.suspend(); else if (ctx && !D.hidden) ctx.resume(); });
+
+  // --- petits outils DSP (tout est calculé une fois, puis mis en cache) ---
+  var rnd = (function () { var s = 1234567; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) / 4294967296) * 2 - 1; }; })();
+  function biquad(x, type, f, q, sr) {          // filtre RBJ (lp, hp, bp)
+    var w = 2 * Math.PI * f / sr, cs = Math.cos(w), al = Math.sin(w) / (2 * (q || 0.707)), b0, b1, b2, a0 = 1 + al, a1 = -2 * cs, a2 = 1 - al;
+    if (type === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = b0; }
+    else if (type === 'hp') { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = b0; }
+    else { b0 = al; b1 = 0; b2 = -al; }
+    var y = new Float32Array(x.length), x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (var i = 0; i < x.length; i++) { var v = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; }
+    return y;
+  }
+  function noise(n) { var a = new Float32Array(n); for (var i = 0; i < n; i++) a[i] = rnd(); return a; }
+  function env(n, sr, att, dec, curve) { // attaque linéaire, déclin exponentiel
+    var a = new Float32Array(n), na = Math.max(1, att * sr);
+    for (var i = 0; i < n; i++) a[i] = i < na ? i / na : Math.exp(-(i - na) / (dec * sr) * (curve || 1));
+    return a;
+  }
+  function mul(a, b) { for (var i = 0; i < a.length; i++) a[i] *= b[i]; return a; }
+  function add(dst, src, at, g) { at = at | 0; g = g == null ? 1 : g; for (var i = 0; i < src.length && at + i < dst.length; i++) dst[at + i] += src[i] * g; return dst; }
+  function partials(n, sr, f0, list, att) {   // list = [[ratio, gain, decaySec], ...] : cloches, marimba, verre
+    var o = new Float32Array(n), na = Math.max(1, Math.round((att || 0.002) * sr));
+    for (var q = 0; q < list.length; q++) {     // oscillateur récursif + déclin multiplicatif : pas de sin/exp par échantillon
+      var p = list[q], w = 2 * Math.PI * f0 * p[0] / sr; if (w >= Math.PI) continue;
+      var ph = Math.random() * 6.28, k = 2 * Math.cos(w), s1 = Math.sin(ph - w), s0 = Math.sin(ph - 2 * w);
+      var d = Math.exp(-1 / (p[2] * sr)), a = p[1], end = Math.min(n, Math.round(p[2] * sr * 9));
+      for (var i = 0; i < end; i++) { var s = k * s1 - s0; s0 = s1; s1 = s; o[i] += s * a * (i < na ? i / na : 1); a *= d; }
+    }
+    return o;
+  }
+  function pluck(n, sr, f, damp, bright) {    // Karplus-Strong : corde pincée, naturelle et chaude
+    var N = Math.max(2, Math.round(sr / f)), d = new Float32Array(N), o = new Float32Array(n), k = 0;
+    for (var i = 0; i < N; i++) d[i] = rnd() * (bright || 1);
+    for (i = 0; i < n; i++) { var j = (k + 1) % N, v = (d[k] + d[j]) * 0.5 * (damp || 0.996); o[i] = d[k]; d[k] = v; k = j; }
+    return o;
+  }
+  function chirp(n, sr, f1, f2, dec) {        // sinus glissant (bulles, « pop »)
+    var o = new Float32Array(n), ph = 0;
+    for (var i = 0; i < n; i++) { var t = i / n, f = f1 * Math.pow(f2 / f1, t); ph += 2 * Math.PI * f / sr; o[i] = Math.sin(ph) * Math.exp(-i / (dec * sr)); }
+    return o;
+  }
+  function room(x, sr, mix, size) {           // petite réverbération (Schroeder) : donne de l'air, évite le son « jouet »
+    var n = x.length + Math.round(sr * 0.5 * (size || 1)), y = new Float32Array(n), z = size || 1;
+    var b0 = new Float32Array(Math.round(0.0297 * sr * z)), b1 = new Float32Array(Math.round(0.0371 * sr * z)),
+        b2 = new Float32Array(Math.round(0.0411 * sr * z)), b3 = new Float32Array(Math.round(0.0437 * sr * z)),
+        a0 = new Float32Array(Math.round(0.005 * sr)), a1 = new Float32Array(Math.round(0.0017 * sr));
+    var i0 = 0, i1 = 0, i2 = 0, i3 = 0, j0 = 0, j1 = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, xl = x.length, dry = 1 - mix;
+    for (var i = 0; i < n; i++) {
+      var inp = i < xl ? x[i] : 0, o0 = b0[i0], o1 = b1[i1], o2 = b2[i2], o3 = b3[i3];
+      l0 = o0 * 0.7 + l0 * 0.3; b0[i0] = inp + l0 * 0.78; if (++i0 === b0.length) i0 = 0;
+      l1 = o1 * 0.7 + l1 * 0.3; b1[i1] = inp + l1 * 0.78; if (++i1 === b1.length) i1 = 0;
+      l2 = o2 * 0.7 + l2 * 0.3; b2[i2] = inp + l2 * 0.78; if (++i2 === b2.length) i2 = 0;
+      l3 = o3 * 0.7 + l3 * 0.3; b3[i3] = inp + l3 * 0.78; if (++i3 === b3.length) i3 = 0;
+      var s = (o0 + o1 + o2 + o3) * 0.25, ao = a0[j0], v = s + ao * 0.5; a0[j0] = v; if (++j0 === a0.length) j0 = 0; s = ao - v * 0.5;
+      ao = a1[j1]; v = s + ao * 0.5; a1[j1] = v; if (++j1 === a1.length) j1 = 0; s = ao - v * 0.5;
+      y[i] = inp * dry + s * mix;
+    }
+    return y;
+  }
+  function norm(x, peak) { var m = 1e-6; for (var i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); var g = (peak || 0.8) / m; for (i = 0; i < x.length; i++) x[i] *= g; return x; }
+  function fadeOut(x, sr, t) { var n = Math.round(t * sr); for (var i = 0; i < n && i < x.length; i++) x[x.length - 1 - i] *= i / n; return x; }
+  var N = function (sec, sr) { return Math.round(sec * sr); };
+  var mtof = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  var BELL = [[1, 1, 0.9], [2.01, 0.45, 0.5], [2.76, 0.25, 0.35], [5.4, 0.12, 0.18], [8.93, 0.05, 0.1]];
+  var MARIMBA = [[1, 1, 0.35], [3.93, 0.25, 0.08], [9.9, 0.06, 0.03]];
+  var GLASS = [[1, 1, 0.6], [2.32, 0.4, 0.4], [4.25, 0.2, 0.25], [6.63, 0.1, 0.15]];
+  function bell(n, sr, m, g, set) { return partials(n, sr, mtof(m), (set || BELL).map(function (p) { return [p[0], p[1] * (g || 1), p[2]]; })); }
+  function thock(sr, f, len, body) {          // impact feutré : bruit filtré + petit corps résonant (carte, pion, tuile)
+    var n = N(len, sr), x = mul(biquad(noise(n), 'bp', f, 1.2, sr), env(n, sr, 0.0008, len / 5));
+    if (body) add(x, partials(n, sr, body, [[1, 0.5, len / 4], [2.3, 0.15, len / 8]]), 0, 1);
+    return x;
+  }
+
+  var RECIPES = {
+    // --- interface ---
+    tap: function (sr) { return norm(room(thock(sr, 2400, 0.06, 900), sr, 0.12, 0.5), 0.5); },
+    pop: function (sr) { var n = N(0.14, sr), x = chirp(n, sr, 380, 900, 0.035); add(x, mul(biquad(noise(n), 'hp', 3000, 0.7, sr), env(n, sr, 0.001, 0.008)), 0, 0.25); return norm(room(x, sr, 0.15, 0.6), 0.6); },
+    select: function (sr) { var n = N(0.25, sr); return norm(room(bell(n, sr, 84, 1, MARIMBA), sr, 0.2, 0.7), 0.55); },
+    back: function (sr) { var n = N(0.22, sr); return norm(room(bell(n, sr, 76, 1, MARIMBA), sr, 0.2, 0.7), 0.5); },
+    whoosh: function (sr) {
+      var n = N(0.38, sr), x = noise(n), y = new Float32Array(n), lp = 0;
+      for (var i = 0; i < n; i++) { var t = i / n, c = 0.04 + 0.5 * Math.sin(Math.PI * t) * 0.6; lp += (x[i] - lp) * c; y[i] = lp * Math.sin(Math.PI * t); }
+      return norm(room(biquad(y, 'hp', 250, 0.7, sr), sr, 0.25, 0.8), 0.45);
+    },
+    // --- cartes et pièces ---
+    card_slide: function (sr) { var n = N(0.16, sr), x = mul(biquad(biquad(noise(n), 'bp', 3800, 0.6, sr), 'hp', 1500, 0.7, sr), env(n, sr, 0.03, 0.05)); return norm(room(x, sr, 0.1, 0.5), 0.45); },
+    card_place: function (sr) { var x = thock(sr, 1800, 0.09, 220); add(x, mul(biquad(noise(x.length), 'hp', 5000, 0.7, sr), env(x.length, sr, 0.0005, 0.006)), 0, 0.35); return norm(room(x, sr, 0.14, 0.6), 0.7); },
+    card_flip: function (sr) { var n = N(0.12, sr), x = mul(biquad(noise(n), 'bp', 5200, 1.5, sr), env(n, sr, 0.004, 0.02)); add(x, thock(sr, 1400, 0.05, 0), N(0.035, sr), 0.6); return norm(room(x, sr, 0.12, 0.5), 0.55); },
+    shuffle: function (sr) {
+      var n = N(0.7, sr), x = new Float32Array(n);
+      for (var k = 0; k < 14; k++) add(x, mul(biquad(noise(N(0.05, sr)), 'bp', 3000 + rnd() * 1500, 1, sr), env(N(0.05, sr), sr, 0.001, 0.012)), N(0.02 + k * 0.045 + rnd() * 0.01, sr), 0.6 + rnd() * 0.3);
+      return norm(room(x, sr, 0.15, 0.6), 0.55);
+    },
+    pose: function (sr) { var x = thock(sr, 1100, 0.12, 180); return norm(room(x, sr, 0.15, 0.6), 0.7); },
+    pickup: function (sr) { var n = N(0.12, sr), x = chirp(n, sr, 520, 760, 0.04); add(x, thock(sr, 2600, 0.04, 0), 0, 0.4); return norm(room(x, sr, 0.15, 0.5), 0.45); },
+    // --- réussite ---
+    valid: function (sr) { var n = N(0.6, sr), x = bell(n, sr, 79, 1, GLASS); add(x, bell(n, sr, 86, 0.8, GLASS), N(0.07, sr)); return norm(room(x, sr, 0.3, 1), 0.6); },
+    word: function (sr) {
+      var n = N(0.9, sr), x = new Float32Array(n);
+      [79, 83, 86, 91].forEach(function (m, i) { add(x, bell(N(0.6, sr), sr, m, 1, GLASS), N(i * 0.055, sr), 0.8); });
+      add(x, mul(biquad(noise(n), 'hp', 6500, 0.7, sr), env(n, sr, 0.05, 0.12)), 0, 0.12);
+      return norm(room(x, sr, 0.35, 1.1), 0.6);
+    },
+    line: function (sr) { // ligne, colonne ou bloc complet : nappe de verre qui monte
+      var n = N(1.0, sr), x = new Float32Array(n);
+      [72, 76, 79, 84, 88].forEach(function (m, i) { add(x, bell(N(0.7, sr), sr, m, 0.7, GLASS), N(i * 0.04, sr)); });
+      return norm(room(x, sr, 0.45, 1.3), 0.55);
+    },
+    combo: function (sr) { var n = N(0.5, sr), x = new Float32Array(n); [76, 81, 88].forEach(function (m, i) { add(x, pluck(N(0.4, sr), sr, mtof(m), 0.995, 0.8), N(i * 0.06, sr)); }); return norm(room(x, sr, 0.25, 0.9), 0.6); },
+    coin: function (sr) { var n = N(0.5, sr), x = bell(n, sr, 88, 1, GLASS); add(x, bell(n, sr, 95, 0.9, GLASS), N(0.06, sr)); return norm(room(x, sr, 0.2, 0.7), 0.5); },
+    star: function (sr) { var n = N(0.9, sr), x = bell(n, sr, 91, 1); add(x, mul(biquad(noise(n), 'hp', 7000, 0.7, sr), env(n, sr, 0.002, 0.08)), 0, 0.2); return norm(room(x, sr, 0.4, 1.2), 0.55); },
+    unlock: function (sr) { var n = N(1.0, sr), x = new Float32Array(n); [67, 74, 79, 86].forEach(function (m, i) { add(x, bell(N(0.8, sr), sr, m, 1, BELL), N(i * 0.09, sr), 0.7); }); return norm(room(x, sr, 0.4, 1.2), 0.6); },
+    win: function (sr) {   // victoire : arpège de cloches + corde pincée, accord tenu, réverbération ample
+      var n = N(2.4, sr), x = new Float32Array(n), seq = [72, 76, 79, 84];
+      seq.forEach(function (m, i) { add(x, bell(N(1.6, sr), sr, m, 1, BELL), N(i * 0.11, sr), 0.6); add(x, pluck(N(1.2, sr), sr, mtof(m - 12), 0.997, 0.7), N(i * 0.11, sr), 0.5); });
+      [72, 76, 79, 84, 88].forEach(function (m) { add(x, bell(N(1.9, sr), sr, m, 0.5, GLASS), N(0.48, sr), 0.35); });
+      add(x, mul(biquad(noise(n), 'hp', 6000, 0.7, sr), env(n, sr, 0.3, 0.4)), N(0.45, sr), 0.06);
+      return fadeOut(norm(room(x, sr, 0.45, 1.4), 0.53), sr, 0.4);   // -3 dB (testeur 30/11 : ne pas saturer un haut-parleur de téléphone)
+    },
+    win_big: function (sr) {
+      var n = N(3.2, sr), x = new Float32Array(n), seq = [60, 64, 67, 72, 76, 79, 84];
+      seq.forEach(function (m, i) { add(x, bell(N(1.8, sr), sr, m + 12, 0.9, BELL), N(i * 0.08, sr), 0.5); add(x, pluck(N(1.5, sr), sr, mtof(m), 0.998, 0.8), N(i * 0.08, sr), 0.45); });
+      [60, 67, 72, 76, 79, 84, 88].forEach(function (m) { add(x, bell(N(2.4, sr), sr, m, 0.45, GLASS), N(0.62, sr), 0.3); });
+      return fadeOut(norm(room(x, sr, 0.5, 1.5), 0.57), sr, 0.5);
+    },
+    // --- erreur et annulation (doux, jamais agressif) ---
+    error: function (sr) {
+      var n = N(0.32, sr), x = new Float32Array(n);
+      [0, 0.11].forEach(function (t) { add(x, mul(partials(N(0.16, sr), sr, 150, [[1, 1, 0.06], [2, 0.3, 0.04], [3.1, 0.1, 0.02]]), env(N(0.16, sr), sr, 0.004, 0.06)), N(t, sr)); });
+      add(x, thock(sr, 500, 0.08, 0), 0, 0.5);
+      return norm(room(biquad(x, 'lp', 1800, 0.7, sr), sr, 0.12, 0.5), 0.6);
+    },
+    undo: function (sr) { var n = N(0.22, sr), x = chirp(n, sr, 700, 380, 0.08); add(x, mul(biquad(noise(n), 'bp', 2000, 1, sr), env(n, sr, 0.06, 0.04)), 0, 0.2); return norm(room(x, sr, 0.15, 0.5), 0.45); }
+  };
+  var ALIAS = { button: 'tap', click: 'tap', place: 'pose', drop: 'pose', tile: 'pose', found: 'word', success: 'valid', ok: 'valid',
+                complete: 'line', bloc: 'line', victory: 'win', victoire: 'win', fail: 'error', erreur: 'error', flip: 'card_flip',
+                deal: 'card_slide', move: 'card_slide', transition: 'whoosh', bonus: 'combo', reward: 'coin', medal: 'unlock' };
+
+  function buffer(name) {
+    var c = audio(); if (!c) return null;
+    if (bufs[name]) return bufs[name];
+    var r = RECIPES[name]; if (!r) return null;
+    var sr = c.sampleRate, data = r(sr), b = c.createBuffer(1, data.length, sr);
+    b.getChannelData(0).set(data); return (bufs[name] = b);
+  }
+  function loadFile(name, url) {
+    var c = audio(); if (!c || !W.fetch) return;
+    W.fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (a) {
+      return new Promise(function (ok, ko) { c.decodeAudioData(a, ok, ko); });
+    }).then(function (b) { bufs[name] = b; }).catch(function () {});
+  }
+  var lastPlay = {};
+  function sfx(name, o) {
+    name = ALIAS[name] || name; o = o || {};
+    if (muted || (W.ZVADS && W.ZVADS.occupe)) return;   /* tester 04/12: no sound (and no resume) while an ad is on screen */
+    var c = audio(); if (!c) return;
+    if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+    var t = c.currentTime;
+    if (lastPlay[name] && t - lastPlay[name] < 0.03) return;   // pas d'empilement sur le même son
+    lastPlay[name] = t;
+    var b = buffer(name); if (!b) return;
+    var s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; g.gain.value = o.vol == null ? 1 : o.vol;
+    var var_ = o.vary == null ? 0.03 : o.vary;                // micro-variation : un son répété ne sonne pas « machine »
+    s.playbackRate.value = (o.pitch || 1) * (1 + (Math.random() * 2 - 1) * var_);
+    s.connect(g); g.connect(master); s.start(t + (o.delay || 0));
+  }
+  sfx.mute = function (v) { muted = !!v; store.set('mute', muted ? '1' : '0'); };
+  sfx.muted = function () { return muted; };
+  sfx.toggle = function () { sfx.mute(!muted); return muted; };
+  sfx.use = function (map) { Object.keys(map).forEach(function (k) { files[k] = map[k]; loadFile(k, map[k]); }); };  // vrais fichiers (OK téléchargements)
+  sfx.names = function () { return Object.keys(RECIPES); };
+  sfx._render = function (name, sr) { return RECIPES[name](sr || 44100); };   // tests et export WAV (export-sons.mjs)
+  sfx.preload = function (names) {                            // calcul en tâche de fond, pour éviter un à-coup au 1er son
+    var later = W.requestIdleCallback ? function (f) { W.requestIdleCallback(f, { timeout: 300 }); } : function (f) { W.setTimeout(f, 16); };
+    var list = (names || Object.keys(RECIPES)).slice(), go = function () { var n = list.shift(); if (!n) return; buffer(ALIAS[n] || n); later(go); };
+    var start = function () { D.removeEventListener('pointerdown', start, true); go(); };
+    D.addEventListener('pointerdown', start, true);
+  };
+  ZVK.sfx = sfx; ZVK.audio = audio; ZVK.bus = function () { audio(); return master; };
+  /* MUSIQUE (règle Zack 04/12 15:18 : musique + sons dans TOUS les jeux, audibles dès le 1er toucher sur iPhone).
+     ZVK.music.play({bpm, root, prog, vol})  ZVK.music.stop()  ; suit ZVK.sfx.mute ; démarre au 1er toucher si demandée avant. */
+  var MU = { on: false, o: null, g: null, timer: 0, next: 0, step: 0 };
+  var PROGS = { cosy: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], calm: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [7, 11, 14]], minor: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]] };
+  var PAT = [0, 1, 2, 1, 0, 2, 1, 2];
+  function mnote(c, t, f, d, v, type) {
+    var o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(MU.g); o.start(t); o.stop(t + d + 0.05);
+  }
+  function mtick() {
+    var c = ctx; if (!c || !MU.on || c.state !== 'running' || (W.ZVADS && W.ZVADS.occupe)) return;
+    var o = MU.o, beat = 60 / o.bpm / 2, prog = PROGS[o.prog] || o.prog || PROGS.cosy;
+    if (MU.next < c.currentTime) MU.next = c.currentTime + 0.05;
+    while (MU.next < c.currentTime + 0.3) {
+      var st = MU.step, bar = Math.floor(st / 8) % prog.length, ch = prog[bar], k = st % 8, t = MU.next, hz = function (m) { return 440 * Math.pow(2, (o.root + m - 69) / 12); };
+      mnote(c, t, hz(ch[PAT[k]] + 12), beat * 2.2, 0.10, 'triangle');
+      if (k % 4 === 0) mnote(c, t, hz(ch[0] - 12), beat * 3.6, 0.13, 'sine');
+      if (k === 3 || k === 7) { var m = ch[(st * 7 + bar) % 3] + 24; mnote(c, t + beat * 0.5, hz(m), beat * 1.6, 0.045, 'sine'); }
+      MU.next += beat; MU.step++;
+    }
+  }
+  ZVK.music = {
+    play: function (o) {
+      MU.o = { bpm: 92, root: 60, prog: 'cosy', vol: 0.5 }; for (var k in (o || {})) MU.o[k] = o[k];
+      MU.on = true; var c = audio(); if (!c) return;
+      if (!MU.g) { MU.g = c.createGain(); MU.g.connect(master); }
+      MU.g.gain.value = muted ? 0 : MU.o.vol;
+      if (!MU.timer) MU.timer = setInterval(mtick, 60);
+    },
+    stop: function () { MU.on = false; },
+    playing: function () { return MU.on; }
+  };
+  var _mute = sfx.mute; sfx.mute = function (v) { _mute(v); if (MU.g) MU.g.gain.value = muted ? 0 : (MU.o ? MU.o.vol : 0.5); };
+
+
+  /* ================================================================== VIBRATION ===== */
+  var hapOn = store.get('haptic') !== '0', lastHap = 0;
+  function haptic(kind) {
+    if (!hapOn) return;
+    var now = Date.now(); if (now - lastHap < 40) return; lastHap = now;
+    var h = W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers.haptic;
+    var style = { light: 'light', medium: 'medium', heavy: 'heavy', success: 'success', error: 'heavy', tick: 'light' }[kind] || 'light';
+    if (h) {
+      try { h.postMessage({ style: style }); } catch (e) {}
+      if (kind === 'error') setTimeout(function () { lastHap = 0; try { h.postMessage({ style: 'medium' }); } catch (e) {} }, 90);
+      return;
+    }
+    var ua = W.navigator && W.navigator.userActivation;
+    if (W.navigator && W.navigator.vibrate && (!ua || ua.hasBeenActive)) {
+      var p = { light: 8, tick: 5, medium: 16, heavy: 28, success: [12, 60, 20], error: [25, 60, 25] }[kind] || 8;
+      try { W.navigator.vibrate(p); } catch (e) {}
+    }
+  }
+  haptic.enable = function (v) { hapOn = !!v; store.set('haptic', hapOn ? '1' : '0'); };
+  haptic.enabled = function () { return hapOn; };
+  ZVK.haptic = haptic;
+
+  /* ===================================================================== EFFETS ===== */
+  var css = D.createElement('style');
+  css.textContent = [
+    '.zvk-layer{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}',
+    '.zvk-veil{position:fixed;inset:0;z-index:2147483100;pointer-events:none;opacity:0;transition:opacity .22s ease}',
+    '.zvk-veil.on{opacity:1;pointer-events:auto}',
+    '.zvk-win{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:24px;',
+    ' background:rgba(10,12,20,.55);opacity:0;transition:opacity .25s ease;-webkit-tap-highlight-color:transparent}',
+    '.zvk-win.on{opacity:1}',
+    '.zvk-card{width:min(360px,100%);border-radius:26px;padding:26px 22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);',
+    ' transform:scale(.7) translateY(30px);transition:transform .45s cubic-bezier(.2,1.5,.4,1);font-family:inherit}',
+    '.zvk-win.on .zvk-card{transform:none}',
+    '.zvk-art{display:flex;justify-content:center;margin:-4px 0 6px}.zvk-art img{width:min(190px,62%);aspect-ratio:1;object-fit:contain;border-radius:14px;background:rgba(127,127,127,.08);padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.18)}',
+    '.zvk-title{font-size:30px;font-weight:800;margin:4px 0 4px;letter-spacing:.01em}',
+    '.zvk-sub{font-size:15px;opacity:.75;margin:0 0 10px}',
+    '.zvk-stars{display:flex;justify-content:center;gap:10px;margin:12px 0 16px;height:64px;align-items:flex-end}',
+    '.zvk-star{width:54px;height:54px;opacity:.22;transform:scale(.8)}',
+    '.zvk-star.mid{width:64px;height:64px}',
+    '.zvk-star.on{opacity:1;animation:zvkStar .5s cubic-bezier(.2,1.8,.4,1) both}',
+    '@keyframes zvkStar{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}',
+    '.zvk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:0 0 18px}',
+    '.zvk-stat{border-radius:14px;padding:10px 6px;background:rgba(127,127,127,.12)}',
+    '.zvk-stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}',
+    '.zvk-stat span{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}',
+    '.zvk-actions{display:flex;flex-direction:column;gap:10px}',
+    '.zvk-b{appearance:none;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;',
+    ' background:rgba(127,127,127,.16);color:inherit;transition:transform .12s ease}',
+    '.zvk-b.primary{box-shadow:0 6px 0 rgba(0,0,0,.18)}',
+    '.zvk-b:active{transform:scale(.96) translateY(2px)}',
+    '.zvk-hand{position:fixed;width:64px;height:64px;z-index:2147483300;pointer-events:none;transform-origin:20% 10%;',
+    ' filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));transition:opacity .2s ease;margin:-6px 0 0 -14px}',
+    '.zvk-ring{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #fff;z-index:2147483299;',
+    ' pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.15);animation:zvkRing 1.2s ease-out infinite}',
+    '@keyframes zvkRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.4);opacity:0}}',
+    '.zvk-ico{display:inline-block;vertical-align:-0.15em;width:1.15em;height:1.15em}'
+  ].join('\n');
+  (D.head || D.documentElement).appendChild(css);
+
+  var layer = null, lctx = null, parts = [], raf = 0, dpr = 1;
+  function ensureLayer() {
+    if (layer) return;
+    layer = D.createElement('canvas'); layer.className = 'zvk-layer'; D.body.appendChild(layer);
+    lctx = layer.getContext('2d'); size(); W.addEventListener('resize', size);
+  }
+  function size() { dpr = Math.min(2, W.devicePixelRatio || 1); layer.width = W.innerWidth * dpr; layer.height = W.innerHeight * dpr; layer.style.width = W.innerWidth + 'px'; layer.style.height = W.innerHeight + 'px'; }
+  function tick() {
+    var w = layer.width, h = layer.height; lctx.clearRect(0, 0, w, h);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i]; p.life -= 1 / 60; if (p.life <= 0) { parts.splice(i, 1); continue; }
+      p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      var a = Math.min(1, p.life / 0.4);
+      lctx.save(); lctx.globalAlpha = a; lctx.translate(p.x * dpr, p.y * dpr); lctx.rotate(p.rot); lctx.fillStyle = p.c;
+      if (p.k === 'rect') { var sw = Math.abs(Math.cos(p.rot * 2.3)); lctx.fillRect(-p.s * dpr / 2, -p.s * dpr * 0.3 * sw, p.s * dpr, p.s * dpr * 0.6 * sw + 0.5); }
+      else if (p.k === 'star') { starPath(lctx, p.s * dpr); lctx.fill(); }
+      else { lctx.beginPath(); lctx.arc(0, 0, p.s * dpr * 0.35 * (0.4 + 0.6 * a), 0, 6.283); lctx.fill(); }   // petits ronds (Expert 30/11)
+      lctx.restore();
+    }
+    raf = parts.length ? W.requestAnimationFrame(tick) : (lctx.clearRect(0, 0, w, h), 0);
+  }
+  function starPath(c, r) { c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }
+  ZVK.clearFx = function () { parts.length = 0; if (lctx) lctx.clearRect(0, 0, layer.width, layer.height); };   // stoppe confettis et étoiles
+  function emit(list) { ensureLayer(); parts.push.apply(parts, list); if (!raf) raf = W.requestAnimationFrame(tick); }
+  var PALETTE = ['#FFC93C', '#FF6B6B', '#4ECDC4', '#7B6CF6', '#FF9F43', '#2ED573', '#FFFFFF'];
+  ZVK.confetti = function (o) {
+    if (reduceMotion) return; o = o || {};
+    var x = o.x == null ? W.innerWidth / 2 : o.x, y = o.y == null ? W.innerHeight * 0.35 : o.y, cols = o.colors || PALETTE, n = o.count || 110, out = [];
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * (o.spread || 2.2), v = 6 + Math.random() * 9;
+      out.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.22, drag: 0.985, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+                 s: 7 + Math.random() * 6, c: cols[i % cols.length], life: 2.2 + Math.random() * 1.2, k: Math.random() < 0.8 ? 'rect' : 'dot' });
+    }
+    emit(out);
+  };
+  ZVK.stars = function (x, y, o) {
+    if (reduceMotion) return; o = o || {}; var out = [], n = o.count || 14;
+    for (var i = 0; i < n; i++) { var a = i / n * 6.283, v = 3 + Math.random() * 4;
+      out.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, drag: 0.94, rot: 0, vr: 0.08, s: 6 + Math.random() * 5, c: o.color || '#FFD54A', life: 0.9 + Math.random() * 0.3, k: 'star' }); }
+    emit(out);
+  };
+  ZVK.sparkle = function (x, y, o) {
+    if (reduceMotion) return; o = o || {}; var out = [], n = o.count || 10;
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = 1 + Math.random() * 3;
+      out.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: 0.02, drag: 0.95, rot: 0, vr: 0, s: 6 + Math.random() * 6, c: o.color || '#FFF7C2', life: 0.5 + Math.random() * 0.4, k: 'dot' }); }
+    emit(out);
+  };
+  function anim(el, frames, ms, ease) { if (!el || !el.animate || reduceMotion) return null; return el.animate(frames, { duration: ms, easing: ease || 'cubic-bezier(.2,1.6,.4,1)' }); }
+  ZVK.pop = function (el) { return anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 260); };
+  ZVK.bounce = function (el) { return anim(el, [{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], 320); };
+  ZVK.press = function (el) { return anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(.93)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], 220, 'ease-out'); };
+  ZVK.shake = function (el) {
+    return anim(el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' },
+                     { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], 320, 'ease-out');
+  };
+  ZVK.flyTo = function (el, target, o) {       // un clone vole de el vers target (mot trouvé vers la liste, pièce vers le compteur)
+    o = o || {}; if (!el || !target) return Promise.resolve();
+    var a = el.getBoundingClientRect(), b = target.getBoundingClientRect(), c = el.cloneNode(true);
+    c.style.cssText += ';position:fixed;margin:0;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px;z-index:2147483050;pointer-events:none';
+    D.body.appendChild(c);
+    var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), s = o.scale || 0.6;
+    var an = c.animate ? c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 },
+                                    { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 60) + 'px) scale(1.1)', opacity: 1, offset: 0.45 },
+                                    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0.2 }],
+                                   { duration: o.ms || 620, easing: 'cubic-bezier(.4,0,.2,1)' }) : null;
+    return new Promise(function (ok) {
+      var done = function () { c.remove(); ZVK.pop(target); ok(); };
+      if (an) an.onfinish = done; else setTimeout(done, 10);
+    });
+  };
+  ZVK.transition = function (change, o) {      // fondu court (couleur du thème) pendant que l'écran change
+    o = o || {}; ZVK.clearFx(); var v = D.createElement('div'); v.className = 'zvk-veil'; v.style.background = o.color || 'rgba(0,0,0,.85)'; D.body.appendChild(v);
+    if (!o.silent) sfx('whoosh', { vol: 0.6 });
+    return new Promise(function (ok) {
+      W.requestAnimationFrame(function () { v.classList.add('on'); });
+      setTimeout(function () { try { change && change(); } catch (e) { console.error(e); }
+        setTimeout(function () { v.classList.remove('on'); setTimeout(function () { v.remove(); ok(); }, 240); }, 40); }, reduceMotion ? 0 : 230);
+    });
+  };
+  ZVK.buttons = function (root) {               // « pop » + son + vibration légère sur tous les boutons de l'interface
+    (root || D).addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.zvk-btn,[data-zvk]'); if (!b || b.disabled) return;
+      ZVK.press(b); sfx(b.getAttribute('data-zvk') || 'tap'); haptic('light');
+    }, true);
+  };
+
+  /* ============================================================ ÉCRAN DE VICTOIRE ===== */
+  ZVK.victory = function (o) {
+    o = o || {}; var th = o.theme || {}, stars = Math.max(0, Math.min(3, o.stars == null ? 3 : o.stars));
+    var w = D.createElement('div'); w.className = 'zvk-win'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    var card = D.createElement('div'); card.className = 'zvk-card';
+    card.style.background = th.card || '#FFFDF7'; card.style.color = th.fg || '#1E2233';
+    var h = '';
+    if (o.stars !== false) {
+      h += '<div class="zvk-stars">';
+      for (var i = 0; i < 3; i++) h += '<svg class="zvk-star' + (i === 1 ? ' mid' : '') + '" viewBox="-12 -12 24 24"><path d="' + starD(11) + '" fill="' + (th.star || '#FFC93C') + '" stroke="rgba(0,0,0,.18)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      h += '</div>';
+    }
+    h += '<div class="zvk-title"></div><p class="zvk-sub"></p><div class="zvk-stats"></div><div class="zvk-actions"></div>';
+    card.innerHTML = h;
+    if (o.image) {   // la récompense montrée en grand en haut du panneau (dessin révélé, objet gagné…)
+      const art = D.createElement('div'); art.className = 'zvk-art'; const im = D.createElement('img'); im.alt = ''; im.src = o.image.toDataURL ? o.image.toDataURL() : o.image;
+      if (o.pixelated) im.style.imageRendering = 'pixelated'; art.appendChild(im); card.insertBefore(art, card.firstChild); setTimeout(function () { ZVK.pop(art); }, 280);
+    }
+    card.querySelector('.zvk-title').textContent = o.title || 'Bravo !';
+    var sub = card.querySelector('.zvk-sub'); if (o.subtitle) sub.textContent = o.subtitle; else sub.remove();
+    var st = card.querySelector('.zvk-stats');
+    (o.stats || []).forEach(function (s) { var d = D.createElement('div'); d.className = 'zvk-stat'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = s.value; d.lastChild.textContent = s.label; st.appendChild(d); });
+    if (!st.children.length) st.remove();
+    var act = card.querySelector('.zvk-actions');
+    var close = function () { ZVK.clearFx(); ZVK.hand.hide(); w.classList.remove('on'); setTimeout(function () { w.remove(); }, 260); };
+    (o.buttons || [{ label: 'Continuer', primary: true }]).forEach(function (b) {
+      var e = D.createElement('button'); e.className = 'zvk-b' + (b.primary ? ' primary' : ''); e.textContent = b.label;
+      if (b.primary) { e.style.background = th.accent || '#FF8A3D'; e.style.color = th.onAccent || '#fff'; }
+      e.addEventListener('click', function () { sfx('tap'); haptic('light'); close(); if (b.action) setTimeout(b.action, 120); });
+      act.appendChild(e);
+    });
+    w.appendChild(card); D.body.appendChild(w);
+    W.requestAnimationFrame(function () { w.classList.add('on'); });
+    sfx(o.big ? 'win_big' : 'win'); haptic('success');
+    setTimeout(function () { var r = card.getBoundingClientRect(); ZVK.confetti({ x: r.left + r.width / 2, y: r.top + 40, colors: o.confettiColors }); }, 250);
+    var svgs = card.querySelectorAll('.zvk-star');
+    for (var k = 0; k < stars; k++) (function (k) {
+      setTimeout(function () { var s = svgs[k]; if (!s) return; s.classList.add('on'); sfx('star', { pitch: 1 + k * 0.12, vary: 0 }); haptic('medium');
+        var r = s.getBoundingClientRect(); ZVK.stars(r.left + r.width / 2, r.top + r.height / 2); }, 520 + k * 330);
+    })(k);
+    return { close: close, el: w };
+  };
+  function starD(r) { var p = ''; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.47 : r; p += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(2) + ' ' + (Math.sin(a) * q).toFixed(2); } return p + 'Z'; }
+
+  /* ===================================================== MAIN DE DIDACTICIEL ===== */
+  var HAND = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M22 6c-3 0-5 2.3-5 5.2V36l-3.6-3.7c-2-2-5.2-2-7 0-1.8 1.9-1.6 4.8.2 6.6l12.8 13.6C23 56.3 27.4 58 32 58h6c8.8 0 15-6.8 15-15.6V29.5c0-2.8-2.1-5-4.8-5-1.1 0-2.2.4-3 1-.6-2.2-2.5-3.7-4.8-3.7-1.3 0-2.5.5-3.4 1.3-.8-2-2.6-3.3-4.8-3.3-1 0-2 .3-2.8.8v-9.4C27.4 8.3 25 6 22 6z" fill="#fff" stroke="#1E2233" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 23v13M36.5 25v11M45.4 29v8" stroke="#1E2233" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var handEl = null, ringEl = null, handLoop = 0;
+  function pt(t) { if (t && t.getBoundingClientRect) { var r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } return t || { x: 0, y: 0 }; }
+  function handShow() { if (!handEl) { handEl = D.createElement('div'); handEl.className = 'zvk-hand'; handEl.innerHTML = HAND; D.body.appendChild(handEl); } handEl.style.opacity = '1'; return handEl; }
+  ZVK.hand = {
+    tap: function (target) {
+      ZVK.hand.hide(); var h = handShow(), p = pt(target);
+      ringEl = D.createElement('div'); ringEl.className = 'zvk-ring'; ringEl.style.left = p.x + 'px'; ringEl.style.top = p.y + 'px'; D.body.appendChild(ringEl);
+      h.style.left = p.x + 'px'; h.style.top = p.y + 'px';
+      if (h.animate && !reduceMotion) handLoop = h.animate([{ transform: 'translate(10px,14px) scale(1)' }, { transform: 'translate(0,0) scale(.9)', offset: 0.45 },
+                                                           { transform: 'translate(0,0) scale(.9)', offset: 0.6 }, { transform: 'translate(10px,14px) scale(1)' }],
+                                                          { duration: 1200, iterations: Infinity, easing: 'ease-in-out' });
+    },
+    drag: function (from, to) {
+      ZVK.hand.hide(); var h = handShow(), a = pt(from), b = pt(to);
+      h.style.left = a.x + 'px'; h.style.top = a.y + 'px';
+      if (h.animate && !reduceMotion) handLoop = h.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0 }, { transform: 'translate(0,0) scale(.9)', opacity: 1, offset: 0.15 },
+                                                           { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(.9)', opacity: 1, offset: 0.7 },
+                                                           { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(1)', opacity: 0 }],
+                                                          { duration: 1700, iterations: Infinity, easing: 'ease-in-out' });
+    },
+    hide: function () { if (handLoop && handLoop.cancel) handLoop.cancel(); handLoop = 0; if (handEl) handEl.style.opacity = '0'; if (ringEl) { ringEl.remove(); ringEl = null; } }
+  };
+
+  /* ===================================================================== ICÔNES ===== */
+  // Trait arrondi de 2 px sur une grille de 24, couleur = currentColor : cohérent, net à toutes les tailles, recolorable par le thème.
+  var I = {
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" />',
+    noads: '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8.5 14.5l1.6-5 1.6 5M9 13h2.2M14 9.5v5h1.2a2.5 2.5 0 000-5z"/><path d="M4 4l16 16"/>',
+    shuffle: '<path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H21M3 17h3.5c1.2 0 2.1-.4 2.9-1.1M14.6 8.1c.8-.7 1.7-1.1 2.9-1.1H21"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    leaf: '<path d="M5 19c0-8 5.5-14 15-14 0 9.5-6 15-14 15"/><path d="M5 19l8-8"/>',
+    cards: '<rect x="8" y="3.5" width="11" height="15" rx="2" transform="rotate(10 13.5 11)"/><rect x="4" y="5.5" width="11" height="15" rx="2" transform="rotate(-8 9.5 13)"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+    hint: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v1.5h5V16c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
+    redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/>',
+    settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/><circle cx="12" cy="12" r="6.6"/>',
+    sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    vibrate: '<rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M4 8v8M20 8v8M2 10v4M22 10v4"/>',
+    home: '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>',
+    play: '<path d="M7 4.5v15l12.5-7.5z"/>',
+    pause: '<rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/>',
+    restart: '<path d="M4.5 12a7.5 7.5 0 102.2-5.3"/><path d="M4 4v4.5h4.5"/>',
+    trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 01-9 0z"/><path d="M7.5 6H4.5c0 3 1.5 4.5 3.5 4.5M16.5 6h3c0 3-1.5 4.5-3.5 4.5M12 13.5V17M8 20.5h8M9.5 17h5v3.5h-5z"/>',
+    star: '<path d="M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/>',
+    heartEmpty: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5M12 14.5v2.5"/>',
+    check: '<path d="M4.5 12.5l5 5 10-11"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+    share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v6.5A2 2 0 007 20.5h10a2 2 0 002-2V12"/>',
+    crown: '<path d="M3.5 8l4 4 4.5-6.5 4.5 6.5 4-4-1.5 10h-14z"/><path d="M5.5 20.5h13"/>',
+    medal: '<path d="M8 3l2.5 6M16 3l-2.5 6"/><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12v5M10.5 13l1.5-1"/>',
+    chart: '<path d="M4 20.5h16"/><path d="M6.5 17v-5M11 17V7M15.5 17v-7M20 17V4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    pencil: '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 013 3L8 18.5z"/><path d="M14 6.5l3.5 3.5"/>',
+    eraser: '<path d="M8.5 19.5h11M3.8 14.2l8.5-8.5a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8l-7.8 7.8H8.3z"/><path d="M9 9l6 6"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
+    gift: '<rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9C10 5 6.5 5 7 7.5 7.4 9 12 9 12 9zM12 9c2-4 5.5-4 5-1.5C16.6 9 12 9 12 9z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    flame: '<path d="M12 21c-4 0-6.5-2.6-6.5-6.2 0-3.8 3.2-5.6 3.5-9.8 2.6 1.6 4 3.8 4.3 6 .9-.7 1.4-1.8 1.5-3 2.2 1.8 3.7 4.4 3.7 6.8 0 3.6-2.5 6.2-6.5 6.2z"/>',
+    map: '<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    book: '<path d="M4 5.5A2 2 0 016 3.5h13.5v14H6a2 2 0 00-2 2z"/><path d="M4 19.5a2 2 0 002 2h13.5v-4"/>',
+    dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/>',
+    grid: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>',
+    palette: '<path d="M12 3.5a8.5 8.5 0 000 17c1.3 0 2-.8 2-1.8 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.9-1.7h2.2a3.6 3.6 0 003.6-3.6C20.5 6.6 16.6 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.3" r="1" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1" fill="currentColor"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.5-3.5 2.7-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.5-.3 4.5 1.6 5 4.8"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    bolt: '<path d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5s1.1-6.1 3.6-8.5z"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+    paw: '<circle cx="6.5" cy="9.5" r="2"/><circle cx="10" cy="5.5" r="2"/><circle cx="14" cy="5.5" r="2"/><circle cx="17.5" cy="9.5" r="2"/><path d="M12 11.5c-3 0-5.5 3.2-5.5 5.5 0 1.6 1.3 2.5 2.6 2.5 1.2 0 1.9-.6 2.9-.6s1.7.6 2.9.6c1.3 0 2.6-.9 2.6-2.5 0-2.3-2.5-5.5-5.5-5.5z"/>',
+    pan: '<circle cx="10" cy="13" r="6.5"/><path d="M16.3 11.2l5.2-2.7"/><path d="M7.2 11.2a3.5 3.5 0 012.8-1.7"/>',
+    plane: '<path d="M10.5 13.5L3 11l1.5-1.5 7.5.5 4.5-4.5c1-1 2.5-1.5 3.2-.8.7.7.2 2.2-.8 3.2L14.4 12.4l.5 7.5L13.4 21.4l-2.5-7.5-3.4 3.4.3 2.5-1.3 1.3-1.4-3.3-3.3-1.4 1.3-1.3 2.5.3z"/>',
+    ball: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.7 2.7-1.4 4.4H9.7l-1.4-4.4z"/><path d="M12 3.5v4.1M15.7 10.3l4.2-1.3M14.3 14.7l2.6 3.6M9.7 14.7l-2.6 3.6M8.3 10.3L4.1 9"/>',
+    music: '<path d="M9 18V6l11-2.5V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M9 9.5l11-2.5"/>',
+    wrench: '<path d="M14.7 6.3a4.2 4.2 0 00-5.4 5.4l-5.6 5.6a1.9 1.9 0 002.7 2.7l5.6-5.6a4.2 4.2 0 005.4-5.4l-2.5 2.5-2.5-.6-.6-2.5z"/>',
+    apple: '<path d="M12 7.6c-1.6-1.2-5.1-1.3-6.4 1.9-1.3 3.2.6 8.2 3 10.2 1.2 1 2.2.6 3.4.2 1.2.4 2.2.8 3.4-.2 2.4-2 4.3-7 3-10.2-1.3-3.2-4.8-3.1-6.4-1.9z"/><path d="M12 7.6c0-2 .9-3.4 2.6-4.1"/>',
+    wave: '<path d="M2.5 15.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 1.5-1.2 2.5-1.8"/><path d="M2.5 19.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 1.5-1.2 2.5-1.8"/><path d="M7.5 11.5c0-3.8 2.8-7 6.8-7 1.4 0 2.6.4 3.5 1-2.1.3-3.6 1.9-3.6 4 0 .8.2 1.5.6 2.1"/>'
+  };
+  var EMOJI = { '📅': 'calendar', '🚫': 'noads', '🔀': 'shuffle', '🌿': 'leaf', '🃏': 'cards', '☀️': 'sun', '☀': 'sun', '🌙': 'moon', '🔍': 'search',
+                '💡': 'hint', '↩️': 'undo', '↩': 'undo', '⚙️': 'settings', '⚙': 'settings', '🔊': 'sound', '🔇': 'mute', '🏠': 'home', '▶️': 'play',
+                '⏸️': 'pause', '🔄': 'restart', '🏆': 'trophy', '⭐': 'star', '❤️': 'heart', '🤍': 'heartEmpty', '🔒': 'lock', '✅': 'check', '✔️': 'check',
+                '❌': 'close', '✖️': 'close', '📤': 'share', '👑': 'crown', '🏅': 'medal', '📊': 'chart', '📈': 'chart', '✏️': 'pencil', 'ℹ️': 'info',
+                '🎁': 'gift', '⏱️': 'clock', '⏰': 'clock', '🔥': 'flame', '🗺️': 'map', '📖': 'book', '🎲': 'dice', '🎨': 'palette', '🔔': 'bell',
+                '👥': 'users', '🎯': 'target', '⚡': 'bolt', '🪙': 'coin', '🌐': 'globe', '🎬': 'video', '↻': 'restart', '🔁': 'restart' };
+  ZVK.icon = function (name, o) {
+    o = o || {}; var body = I[name]; if (!body) return '';
+    var s = o.size ? ' width="' + o.size + '" height="' + o.size + '"' : '';
+    return '<svg class="zvk-ico' + (o.cls ? ' ' + o.cls : '') + '"' + s + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (o.stroke || 2) +
+           '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  };
+  ZVK.icons = {
+    names: function () { return Object.keys(I); },
+    emoji: EMOJI,
+    fill: function (root) { (root || D).querySelectorAll('[data-icon]').forEach(function (e) { e.innerHTML = ZVK.icon(e.getAttribute('data-icon')); }); },
+    replaceEmoji: function (root) {   // filet de sécurité : remplace dans les textes les emojis connus par l'icône dessinée
+      var walk = D.createTreeWalker(root || D.body, 4, null), list = [], n;
+      while ((n = walk.nextNode())) if (/[←-⯿\uD83C-\uDBFF]/.test(n.nodeValue)) list.push(n);
+      var re = new RegExp(Object.keys(EMOJI).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
+      list.forEach(function (t) {
+        if (!re.test(t.nodeValue)) return; re.lastIndex = 0;
+        var span = D.createElement('span'); span.innerHTML = t.nodeValue.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; })
+          .replace(re, function (m) { return ZVK.icon(EMOJI[m]); }).replace(/️/g, '');
+        t.parentNode.replaceChild(span, t);
+      });
+    }
+  };
+  ZVK.version = '1.0.0';
+})(window);
+</script>
+<script>/* zvads.js : module de pubs commun aux jeux ZVision (04/12/2026), repris de Girouette v1204-1030 (validé testeur + Expert).
+ * Modèle : jarvis-kb/modele-pubs-jeux.md. Pont natif : window.webkit.messageHandlers.ads (iOS NativeAds.swift, Android AdsBridge.kt).
+ *
+ *   ZVADS.setup({ jeu:'shelfsort', defauts:{...}, pause:on=>{}, menus:['title','end'], estNouveau:()=>bool, enJeu:()=>bool })
+ *   ZVADS.inter(raison)        -> Promise<bool> interstitielle si les règles l'autorisent (sinon false, sans attendre)
+ *   ZVADS.video()              -> Promise<bool> vidéo récompensée, true seulement si la récompense est gagnée
+ *   ZVADS.ok()                 -> le SDK est prêt (sinon cacher les boutons vidéo)
+ *   ZVADS.banniere()           -> à appeler à chaque changement d'écran : bannière sur les menus seulement, zone sûre, jamais en jeu
+ *   ZVADS.choix()              -> formulaire « choix publicitaires » (réglages)
+ *   ZVADS.jouer(dt)            -> compteur de temps de jeu (protection du nouveau joueur)
+ * Règles (Expert 04/12) : interstitielle seulement si le tutoriel est fini, 3 min de jeu cumulées, partie/niveau >= premier,
+ * 75 s entre deux pubs (remis à zéro par une vidéo), jamais pendant le jeu. Réglages à distance : docs/ads/<jeu>.json.
+ * La bannière : les menus s'arrêtent au-dessus (html.ban + --ban), marge 44 px, compacte (html.tight) puis rien si ça ne tient pas. */
+(function (W) {
+  'use strict';
+  var D = W.document, DE = D.documentElement;
+  var Z = W.ZVADS = { prets: false, occupe: false, dernier: 0 };
+  var C = { jeu: 'jeu', defauts: {}, pause: function () {}, menus: [], estNouveau: function () { return false; }, enJeu: function () { return false; } };
+  var ADC = {}, CLE = '', PT = 0, BAN = false, BANH = 0, tk = 0;
+  function NH(n) { return W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers[n]; }
+  function natif(n, m) { var h = NH(n); return h ? Promise.resolve(h.postMessage(m)).catch(function () { return false; }) : Promise.resolve(null); }
+  Z.natif = natif; Z.NH = NH;
+  Z.setup = function (cfg) {
+    for (var k in cfg) C[k] = cfg[k];
+    CLE = 'zvads.' + C.jeu;
+    ADC = Object.assign({ gap: 75, premier: 4, minPlay: 180, between: true }, C.defauts);
+    try { Object.assign(ADC, JSON.parse(localStorage.getItem(CLE + '.adc') || '{}')); PT = +localStorage.getItem(CLE + '.pt') || 0; } catch (e) {}
+    try {
+      fetch('https://zackvision-dotcom.github.io/zack-games-ios/ads/' + C.jeu + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || typeof j !== 'object') return; var k2 = {};
+        for (var n in j) if (typeof j[n] === 'number' || typeof j[n] === 'boolean') k2[n] = j[n];
+        Object.assign(ADC, k2); try { localStorage.setItem(CLE + '.adc', JSON.stringify(k2)); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+    var go = function () { if (!NH('ads') || Z.lance) return; Z.lance = true;
+      natif('ads', { op: 'init' }).then(function (r) { Z.prets = !!r; if (Z.prets) Z.banniere(); return natif('ads', { op: 'status' }); })
+        .then(function (st) { Z.statut = st || null; if (C.statut) C.statut(st); }); };
+    W.addEventListener('pointerdown', go, { capture: true, once: true });
+    setTimeout(go, 1200);   // the shell also starts UMP + ATT at launch (iOS 7cac684)
+    W.addEventListener('resize', function () { if (Z.prets) Z.banniere(); });
+    return ADC;
+  };
+  Z.reglages = function () { return ADC; };
+  Z.ok = function () { return Z.prets; };
+  Z.jouer = function (dt) { PT += dt; if (Math.random() < 0.02) try { localStorage.setItem(CLE + '.pt', String(Math.round(PT))); } catch (e) {} };
+  function pause(on) {   /* tester 04/12: the game music must stop during the ad (it mixed with the ad sound) */
+    Z.occupe = on; try { C.pause(on); } catch (e) {}
+    try { var c = W.ZVK && W.ZVK.audio && W.ZVK.audio(); if (c) { if (on) c.suspend(); else c.resume(); } } catch (e) {}
+  }
+  Z.peutInter = function (n) {   // n = numéro de partie / niveau atteint
+    if (!Z.prets || C.estNouveau() || PT < ADC.minPlay || Date.now() - Z.dernier < ADC.gap * 1000) return false;
+    return (n || 0) >= ADC.premier;
+  };
+  Z.inter = function (n) {
+    if (!Z.peutInter(n)) return Promise.resolve(false);
+    pause(true);
+    return natif('ads', { op: 'interstitial' }).then(function (r) { pause(false); if (r) Z.dernier = Date.now(); return r; });
+  };
+  Z.video = function () {
+    if (!Z.prets || Z.occupe) return Promise.resolve(false);
+    pause(true);
+    return natif('ads', { op: 'rewarded' }).then(function (r) { pause(false); if (r === true) Z.dernier = Date.now(); return r === true; });
+  };
+  Z.choix = function () { return natif('ads', { op: 'consentForm' }); };
+  /* banner : the visible menu overlay must still fit above it, else no banner */
+  function menuVisible() { for (var i = 0; i < C.menus.length; i++) { var e = D.getElementById(C.menus[i]); if (e && !e.hidden) return e; } return null; }
+  function fits() { var m = menuVisible(); return !m || m.scrollHeight <= m.clientHeight + 1; }
+  function layout(h) {
+    DE.style.setProperty('--ban', h + 'px'); DE.classList.toggle('ban', h > 0); DE.classList.remove('tight');
+    if (h > 0 && !fits()) { DE.classList.add('tight'); if (!fits()) { DE.classList.remove('ban', 'tight'); DE.style.setProperty('--ban', '0px'); return false; } }
+    return true;
+  }
+  function check() { if (BAN && !(BANH > 0 && layout(BANH))) { layout(0); BAN = false; natif('ads', { op: 'banner', show: false }); } }
+  Z.banniere = function () {
+    if (!NH('ads') || !Z.prets) { if (DE.classList.contains('ban')) layout(0); return; }   // no SDK (web) or not ready yet: no reserved space
+    var show = !C.enJeu() && !!menuVisible() && W.innerHeight >= 600;
+    show = show && layout(BANH > 0 ? BANH : (W.innerWidth >= 728 ? 90 : 62));
+    if (!show) layout(0);
+    if (BAN === show) { if (BAN && show) check(); return; }
+    BAN = show; var t = ++tk;
+    natif('ads', { op: 'banner', show: show }).then(function (h) { if (!show || !BAN || t !== tk) return; BANH = h; check(); });
+  };
+  Z.recheck = check;
+})(window);
+</script>
+<script>var ART={};</script>
+<script>/* Word Bloom - liste de mots francais ecrite a la main (noms communs, verbes, adjectifs courants ; 3 a 7 lettres ; accents retires a l'affichage ; aucun gros mot ni mot sensible). */
+var WORDS_FR = (
+/* 3 lettres */
+'age ail aie air ais ait ami ane ans arc art axe bac bai bal ban bar bas bat bec bel ble boa bol bon bus but cap car ces cil cle col cou cri cru cuir dans des dit doc don dos dot dur eau ecu eue elu ere est ete fee fer feu fil fin foi fou gai gaz gel ici ile ira ire jet jeu jus lac las les lie lin lis lit loi lot lui lus lux lys mai mal mat mer mes mie mil mis mit mot mur mue nef net nez nid nie nom non nos nul oie ont ors oser osa ose ote oui ours pal pan par pas pat pic pie pin pli pot pou pre pris pur rai ras rat rit riz roc roi rond rot rue sac sas sel ses sec sel ski sol son sot sou sud sue sur tag tan tas tel the thon tic tir toi ton tot tri tub une uni use val van vas ver vie vif vil vis vit vol vue zen zoo ' +
+/* 4 lettres */
+'abri acte aide aile aime aine aise ajout alto amer amie amis anse aout arbre atre aube auto avec avis avoir axer bain bise bals banc bande bars base baie bals bebe bete bien bile bise blanc bleu bloc bois boit bond bord bout bras brin brie brut buse cafe cage cale calme camp cane cape cars case cave cent cerf cher chez chic chou ciel cime cine cire cite clan clef clou club coin colle cone coq cor cote cour cous crin cube cuit cure dame dans date dent dire dise dite dodo doigt dome donc dons dore dors dose dote doux drap dune dure eaux ecru elan elle emoi encre ange epee epi eres erre etat etau ete etoile face fade fais fait faon fard fera fete feve fier fil file fils fine fini fiole flan flot foin foie fois fond font fore fort fosse four fous frai frit fuit fume gage gain gala gant gare gars gate gaze gele gene gite glas gnou gond gout gras gris gros grue gare haie halo hall halte hase haut herbe hier hibou hiver idee ile iles lait lame lampe lance lard large lave leger lent leve lien lier lieu lime lire lise lisse lit lits livre loge loin loir long loto loup lune lupin lutin lyre mage main mais mare mari mars mats mere meme menu mers mets miel mien mine mise mite mode mois mole mont mord mot mots moto mou moue mule mur mure musc muse nage naif nain nais nait nappe nature navet neuf nier noel noir noix nord note nous nuit nuee oeil oeuf onde ongle ordre orge orme oser osier ours ouie oust page paie pain pair pale pane paon papa pare paris part pate paye peau peine pele pere peri peur pied pile pion pipe pire pita plat plie plot plus pneu poil pois pole pomme pont pore port pose pote pots pour pre pres prie pris prix prune puce puis puma pure race rade rage raie rail rame rang rare rase rate rave rayon reel rein reine rend repas reve rien rime rire rite rive robe rond rose roue roux rude rues ruse sabot sage sain sale salon sans sape sari saut sauf scie seau seche sel selle semer sens sent sept sera serf seul sien sire site soie soin soir sole soleil sont sort soue sous stop sucre suis suit sure tache taire tale tant tape tard tare tari tarte tasse taux tele tenir tenu terre test tete tien tige tire tisse toile toit tome tondre tons tord tort tour tous tout trace train trait tram tres tri trio trot trou tube tuile tulle type unie unir unis user usine vache vain vais vase veau vent vers vert veut vide vies vigne vire vise vite vive voie voir vois voit vole vont vote voue vous vrai yeux zero zone ' +
+/* 5 lettres */
+'abord abris acier actes adore agile agite aider aigle aimer aines ainsi aires aisee album alpes amant amble amies ample ancre anges angle animal anime antre aorte apres arbre arche arene argent arome arret asile assez astre atlas atome atout aubes audio autel autre avant avare aveu avion aviso avoir badge bagne bague baies baler balle balai banal banc bande barbe barre barque bassin bateau baton bebes belle berce beret betes beton beurre biche bidon bijou bille biner bise blanc ble bleus bloc blond boire boite bonne bonte bords borne botte bouee bouge boule bourg boxer brebis bride brise brun bruit brume buche buffet bulle bureau butte cable cabri cacao cache cadet cadre cafes cage caler calin calme camp canal canard canif canne canoe canot cape carre carte casse caste cause cedre celer cense cerise chair champ chant chat chaud chef chene chose chute cible cieux cigale cinq cirer citer citron civil clair clan clos clown cobra cocon coeur coing colis colle colon comte conte copie coque corde corne corps cote coton coude coupe courir court coute crabe craie crane creme crepe creux crier croix croc cuire cumin cuve cycle cygne daim dalle dames danse dater debut decor degat delta demain dense dents depot desir dette devant diner dinde dire disco divan doigt donne dorer doser douce douer douze dragon drame droit drole dunes durer ecart echo eclat ecole ecran ecrit ecume eden effet egale elan elever elire email enfin enjeu ennui entre envie epais epee epice epine epris essai etage etain etang etape etats ether etoile etude etuve evier exact exil extra fable facon fade faire faite fanal farce farde farine fauve faux fee femme fendre ferme feter feuille fiche fidele fiere fievre filer film filet fille final finir firme flair flamme fleur fleuve flore flots flute foire folie fonte force forer foret forge forme forte fosse fouet foule four frais frein frere frise frite froid fromage front fruit fumer fusee gaine galet gamin gamme ganse garde gater gaufre gazon geant gelee gemme genie genou genre gerer geste girafe givre glace gland glisse globe gomme gorge gouter grace grain grand grange grappe gras grave grele grenier grille grise gros groupe guepe guide guise habit hache haie hamac harpe hasard hate haute herbe heron heros heure hiver homard hotel houle huile humer humour hutte hymne ideal idole igloo image imiter index indice inerte isard issue ivoire jambe japper jardin jaune jeter jeton jeudi jeune joie joli jouer jouet joues jour juge jupe juste kayak kiwi label lacet laine laisse lait lampe lance landes lapin large larme laser latin laver lecon legal leger lentes lever levre libre liege lieue ligne lilas limer linge lion liras lire lisse litre livre loger loisir lotus louer loupe lourd loyal lucide lueur lumiere lundi lunes lutin luxe lycee macon madame magie maigre maire maison malin maman mange manie manoir marin marre masse matin mauve melon menton merci merle metal metre metro meule midi miel miette mieux milieu mille mimer mince miner mines miroir mitre moins moite molle monde moral morse mot motte mouche moule mousse moyen muet muguet muret murir musee nacre nager naitre nappe natte navet navire neige nerf neuve neveu niche nickel nier noble noces noeud noire nomade nommer norme notre nouer noyau nuage nuire oasis objet ocean odeur oeuvre offre ogre oiseau olive ombre oncle ondes ongle opera orage orale orbite ordre oreille orner orteil otarie ourse outil ouvre ovale pages paire paix palais palme panda panier panne paon papier parc parer pari parler parole parti passe patte paume pause paver payer peche pedale peine peler pelle pense perdu perle peser petit petale phare piano piece pieds pierre piste pivot place plage plan plane plante plat plein pleur pli pluie plume poele poeme poete poire poisson poivre polir pomme pompe ponte porte poser poste potage poule poupe pouce poudre prairie pre premier presse prete preuve prier prime prise prive proche profil proie prose prune puits pulpe punch purge quai quart quete radar radeau radio rafle raide raison rampe ranger rapide raser rater rayer rayon recit recolte regle reine relais remise renard rendre rente repas reste retour reve revue rhume riche rideau rigole rimer rincer rival riviere robe robot rocher roman ronde roseau rouge rouler route ruban ruche rue ruelle rugby ruine ruse rythme sable sabot saison salade salle salon salut samedi sapin satin sauce saule saumon saut sauter sauver savon scene scier score seance seche secret seigle seize selle sens sentir serein serie serre serum siege sieste signe silo singe sirop ski socle soeur soie soif soin soiree solde soleil somme sonner sorte sortir souci soupe source souris sport stade style stylo sucre sueur suite sujet super table tache taire talon tango tante taper tapis tarif tarte tasse taupe taxi teint telle tempo temps tenir tenue terme terre tetard texte theme tiede tigre tilleul timbre tirer tiroir tisane titre toast toile tomate tonne tordre torse tortue total totem touche toupie tour tracer train trame trace treize trier triste troc trois trone tronc trop troupe truc truite tuile tulipe tunnel turbo tutu tuyau usage usine utile vache vague valet valise vallee valse vanne vapeur varier vase veine velo velours vendre venin venir vente verbe verger verite verre verser veste vetir viande video vider vieux vigne ville vinaigre violon virage visage viser visite vitre vivre voile voisin voiture voix voler volet voter vouer voyage yaourt zebre ' +
+/* 6 lettres */
+'abeille abattre abriter absent accent accord achat acheter acteur adieu admirer adresse adulte agneau agrume aiguille aimant album algue aliment allee allure alpage amande amical amitie ampoule amuser ancien animal annee antenne apaiser appel arbitre arbuste argent argile armoire arroser artiste asperge assiette atelier attente aubaine audace auteur autour avance avenir averse avocat bagage baigner baleine ballon bambou banane bandeau banque baquet barque bassin bateau batons bavard beaute berger bergere besoin beurre biberon billet biscuit blague blesser bonbon bonheur bonnet bordure bosquet bouche boucle bouger bougie bouleau bouquet bourse bouton bravo brebis brique briller brioche brosse brouette bruyant buffet bureau cadeau cahier caille caisse calcul camion canape canard cantine capitale capuche carafe caresse carotte carreau cartable casque castor cerceau cerise chaise chaleur chambre chameau chance chanson chanter chapeau charbon chariot chasse chateau chaton chemin cheval cheveu chevre chiffre chocolat chorale cigogne cinema citron citrouille clairon classe clocher cocotte coffre colline colombe comete compas comptoir concert confiture copain corbeau cordon cornet costume coteau coucou couleur coussin couteau crapaud crayon creche criquet crochet croquer cuisine cuivre culotte dauphin decider declic defile dejeuner delice demain dessert dessin devenir devoir diamant dimanche diner disque docteur domino dompter dossier douche dragon drapeau ecaille echarpe echelle eclair ecureuil elegant eleve emmener enclos encore energie enfance enfant ensemble entier entree envoler epaule epicier eponge equipe erable escale espace espoir esprit essence etable etoile etrange evasion examen exemple fabrique facteur faisan falaise famille fanfare farceur fauteuil femelle fenetre ferme fermier festin feutre fevrier ficelle figure filtre flacon flaque fleuve flocon fontaine football foulard fourmi fraise framboise francais frelon friand frisson fromage fruitier fumee galette gardien garcon gateau gazelle gaufre gendre gilet girafe glacier glacon gobelet goeland gorille goutte grenier grenouille griffe grillon grimper guitare habile hamster hareng haricot hautbois herisson heureux hibou hirondelle histoire homme horloge humain humide hurler imiter insecte inviter jambon jardin jasmin jockey joueur journal jumeau jungle justice kangourou laitue lancer langue lanterne lapin lavande lecteur legume lessive lettre lezard liberte limace limonade liseron lisiere livreur logique lointain losange loutre lumiere lunette lutteur maillot maison malice manege manger manteau marche marchand marelle marmite marron matelas matin melodie menthe mercredi merveille message meteo mesure meuble miroir modele moineau moisson moment monnaie montagne monter morceau mouette moufle moulin mouton muguet murmure musique myrtille nageur naissance narine navette neige nicher noisette nombre nounours nuage nuance oiseau olivier ombrelle orange orchestre oreiller origine ortie oseille oursin ouvrage palmier panache panier pansement papillon paquet parapluie parfum parole partage passage passant pastel patin patte paysage pecheur peigne peintre pelouse pendule penser perruche personne petale petrole pieuvre pigeon pinceau pingouin piscine placard plafond planche planete plateau pliage plongeur plumage poignee poirier poisson poivron police pommier pompier poney portail poterie poulet poupee poussin prairie prenom present printemps promenade puzzle pyjama quartier quitter raconter radis raisin ramasser ranger rapide rateau rayure recette record recreer regard reglage remede renard repas requin reveil rideau rivage riviere rocher roseau rossignol rouleau royaume ruisseau sachet salade sandale sapin sardine sauter savane savoir science semaine sentier serpent serviette siffler silence singe sirene soleil sommeil sonnette sorbet souffle soupir sourire souris souvenir spirale sucette sucrier surprise tableau tablier tambour tapisser tartine tempete tendre tenue terrain theatre tigre timbre tiroir toboggan tomate tonneau tonnerre tortue toucan toujours tournesol tracteur trefle tresor triangle tricot trompette trottoir truite tulipe tunnel uniforme univers vacances vaisseau valise vallon vanille velours vendange vendredi verger vernis vetement viking village violette violon virgule voilier voisin voiture volant voleur voyage wagon yaourt zephyr ' +
+/* formes courantes */
+'aimes aimer aimee aime ami amie amis ane anes art arts as ira iras irai irait rat rats rate rates ras rase raser rase tare tari taris tri tris trie tries rite rites tire tires tir tirs site sites sire sires rise riz sain saine sains sien sienne rein reins rien riens nier nies nie nait naitre sinon lien liens lire lit lits lis lise lisse sel sels les sole soles ose oser oses osee rose roses ors sort sorts tors tord tort torse tore tores note notes nos ton tons tonne son sons non sons nous ours oursin rouge rouges orge orges ogre ogres ' +
+'pare pares pre pres pas pate pates tape tapes pat pot pots top tops opter potes poste postes pose poses pars part parts prit pris pire pires prie pries tripe trapu ' +
+'dans dent dents tend tends tendre ride rides dire dires dite dites aide aides aider ideal ' +
+'mare mares mer mers rame rames ramer amer amers mare tram trams mat mats mate mates ame ames mats ' +
+'lame lames male males mal elan elans lent lente lentes lit lot lots tole toles sol sols lots loti lotus solo ' +
+'chat chats chant chants tache taches cache caches chaine chaines niche niches chine riche riches ' +
+'bain bains bien biens bise bises base bases abri abris bris brin brins bras bar bars bat bats beta betas bete betes ' +
+'cri cris cire cires cire ciel ciels cil cils cle cles col cols cou cous coin coins cire crin crins cine cri cris ' +
+'gare gares rage rages age ages gai gaie gais gaies agir agit gite gites tige tiges ' +
+'vie vies vis vise vit vite vive vives rive rives ver vers vert verts reve reves sauve '
+).split(' ');
+if (typeof module !== 'undefined' && module.exports) module.exports = WORDS_FR;
+
+/* Word Bloom - English word list written by hand (common nouns, verbs, adjectives; 3-7 letters; no rude or sensitive words). */
+var WORDS_EN = (
+/* 3 letters */
+'ace act add age ago aid aim air ale all and ant any ape apt arc are arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bib bid big bin bit bow box boy bud bug bun bus but buy cab can cap car cat cow cry cub cup cut dad day den dew did dig dim dip doe dog dot dry due dug dye ear eat eel egg ego elf elk elm end era eve ewe eye fan far fed fee few fig fin fir fit fix flu fly foe fog for fox fry fun fur gap gas gel gem get gum hat hay hem hen her hid him hip his hit hop hot how hub hue hug hum hut ice icy ink inn ion its ivy jam jar jaw jay jet jog joy jug key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit log lot low map mat may men met mix mom mop mud mug nag nap net new nil nod nor not now nut oak oar oat odd ode off oil old one opt orb ore our out owe owl own pad pal pan pat paw pay pea peg pen pet pie pig pin pit pod pop pot pro pun pup put rag ram ran rap rat raw ray red rib rid rim rip rob rod roe rot row rub rue rug run rye sad sag sap sat saw say sea see set sew she shy sip sir sit six ski sky sly sob son sow soy spa spy sub sue sum sun tab tag tan tap tar tea tee ten the tie tin tip toe ton too top tow toy try tub tug two urn use van vat vet via was wax way web wed wet who why wig win wit wok won woo wow yak yam yap yes yet you zip zoo ' +
+/* 4 letters */
+'able ache acid acre aged also arch area aria arts atom aunt auto avid away axis baby back bait bake bald ball band bank bare bark barn base bath bead beak beam bean bear beat beef been bell belt bend bent best bike bill bind bird bite blew blot blue blur boar boat body bold bolt bond bone book boom boot bore born boss both bowl brag brew brim bulb bump bunk buoy burn bush busy cafe cage cake calf call calm came camp cane cape card care cart case cash cast cave cell cent chat chef chin chip chop cite city clam clan clap claw clay clip clod clog club clue coal coat code coil coin cold comb come cone cook cool cope copy cord core cork corn cost cosy coy cozy crab crew crib crop crow cube cuff cure curl cute dale damp dare dark dart dash data date dawn deal dear debt deck deed deep deer dent desk dial dice diet dine dirt dish disc dive dock does doll dome done door dose dote dove down doze drag draw drew drip drop drum duck duel duet dull dune dusk dust duty each earn ease east easy eats echo edge edit else emit envy epic even ever exam exit face fact fade fair fall fame fang fare farm fast fawn feat feed feel feet fell felt fern file fill film find fine fire firm fish five flag flap flat flaw flea fled flew flip flit flow foal foam foil fold folk fond font food foot fork form fort foul four fowl free frog from fuel full fume fund fuse gain gala gale game gape gate gave gaze gear gene gift gild girl give glad glee glen glow glue gnat goal goat gold golf gone good gown grab gram gray grew grid grim grin grip grit grow gulf gull gust hail hair half hall halo halt hand hang hare harp have hawk haze hazy head heal heap hear heat heed heel held helm help hemp herb herd here hero hers hide high hike hill hilt hint hire hive hold hole home hood hoof hook hoop hope horn hose host hour huge hull hung hunt hush idea idle inch into iron isle item jade jazz jeep jest join joke jolt jump just keen keep kelp kept kick kind king kite kiwi knee knew knit knob knot know lace lack lady laid lake lamb lamp land lane lard last late lawn lazy lead leaf leak lean leap left lend lens lent less lied life lift like lily limb lime limp line link lint lion lips list live load loaf loan lobe lock loft logo lone long look loom loop lore lose loss lost loud love luck lump lure lush made mail main make male mall malt mane many mare mark mash mask mast mate maze meal mean meat meet meld melt memo mend menu mere mesh mess mice mild mile milk mill mime mind mine mint mist mite moan moat mode mold mole mood moon moor more moss most moth move much mule muse must mute name nape near neat neck need nest nets news newt next nice nine node none noon norm nose note noun oath obey odor oils omen once only onto ooze open oral oval oven over pace pack page paid pail pain pair pale palm pane pant park part pass past path pave peak peal pear peas peat peck peel peer pens pest pets pick pier pile pine pink pint pipe plan play plea plot plow ploy plug plum plus poem poet pole poll polo pond pony pool poor pore pork port pose post pour pram prey prod prop pros puff pull pulp pump punt pure push quay quiz race rack raft rage raid rail rain rake ramp rang rank rare rash rate rave read real ream reap rear reed reef reel rein rely rent rest rice rich ride rift rind ring rink ripe rise risk rite road roam roar robe rock rode role roll roof room root rope rose rosy rote rove ruby rude rule rune rung rush rust safe saga sage said sail sake sale salt same sand sane sang sank save scan scar seal seam sear seat seed seek seem seen seep self sell send sent shed ship shoe shop shot show shut sick side sift sigh sign silk sill silo sing sink sire site size skin skip slab slam slap sled slew slid slim slip slit slot slow slug snag snap snip snow snug soak soap soar sock soda sofa soft soil sold sole solo some song soon sore sort soul soup sour sown span spar sped spin spit spot spun spur star stay stem step stew stir stop stun such suit sung sunk sure surf swan swap sway swim tack tact tail take tale talk tall tame tang tank tape tart task taxi team tear teas teen tell tend tent term test text than that thaw them then they thin this thus tick tide tidy tied tier tile till tilt time tint tiny tire toad toast toes tofu toil told toll tome tone tool tops tore torn tour town toys tram trap tray tree trek trim trio trip trot true tuba tube tuck tuna tune turf turn tusk twig twin type undo unit upon urge used user vain vale vane vase vast veil vein vent verb very vest veto vial vibe view vine visa void vole volt vote wade wage wail wait wake walk wall wand want ward warm warn wash wasp wave wavy waxy weak wear weed week weld well went were west what when whim whip wide wife wild will wilt wind wing wink wipe wire wise wish with woke wolf wood wool word wore work worm worn wove wrap wren yard yarn yawn year yell yoga yolk your zany zeal zero zest zinc zone zoom ' +
+/* common plurals and verb forms */
+'ants arms bags bars bats beds bees bets bins bits boys bugs buns cars cats cows cups dogs dots ears eels eggs ends eyes fans figs fins gems hats hens hips huts inns jars jets keys kids kits labs laps legs lids logs maps mats mops mugs nuts oaks oars oats owls pans pies pigs pins pots rats rays ribs rods rugs seas sons tags taps tens ties tins tips tubs vans webs wigs zoos acts adds aims arcs aunts bakes beads beans bears beats bells birds boats bones books boots cakes cards cares coats coins cones cooks dates deals doors draws drops earns gates gifts goals goats hands hares heats herds holes homes horns hosts lakes lanes leans lines lions lists loans lords maids mails meals melts mines moles nails names nears nests notes opens pairs pears pines plans plays poems poets pools pores ports poses races rails rains rates reads reins rents rests rides rings roads roles roofs rooms roots ropes roses rules sails salts sands scars seals seats seeds sides signs sings snore soars sores sorts spots stars steps tails tales tames tapes tears teams tends tents tiles times tones tools tours trees tries tunes turns vines votes walls waves wears winds wings words works yards years ' +
+/* 5 letters */
+'about above acorn actor adapt adore adult after again agent agree ahead aisle alarm album alert alien alike alive allow alone along aloud alter amaze amber amend among ample angel anger angle ankle annex apart apple apply apron arena argue arise aroma arose array arrow aside asset atlas attic audio audit avoid awake award aware awful bacon badge bagel baker balmy banjo baron basic basil basin batch beach beard beast began begin being belly below bench berry bingo birth black blade blame bland blank blast blaze bleak blend bless blimp blind blink bliss block blond bloom blown blues bluff blunt blush board boast bonus boost booth boots bored bound bower brain brake brand brass brave bread break breed briar brick bride brief bring brink brisk broad broke brook broom broth brown brush build built bunch bunny burst buyer cabin cable cacao cadet camel cameo canal candy canoe canon caper cargo carol carry carve catch cause cedar chain chair chalk champ charm chart chase cheap check cheek cheer chess chest chick chief child chili chill chime china chirp choir chord chose chunk cinch civic claim clamp clang clash clasp class clean clear clerk click cliff climb cling cloak clock close cloth cloud clove clown coach coast cobra cocoa colon color comet comic coral cord couch cough could count court cover crack craft cramp crane crash crate crawl crazy cream creek creep crepe crest crisp croak cross crowd crown crumb crush crust cubic cumin curly curry curve cycle daily dairy daisy dance dated dealt decal decor decoy delay delta dense depot depth derby diary diner dingo dirty disco ditch diver dizzy dodge doing dolly donor donut dough dozen draft drain drake drama drank drape drawn dream dress dried drier drift drill drink drive droll drone drove dryer dunes dusty dwarf dwell eager eagle early earth easel eaten eater ebony edged eight elbow elder elect elite emoji empty enjoy enter entry equal equip erase error essay ethic event every exact exist extra fable faced facet faint fairy faith false fancy farce fault fauna favor feast feign fence ferry fetch fever fiber field fiery fifth fifty final first flair flake flame flank flare flash flask fleet flick fling flint float flock flood floor flora flour flown fluid fluke flush flute focal focus foggy folly force forge forms forth forty forum found frame frank fresh fried frill frisk frock front frost froth froze fruit fudge fully funny furry fuzzy gauge gecko genre ghost giant giddy given gizmo glade gland glare glass glaze gleam glide glint globe glory gloss glove gnome going goose gorge grace grade grain grand grant grape graph grasp grass grate gravy graze great green greet grill grind groan groom grove grown guard guava guess guest guide guild gusto habit hairy happy hardy harsh haste hasty hatch haven hazel heard heart heavy hedge hello hence heron hiker hippo hobby hoist holly honey honor horse hotel hound house hover human humid humor hurry husky icing icons ideal idiom igloo image imply inbox index inlet inner input ionic irony issue ivory jelly jewel joint joker jolly judge juice juicy jumbo kayak kebab khaki kiosk kitty knack knead kneel knelt knife knock known koala label labor laden ladle lance lands large larva laser latch later latte laugh layer leafy learn lease least leave ledge legal lemon level lever light lilac limit linen liner lingo lions liter lived llama lobby local lodge lofty logic loose lorry lotus loyal lucid lucky lunar lunch lying lyric macaw magic major maker mango manor maple march marsh mason match matte mauve maybe mayor meant medal media melee melon mercy merge merit merry metal meter metro midst might mimic mince minor minus mirth miser mixed mixer model modem moist molar money month moody moose moral motel motif motor motto mound mount mouse mouth movie mower muddy mural music nacho naive nanny nasal naval navel needy nerve never newer niche niece night noble nodes noise nomad north notch noted novel nudge nurse nylon oasis ocean oddly offer often olive omega onion onset opera optic orbit order organ other otter ought ounce outer ovens owner oxide ozone paddy paint panda panel panic pansy pants paper parka party pasta paste pasty patch patio pause peace peach pearl pecan pedal penny perch peril perky petal petty phase phone photo piano picky piece pilot pinch pitch pivot pixel pizza place plaid plain plane plank plant plate plaza plead pleat plume plump plush poach point poise polar polka poppy porch poser pouch pound power press price pride prime print prior prism prize probe prone proof prose proud prove prune pulse punch pupil puppy puree purse quack quail qualm quart queen query quest queue quick quiet quilt quirk quite quota quote radar radio rainy raise rally ranch range rapid ratio raven reach react ready realm rebel recap reign relax relay renew repay reply rhyme rider ridge right rigid ripen risen risky rival river roast robin robot rocky rodeo rogue roost round route rowdy royal rugby ruler rumba rural rusty sable sadly salad salon salsa salty sandy satin sauce sauna saved savor scald scale scarf scary scene scent scone scoop scope score scout scrap scrub seize sense serve setup seven shack shade shady shake shaky shale shall shame shape share shark sharp shave shawl sheep sheer sheet shelf shell shift shine shiny shire shirt shoal shock shore short shout shove shown showy shrub shrug siege sieve sight silky silly since sixth sixty skate skier skill skirt slant slate sleek sleep sleet slept slice slide slime sling slope sloth small smart smash smell smile smirk smoke snack snail snake snare sneak sniff snore snout snowy soapy sober solar solid solve sonic sorry sound south space spade spare spark spawn speak spear speck speed spell spend spent spice spicy spike spill spine splat spoil spoke spoon sport spout spray spree sprig spurt squad squid stack staff stage stain stair stake stale stalk stall stamp stand stare stark start stash state stays steak steal steam steel steep steer stems stern stick stiff still sting stint stock stoic stole stomp stone stony stood stool stoop store stork storm story stout stove strap straw stray strip stuck study stuff stump stung stunt style suave sugar suite sulky sunny super surge swamp swarm sweat sweep sweet swell swept swift swing swirl swoop table tacit taken tales tally talon tamer tango tangy taper tapir tardy taste tasty taunt teach teary teeth tempo tenor tense tenth tepid terms thank their theme there these thick thing think third thorn those three threw throw thumb thyme tiara tidal tiger tight tilde timer timid tired title toast today token tonal tonic tooth topaz topic torch total totem touch tough towel tower trace track trade trail train trait tramp tread treat trend trial tribe trick tried trims trite troll troop trout truce truck truly trunk trust truth tulip tuner tunic turbo tutor twang tweak tweed twice twine twirl twist udder ultra uncle under undue unfit unify union unite unity until upper upset urban usage usher usual utter vague valid valor value valve vapor vault vegan venue verge verse video vigil vigor villa vinyl viola viper viral visit visor vista vital vivid vocal voice vowel wafer wager wagon waist waltz waste watch water waver weary weave wedge weigh weird whale wharf wheat wheel where which while whirl whisk white whole whose widen wider width wield windy wiser witty woken woman women woods world worry worse worst worth would woven wreck wrist write wrong wrote yacht yearn yeast yield young youth yummy zebra zesty ' +
+/* 6 letters */
+'absent accept access across acting action active actual adjust admire advice afraid agency agenda almond always amount anchor animal annual answer anyone appeal appear arcade archer arctic arrive artist ascent asleep aspect assist assure attach attend author autumn avenue babble badger bakery ballet bamboo banana banner barber barely barrel basket batter beacon beaker beauty became become before behave behind belong benign better beware beyond binder biopic blazer blouse bonnet border borrow bottle bottom bounce branch breach breath breeze bridge bright broken bronze brunch bubble bucket budget bundle burden burger bushel butler butter button buzzer cactus camera campus candle canine canoes canopy canvas carbon career carpet carrot carton castle casual cattle caught celery cellar cement center cereal chance change charge cheese cherry chores chosen cinema circle circus citrus clever client closet coarse cobweb cocoon coffee collar colony column comedy common cookie copper corner costly cotton county couple course cousin cradle crayon create credit critic cruise custom dancer danger daring dealer debate decade decent decide decree defend define degree deluxe demand denote dental depart depend deploy desert design desire detail detect device devote diesel differ dinner direct divide doctor dollar domain donate donkey double dragon drawer driver during easily eating editor effect effort eighth eighty either eleven embark emblem empire enable endure energy engine enough ensure entire entity entree escape estate evolve exceed excite excuse expand expect expert export expose extend fabric facial factor fairly fallen family famous farmer father faucet fellow figure filter finale finger finish fiscal fizzle flavor flight flower fluffy flying follow forest forget formal format fossil foster fourth freeze friend fringe frozen future gadget galaxy gallon garage garden garlic gather gazebo gentle giggle ginger glider global glossy golden gravel grease ground growth guitar gutter hamlet hammer handle happen harbor hardly hazard header health heater height helmet herbal hidden hiking hockey honest hoodie hopper humble hunger hunter hurdle hybrid iguana impact import income indoor infant inform insect inside intact intend invent invite island itself jacket jaguar jersey jigsaw jingle jockey jogger joyful jumper jungle junior kennel kettle kitten ladder lagoon lament lane landed laptop latest latter launch lavish lawyer layout leader league legacy legend length lesson letter lights linger liquid listen litter little lively living lizard locker lonely lotion lovely magnet maiden mammal manner mantle marble margin marina market mascot master matter meadow medium melody member memory mentor merger method middle mighty minute mirror mitten mobile modern modest moment monkey mosaic mother motion motive muffin museum mutual myself napkin narrow nation native nature nearby nearly neatly needle nephew nibble nickel nimble noodle normal notice notion number object obtain office online opener optics option orange orchid origin outfit output oyster paddle palace pantry parade parcel pardon parent parrot pastel pastry patrol peanut pebble pencil people pepper period person petite pickle picnic pigeon pillow pirate planet plenty pocket poetry polish portal potato powder praise prince profit public pulley puppet purple puzzle rabbit racket radish raisin random ranger rarely rather rattle reader reason recipe record reform region relief remain remedy remote repair repeat report rescue resort result retail retire return reveal review reward rhythm ribbon riddle ripple robust rocket rodent rubber runner rustic saddle safari safely safety sailor salmon salute sample sandal saucer school scroll season second secret select senior sensor series server settle shadow shiver shower shrimp signal silent silver simple singer single sister sketch skiing slogan smooth snooze soccer social socket sofa solemn sonnet sorbet source speech sphere sponge spring sprout square squash squirrel stable statue steady stitch stream street stride stripe stroll strong studio submit subtle sudden suffix summer summit sunset superb supper supply surely survey swivel symbol syntax system tablet tailor talent tangle target teapot temple tender tennis thirst thirty thread thrill throne ticket tickle timber tinsel tissue toddler toffee tomato tongue tonight topple travel treaty tribal trophy tumble tunnel turkey turnip turtle tuxedo twelve twenty uneven unique unlock update upward useful utmost vacuum valley vanish velvet vendor verbal versus vessel viewer violet violin virtue vision visual volume voyage waffle waiter walnut walrus wander warmth wealth weekly weight wheels window winner winter wisdom wizard wonder wooden worker wreath writer yellow yogurt zipper ' +
+/* 7 letters */
+'abandon ability absence academy account achieve acrobat actress adapter address advance adviser airline airport already amazing ancient angular another antenna antique anybody apology applaud apricot arrange article artwork athlete attempt attract auction average avocado awesome balance balcony balloon bandage banking banquet bargain barrier battery bedroom beehive believe beloved benefit between bicycle biscuit blanket blender blossom bonfire booklet bracket breathe brigade brother brownie buffalo builder cabbage cabinet caramel careful carrier cartoon catalog caution ceiling central century ceramic certain chamber channel chapter charity chatter cheetah chemist chicken chimney circuit citizen clarity classic cleaner climate clothes cluster coastal coconut collect college combine comfort command company compass complex concert conduct console contact contain content contest control convert cooking correct costume cottage council counter country courage cowgirl creator cricket crimson crystal cuisine culture cupcake curious current curtain cushion cyclist dancing daytime decimal declare decline default deliver density dentist deposit desktop dessert diamond digital dinette diploma discuss display dolphin drawing dresser dribble drizzle dynamic earlier earring eastern economy edition elegant element embrace emerald emotion endless enhance episode erosion essence evening exactly example excited exhibit explain explore express extreme factory fairway fantasy farming fashion feather feature fiction fifteen finance fishing fitness florist foliage forever fortune forward founder fragile freedom frosted fulfill furnace gallery garment general genuine gesture giraffe glacier glimpse glitter gourmet grammar granite graphic grateful gravity greeted grocery habitat haircut halfway harmony harvest heading healthy hearing helpful highway history holiday honesty horizon hostess housing however hundred iceberg imagine improve include initial insight inspire instant instead jasmine journal journey jukebox justice kingdom kitchen knitted lantern largest laundry leading learner leather lecture leisure lettuce liberty library limited lineage literal lobster logical loyalty machine mailbox majesty mammoth manager mansion marimba massive maximum meaning measure medical meeting melodic mention message mineral minimum miracle mission mixture morning musical mustard mystery natural neither network neutral nothing nowhere nucleus numeral oatmeal obvious octopus officer opinion orchard organic ostrich outdoor outline outside overall package paddock painter pajamas pancake panther paprika parsley partner passage passion pastime pattern payment peacock pelican penguin percent perfect perform perfume physics picture pilgrim pinball pioneer plaster plastic popcorn popular portion postage pottery poultry prairie premium present pretend pretzel prevent primary printer privacy problem process produce product profile program project promise protect protein proverb provide publish pudding pumpkin puzzled pyramid quality quarter quickly radiant rainbow rapidly readily reading receipt recover reflect regular related release remains replace reptile request reserve respect retreat reunion revenue reverse rooster routine sailing salvage sandbox sardine satisfy sausage scholar science scooter section serious service session setting several shelter shimmer shortly shuttle silence similar sincere sixteen skating snorkel society someone sparkle speaker special spinach sponsor stadium station stomach storage strange stretch student subject success suggest summary sunbeam sunrise sunspot support supreme surface surname sweater swimmer tadpole tangent tapioca teacher texture theater therapy thunder tighten toaster tornado tourism tourist towards tractor traffic trailer trainer transit treetop trellis tribute trickle trolley trouble trumpet tuition tunnels typical unicorn uniform unknown unusual upgrade upright utensil vacancy vanilla variety various vehicle venture version veteran village vintage visitor vitamin volcano voucher walking wanting wealthy weather website wedding weekend welcome western whisker whisper whistle willing winning without witness wording workout writing written yelling zealous'
+).split(' ');
+if (typeof module !== 'undefined' && module.exports) module.exports = WORDS_EN;
+</script>
+<script>/* Word Bloom engine (04/12). Pure logic, no DOM.
+   Dictionaries: WORDS_FR / WORDS_EN (hand-written lists), normalized to A-Z (accents removed), 3-7 letters.
+   A level = a base word of 5-7 letters (its letters sit on the petals, shuffled) + the list of words to find
+   (every one formable with those letters and present in the dictionary) + bonus words (formable, not in the list). */
+(function (root) {
+  'use strict';
+  var BLOCK = {};   /* last safety net: words never shown even if a list gains them later */
+  'ANAL ANUS ARSE BITE BOMB CHIER CON CUL DIE DIED DRUG FESSE GUN HELL KILL NAZI NUDE PENIS PISS PUTE RAPE SEX SEXE SEXY SLUT TIT TITS NIQUE ZOB VIOL SALOPE GORE PORN'.split(' ').forEach(function (w) { BLOCK[w] = 1; });
+  /* valid (bonus) but never asked in the list: grammar words and rare verb forms */
+  var RARE = {
+    fr: 'AIE AIS AIT CES DES DIT DITE DITES EST EUE ERE ERES ETA IRA IRAI IRAIS IRAIT IRAS LES LUI LUS MES MIS MIT NIE NIES NOS NUI ORS OSA OTE RAI RIT SES SUE TUS UNE USA VAS VIT VOT NAIS NAIT LISE LIRAS DISE PRIT TRIS TORS TARIS SOT LOTI OSEE AIMEE TOI'.split(' '),
+    en: 'HIS HER HERS ITS THE WAS WHO WHY HOW YOU OUR NOR VIA DID DOES THAN THAT THEM THEN THEY THIS THUS WHAT WHEN WERE WHOSE WHICH THEIR THESE THOSE THERE WHERE ALSO ONTO UPON INTO FROM WITH SHE HIM CAN MAY YES YET SIR TEE RUE OPT ERE NIL'.split(' ')
+  };
+  function norm(w) {
+    w = String(w || '').toUpperCase();
+    if (w.normalize) w = w.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    w = w.replace(/Œ/g, 'OE').replace(/Æ/g, 'AE');
+    return /^[A-Z]{3,7}$/.test(w) ? w : '';
+  }
+  function rng(seed) { var s = (seed >>> 0) || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function counts(w) { var c = new Array(26).fill(0); for (var i = 0; i < w.length; i++) c[w.charCodeAt(i) - 65]++; return c; }
+  function fits(c, base) { for (var i = 0; i < 26; i++) if (c[i] > base[i]) return false; return true; }
+  function key(w) { return w.split('').sort().join(''); }
+  var DICTS = {};
+  function dict(lang) {
+    lang = lang === 'fr' ? 'fr' : 'en';
+    if (DICTS[lang]) return DICTS[lang];
+    var src = lang === 'fr' ? (root.WORDS_FR || (typeof require === 'function' ? require('./words_fr.js') : [])) : (root.WORDS_EN || (typeof require === 'function' ? require('./words_en.js') : []));
+    var set = {}, list = [];
+    src.forEach(function (w) { var n = norm(w); if (n && !BLOCK[n] && !set[n]) { set[n] = 1; list.push(n); } });
+    list.sort();
+    var cs = list.map(counts);
+    var rare = {}; RARE[lang].forEach(function (w) { rare[w] = 1; });
+    return (DICTS[lang] = { lang: lang, list: list, set: set, cs: cs, sub: {}, rare: rare });
+  }
+  function has(lang, w) { var n = norm(w); return !!(n && dict(lang).set[n]); }
+  /* every dictionary word formable with the letters of `letters` (each letter used at most as often as it appears) */
+  function formable(lang, letters) {
+    var D = dict(lang), b = counts(letters), out = [];
+    for (var i = 0; i < D.list.length; i++) if (D.list[i].length <= letters.length && fits(D.cs[i], b)) out.push(D.list[i]);
+    return out;
+  }
+  function canForm(word, letters) { return word.length <= letters.length && fits(counts(word), counts(letters)); }
+  /* difficulty curve: letters on the flower, number of words to find */
+  function params(n) {
+    if (n <= 10) return { len: 5, want: 4, max: 4 };
+    if (n <= 30) return { len: 5, want: 4 + (n % 2), max: 5 };
+    if (n <= 60) return { len: 6, want: 5, max: 6 };
+    if (n <= 120) return { len: 6, want: 6 + (n % 2), max: 7 };
+    if (n <= 180) return { len: 7, want: 7 + (n % 2), max: 8 };
+    return { len: 7, want: 8 + (n % 3), max: 10 };
+  }
+  /* bases of a given length that give at least `min` formable words (cached) */
+  function bases(lang, len, min) {
+    var D = dict(lang), k = len + ':' + min;
+    if (D.sub[k]) return D.sub[k];
+    var out = [];
+    D.list.forEach(function (w) {
+      if (w.length !== len || D.rare[w]) return;
+      var f = formable(lang, w), g = f.filter(function (x) { return !D.rare[x]; });
+      if (g.length >= min) out.push({ w: w, f: f, g: g });
+    });
+    return (D.sub[k] = out);
+  }
+  function pickWords(base, f, want, r) {
+    var others = shuffle(f.filter(function (w) { return w !== base; }), r);
+    /* favour 3-5 letter words a bit at first (easier), keep the base word as the "big" one */
+    others.sort(function (a, b) { return (a.length > 5) - (b.length > 5); });
+    var chosen = [base], lens = {};
+    for (var i = 0; i < others.length && chosen.length < want; i++) {
+      var w = others[i]; if ((lens[w.length] || 0) >= Math.ceil(want / 2)) continue;
+      chosen.push(w); lens[w.length] = (lens[w.length] || 0) + 1;
+    }
+    for (i = 0; i < others.length && chosen.length < want; i++) if (chosen.indexOf(others[i]) < 0) chosen.push(others[i]);
+    chosen.sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); });
+    return chosen;
+  }
+  function make(lang, n, b, want, r) {
+    var base = b.w, f = b.f, words = pickWords(base, b.g, Math.min(want, b.g.length), r);
+    var letters = base.split(''), tries = 0;
+    do { shuffle(letters, r); tries++; } while (tries < 20 && words.some(function (w) { return letters.join('').indexOf(w) === 0; }));
+    return { n: n, lang: lang, base: base, letters: letters, words: words, bonus: f.filter(function (w) { return words.indexOf(w) < 0; }) };
+  }
+  /* one level, deterministic. `used` (optional) = set of letter keys already used by earlier levels */
+  function generate(lang, n, used) {
+    var P = params(n), r = rng(n * 7919 + (lang === 'fr' ? 17 : 3)), len = P.len, want = P.want, pool = null;
+    for (var step = 0; step < 6 && !pool; step++) {
+      var cand = bases(lang, len, Math.max(4, want)).filter(function (b) { return !used || !used[key(b.w)]; });
+      if (cand.length) pool = cand;
+      else if (step % 2 === 0 && len > 5) len--;
+      else want = Math.max(4, want - 1);
+    }
+    if (!pool) pool = bases(lang, 5, 4);
+    /* first levels: the simplest flowers (words with the fewest letters beyond the list size) */
+    if (n <= 10) pool = pool.slice().sort(function (a, b) { return a.f.length - b.f.length || (a.w < b.w ? -1 : 1); }).slice(0, 60);
+    var b = pool[Math.floor(r() * pool.length)];
+    return make(lang, n, b, want, r);
+  }
+  /* the precomputed run used by the build: 1..count, never twice the same letter set */
+  function buildAll(lang, count) {
+    var used = {}, out = [];
+    for (var n = 1; n <= count; n++) { var L = generate(lang, n, used); used[key(L.base)] = 1; out.push(L); }
+    return out;
+  }
+  var API = { norm: norm, rng: rng, dict: dict, has: has, formable: formable, canForm: canForm, params: params, generate: generate, buildAll: buildAll, key: key, shuffle: shuffle };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  root.WB = API;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>var WB_LEVELS={"fr":[["MPLUE","ELU MUE MULE PLUME"],["NFEIN","FIN NEF FINE ENFIN"],["PNNEA","ANE PAN PANE PANNE"],["TAGDE","AGE DATE GATE DEGAT"],["UNRAB","BAN BAR BRUN RUBAN"],["EAEPT","ETE PATE TAPE ETAPE"],["TOLAT","LOT TOT ALTO TOTAL"],["TECMO","MOT COTE TOME COMTE"],["ENETV","ETE NET VENT VENTE"],["RUFLE","FER FEU RUE FLEUR"],["OLEGR","GEL LOGE OGRE ORGE LOGER"],["EARPT","ART PRE TARE TAPER"],["ISELS","ILE LIE LIS SELS LISSE"],["REPTI","PIE PRE PERI TRIPE"],["NGLIE","GEL ILE LIE LIEN LINGE"],["TNULI","LIN LIT NUIT LUTIN"],["ELETN","ETE NET LENT TELE LENTE"],["UGVAE","EAU VUE VEAU VAGUE"],["ELHAT","TEL THE HATE TALE HALTE"],["DTNES","NET TEND DENTS TENDS"],["ELEGI","GEL ILE LIE GELE LIEGE"],["ELVAT","TEL VAL TALE VALET"],["EAGTN","TAG GATE NAGE ETANG GEANT"],["EINRE","IRE NIER REIN REINE"],["NCOEL","CLE COL NOEL LECON ONCLE"],["BTURO","BUT BRUT TOUR TURBO"],["GEAVR","VER GARE RAGE RAVE GRAVE"],["ETPAS","PAS PAT SEPT TAPES"],["ALESR","LAS RAS RASE SERA LASER"],["TCRNO","ROC ROT TROC TRONC"],["EFMULO","ELU FEU FOU MOUE MOUFLE"],["ENGTRA","RAT ATRE NAGE RATE ARGENT"],["SUESMO","SOU OSES SOUE SOUS MOUSSE"],["RTTIES","TIR SIRE TRES TIRES TRISTE"],["IEMTRI","IRE MITE RITE TRIE IMITER"],["OICTRT","TIR TOT TORT TROC TRICOT"],["NTEERI","ETE NET TIR RENTE INERTE"],["IDAESM","MAI MIE AIDE DAMES SAMEDI"],["RSIEOP","ROI PIRE OSIER SIROP ESPOIR"],["SNAEVA","ANS ANES ANSE VASE SAVANE"],["ASEEPC","CAP PAS SAC CASE ESPACE"],["LNNEUT","ELU TEL LUNE TENU TUNNEL"],["IVRIEO","IRE OIE VIE VIRE IVOIRE"],["PUETOR","PUR PORE PURE TORE TROUPE"],["JNAOBM","BAN BOA BON NOM JAMBON"],["UOTMNO","NOM ONT TON MONT MOUTON"],["RUEACT","ARC CRU EAU CURE ACTEUR"],["RNEMTO","MOT NET ROT NOTE MONTER"],["BUNQEA","ANE BAN EAU AUBE BANQUE"],["FTEELR","TEL FETE TELE FETER TREFLE"],["AUTEAG","AGE EAU ETAU GATE GATEAU"],["TCARER","ACTE RARE CARRE ECART TRACER"],["LBAETE","BAL ETE TEL TELE ETABLE"],["RGESOU","RUES ORGES ROUGE SOEUR ROUGES"],["CCLEDI","CIL ILE LIE CIEL DECLIC"],["EHRROC","COR ROC CHER ECHO ROCHER"],["TRESPI","EPI PRE TRIE TRIES ESPRIT"],["EOURTT","ROT RUE TOT ROUTE TORTUE"],["ELORNF","FER FORE NERF FLORE FRELON"],["TACUON","COU ONT TAN AOUT TOUCAN"],["ORMBNE","BON MER NOM BORNE NORME OMBRE NOMBRE"],["NSBAOT","TAN TAS BATS SONT BATON BATONS"],["NAMEGE","AGE ANE GENE MAGE NAGE MANGE MANEGE"],["UATEEB","BAT TUB BETE ETAU TUBE BEAUTE"],["EIRAVN","AIR IRE VAN AINE NIER VRAI NAVIRE"],["ITLBLE","BEL LIE LIT BILE BILLE BILLET"],["FESARI","AIR RAS FIER SIRE FRAIS FRISE FRAISE"],["EBRSTO","ROT ROBE TRES TORES TORSE SORBET"],["CLSAEE","CLE LAC SAC SEC CALE CASE ESCALE"],["ONNSER","NON OSE SON OSER ROSE SONNER"],["REIVCU","CRI ECU VER CUIR RIVE CUIRE CUIVRE"],["SITROR","ROI ROT TIR TRIO TROIS SORTIR"],["EFRNED","FEE FER NEF EDEN NERF REND FENDRE"],["ESCROU","RUE SUR OSER ROSE SOUE SOURCE"],["EIGSLS","GEL ILE LIE SEL ILES LISSE GLISSE"],["ETOIRB","RITE TRIE TRIO BOITE ORTIE ORBITE"],["EBOUSR","BUS RUE BUSE ROBE ROSE SOUE BOURSE"],["AERPPI","AIR EPI PIE PIPE PRIE PAPIER"],["BROEGU","GRUE OGRE ORGE ROBE BOUGE ROUGE BOUGER"],["UAQETP","PAT ETAU PEAU TAPE TAUPE PAQUET"],["OONUTB","BON BUT ONT TON TUB BOUT BOUTON"],["AENPRI","PIE AINE PIRE REIN PAIRE PANIER"],["FDINRA","AIR FIN NID FARD FRAI NAIF FRIAND"],["TSCEHA","SAC CHAT HASE HATE CHATS TACHES"],["ETFLRI","FER IRE FIER FRIT LIRE TRIE FILTRE"],["ORUSSI","ROI SOU OURS SOUS SUIS SOURIS"],["NLFACO","COL LAC CLAN FAON FLAN FACON FLACON"],["DTRATE","ART RAT ATRE RADE RATE TETARD"],["FUVELE","ELU FEE FEU VUE FEVE LEVE FLEUVE"],["PORISU","PUR SOU POUR PUIS SIROP SOUPIR"],["ESTLAP","PAL PAS PALE SEPT PATES TAPES PASTEL"],["SVREAE","VER RAVE REVE VERS REVES AVERSE"],["ILKNEC","CLE ILE LIE LIN CIEL LIEN NICKEL"],["GEUAAN","AGE ANE EAU ANGE NUAGE AGNEAU"],["EUMRSE","MER MUR MURE MUSE SURE SERUM MESURE"],["BNOLAL","BAL BAN BOA BOL BON BALLON"],["OADMNE","ANE DON DAME MODE ONDE MONDE NOMADE"],["ONCAIM","AMI NOM COIN MAIN MACON CAMION"],["PLAGIE","AIL GAI LIE AILE PILE PLAGE PLIAGE"],["NRSEIT","RIEN SENT RIENS TENIR TIRES SENTIR"],["IEFARN","NEF AINE FINE FRAI NIER FREIN FARINE"],["RSCHIE","CRI CHER CRIS RISE CIRES RICHES"],["LCIEED","CIL CLE ILE LIE CIEL IDEE DELICE"],["SREINE","NIER RIEN SIEN REINS RIENS SEREIN"],["STNEFI","FIN NET FINE SENT SIEN TIEN FESTIN"],["RESEPN","PRE PERE PRES PENSE PESER PENSER"],["TCAROS","ART RAS ROC TAS CARS SORT CASTOR"],["HERNIC","CRI CHER CIRE HIER RICHE NICHER"],["MEAIIT","MAI MAT MIE AIME AMIE MATE AMITIE"],["OMIRAN","AIR MAI NOM NOIR ROMAN MANOIR"],["ACLAIM","AIL AMI CIL LAC MAI MIL AMICAL"],["ANREUT","RAT RUE TAN ATRE TARE NATURE"],["ECSERI","IRE CIRE CRIS RISE CIRES SCIER CERISE"],["NEEPIG","PIE GENE GENIE NEIGE PEINE PEIGNE"],["ACEAFR","ARC CAR CAFE FACE FERA RACE CARAFE"],["UTSREA","ART USE ETAU SURE TARE SAUTER"],["IEOVDR","OIE ROI RIDE VIDE VOIE VIDEO DEVOIR"],["RISEME","IRE MER MERS RIME SIRE REMISE"],["CDUHOE","COU DOC ECU CHOU ECHO COUDE DOUCHE"],["IVRASO","AIR SARI VAIS VOIR AVOIR SAVOIR"],["CNAHPAE","ANE CAP PAN CANE CAPE PANE CANAPE PANACHE"],["BILRLER","BLE LIE BILE BRIE RIRE LIBRE BRILLER"],["LOLIESE","OIE OSE SEL OEIL SOIE SOLE SELLE OSEILLE"],["CUHPAEA","CAP EAU ECU CAPE PEAU PUCE CHAPEAU"],["LUEETCR","CLE CRU ELU RUE REEL TELE CELER LECTEUR"],["AETBTRA","BAT RAT ETAT RATE TARE TARTE ABATTRE"],["IETUSJC","JET JEU JUS SEC CITE CUIT SUITE JUSTICE"],["NBOCHAR","ARC BOA CAR COR BANC COBRA CHARBON"],["UVGORAE","AGE EAU VER VUE GARE VEAU GRAVE OUVRAGE"],["REHCIBO","BEC ROC ROI CHER BICHE RICHE BRIOCHE"],["LEIARMP","AIL AILE PARE PARI PERI AIMER PALME PALMIER"],["ATAUHCE","ECU THE HAUT ACHAT CHUTE HAUTE CHATEAU"],["ORURCEQ","COR ECU ROC RUE CURE ROUE COQUE CROQUER"],["EALGMPU","AGE EAU ELU MALE PUMA PALME PLUMAGE"],["ERCTHOC","COR ROC THE COTE CROC ECHO TROC CROCHET"],["OTLERPE","LOT POTE TORE PELER POETE PRETE PETROLE"],["NTAEINC","ANE TIC ACTE CANE CITE NAIN CANNE CANTINE"],["VETEATN","ANE ETE TAN VENT TANTE VENTE NAVETTE"],["EHCIRFF","CRI FER IRE CERF CHEF FICHE RICHE CHIFFRE"],["RIVUPEE","PIE PUR PEUR PIRE PRIVE REVUE PIEUVRE"],["MERRIDA","AMI IRE AMIE DAME MARE RAIE RIMER ADMIRER"],["NREIIVT","VIE RITE TIEN TENIR VETIR VITRE INVITER"],["NIOALRC","AIR LAC ROC CLAN LOIR CALIN CLAIR CLAIRON"],["IEISCPN","EPI PIN SEC CINE SCIE SIEN PISCINE"],["SCEARSE","ARC CAR SAS CASE RASE SERA CASSE CARESSE"],["TPAEGRA","ART PAR PRE TAG PART TARE PARTAGE"],["OMLCEBO","BEC BLE BOL CLE COL BLOC MOLE COLOMBE"],["OAPNDFL","DON PAL FAON FLAN FOND PAON PLAFOND"],["LTUOETC","CLE LOT TEL CLOU COTE TOLE COUTE CULOTTE"],["PUOINSS","SOU UNI PION POIS SOIN SOUS POUSSIN"],["CAENHLP","ANE CAP CALE CLAN PANE PLAN LANCE PLANCHE"],["ECRLOUU","COU ROC CLOU ECRU LOUER LUEUR COULEUR"],["IEPGOEN","OIE PIE PIN PION EPINE GENIE PEINE POIGNEE"],["CINSSUO","COU OUI SOU SONS COINS SOUCI COUSSIN"],["EIIOPRR","EPI IRE PRE ROI RIRE POIRE PROIE POIRIER"],["TOCEAUU","COU EAU AOUT AUTO ETAU COUTE COUTEAU"],["EIPMROM","EPI MER MIE PRE PIRE PRIE POIRE POMMIER"],["TCUMOSE","COU ECU USE MOTS MOUE MUSE COSTUME"],["APUETLA","EAU ELU PEAU PLAT TALE TAPE TAUPE PLATEAU"],["UECAROB","BOA CRU AUBE CURE ROUE COBRA CORBEAU"],["AEELTPN","NET PAL ELAN PLAN PLAT TELE LENTE PLANETE"],["ERTOCNC","COR NET ROT TROC CONTE TRONE CONCERT"],["DALRACP","ARC CAR LAC PAL DRAP LARD PARC PLACARD"],["CRAAUDP","ARC CAP CAR PAR DRAP PARC CRAPAUD"],["ICNPEAU","EAU EPI PAN PIC PANE PEAU PNEU PINCEAU"],["EOTIEPR","EPI PERI PORE TIRE PORTE TRIPE POTERIE"],["NECIASH","ANS SAC SEC AISE CINE HASE CHINE CHAINES"],["EPSOULE","ELU LOUP PELE POLE SOUE POELE PELOUSE"],["BTSIUIC","BUS BUT ICI TIC TUB CUIT SUIT BISCUIT"],["NEELUDP","ELU NUL EDEN LUNE PELE PNEU PENDULE"],["LUHAREC","CRU EAU ELU CURE RACE ARCHE CALER CHALEUR"],["RPITENE","ETE TIR PERE PERI RITE EPINE PEINTRE"],["EALLIBE","AIL BEL BLE ILE BELLE BILLE LABEL ABEILLE"],["PSOOSIN","PIN SON PION POIS SOIN SONS POISSON"],["CHTIRAO","ART ROC ROI TRI CHAT TRIO TROC CHARIOT"],["ILOTAPR","AIR LIT POT LOIR TRIO POLIR PORTAIL"],["EOTQSUB","BUS OSE SOU TUB BUSE TOUS TUBE BOSQUET"],["POERMIP","OIE ROI PIPE PORE POMPE PRIME POMPIER"],["RCTAHNE","ANE ART THE ACTE CHAT HATE ANCRE CHANTER"],["AIIPRER","AIR PIE PERI PAIRE PARER PRIER PRAIRIE"],["ELGGREA","GEL GAGE GARE RAGE EGALE LARGE LEGER REGLE REGLAGE"],["NTGLAEE","ANE TAG ANGE ELAN NAGE TELE ANGLE GALET GEANT ELEGANT"],["OELIREL","ILE OIE ROI LIRE LOIR OEIL ELIRE OREILLE"],["ATETROC","COR RAT ROC ROT COTE TORE TORT ECART CAROTTE"],["EATMRIM","AME MAT TIR AIME MARE RATE RIME TARE TRAME MARMITE"],["CAEHCUP","CAP EAU ECU CAPE PEAU PUCE CACHE CAPUCHE"],["NGEOIIR","OIE ROI NIER NOIR OGRE REIN RIEN NOIRE ORIGINE"],["RPSAIEA","PAS RAS AISE PAIE SAPE SARI SIRE AIRES PARES APAISER"],["RGIRMPE","IRE MIE PIE PERI RIME PRIER RIMER GRIMPER"],["ABTREIR","ABRI BRIE RAIE RITE TIRE ARBRE RATER TRIER ARBITRE"],["PGSEASA","AGE PAS SAS AGES PAGE SAGE SAPE PAGES PASSE PASSAGE"],["EUEARCC","ARC CAR ECU RUE CURE ECRU RACE CERCEAU"],["AETSMAL","MAL MAT TAS LAME MATS METS TALE METAL MATELAS"],["MRHEBCA","AME BAC BEC CAR MER AMER CHER MARE RACE CHAMBRE"],["ASTASNP","ANS PAN PAS PAT TAN TAS SANS PASSANT"],["ELONEVR","VER LEVE NOEL REEL REVE VELO LEVRE VOLER ENVOLER"],["FESFLRI","FER FIL ILE LIS SEL FIER FILE ILES LIER SIFFLER"],["CFNAEEN","ANE FEE NEF CAFE CANE FACE ANNEE ENFANCE"],["EHALCOR","ARC COL COR LAC CALE ECHO RACE ORALE CHORALE"],["EVLIROI","ILE LIE LOI VER VOL LOIR OEIL VOIE VOLE OLIVIER"],["OCRLHEC","CLE COL COR ROC CHER CROC ECHO CLOCHER"],["MNIANEO","AMI ANE MAI NOM OIE MIEN ANIME MANIE MONNAIE"],["IASTERT","RAS TAS TIR ARTS RITE TRES ASTRE TITRE TRAIT ARTISTE"],["ISNORLE","IRE OSE RIEN RISE ROSE SOLE OSIER LISERON"],["ERROARS","OSE RAS OSER RARE RASE ROSE SERA RASER ARROSER"],["ILEIERS","LIE LIS ILES LIER LIRE RISE SIRE ELIRE SERIE LISIERE"],["RQCETUI","ECU IRE CUIR CURE ECRU TRIE ECRIT CRIQUET"],["SPYAAEG","AGE PAS AGES PAGE PAYE SAGE SAPE PAGES PAYSAGE"],["NIEDERV","IRE NID VIE EDEN REND ENVIE EVIER VEINE VIDER DEVENIR"],["ECEURHP","CRU ECU PRE CHER HEURE PECHE RUCHE PECHEUR"],["OLMIMSE","LIS OSE SEL ILES LIME MOIS SOLE SOMME SOMMEIL"],["ERPIICE","CRI EPI ICI PIC PIE CIRE PIRE PRIE EPICE EPICIER"],["REISADN","NID DIRE RASE AIDER DINER DIRES REINS SARDINE"],["RUERFAC","ARC CRU CAFE CERF CURE RACE RARE FARCE FARCEUR"],["RICERSU","CRI CRU ECU IRE SUR CUIR RIRE SIRE CIRES SUCRIER"],["LAOBEUU","BAL BOA EAU ELU AUBE BLEU BOULE BOULEAU"],["DLIMOEE","LOI MIL OIE EMOI MIEL MODE MOLE OEIL MELODIE"],["EAAUNBI","ANE BAI BAN EAU UNI AINE AUBE BIEN UNIE AUBAINE"],["MLREIEU","ELU LIE RUE LIME MERE MIEL MURE LUMIERE"],["LAMTEIN","AMI LIE MIE MIL AMIE MINE TIEN LAINE ALIMENT"],["ETMHSAR","RAS AMER HASE METS SERA TARE MARES MATES TRAMS HAMSTER"],["NIRGAEB","AGE GAI ABRI BRIE BRIN RANG GRAIN BAIGNER"],["EGASLNO","ANE ANS SON ANSE LONG GANSE ONGLE SALON LOSANGE"],["OCELINL","LIN OIE COIN CONE LOIN NOEL OEIL COLLE LECON COLLINE"],["RUCOMEA","AME MER AMER MURE ORME RAME AROME MORCEAU"],["EMRFEIR","MER MIE ERRE FIER RIME RIRE FIERE FIRME FERMIER"],["ERTILAB","BAI RAT TEL BAIE BRIE LAIT RATE TIRE TAIRE TABLIER"],["RECAEPH","CAP PAR CHER PARC CREPE HARPE PHARE ECHARPE"],["LTEAABU","BAT BUT TEL AUBE BETA BLEU TUBE AUTEL TABLEAU"],["LLIEMFA","AMI FIL MAI MIE MIL FILE LIME MALE MIEL FAMILLE"],["RPLASEI","PARI PRIS SALE SARI EPRIS PARIS PRISE SPIRALE"],["MTNAEAU","ANE MAT TAN MATE MENU MUET TENU AMANT MANTEAU"],["IEBALNE","BAI BAL BAN ILE LIN AILE BAIN LIEN LAINE BALEINE"],["ERLURVI","ILE RUE VIL VUE LIER LIRE VIRE LIVREUR"],["ENOIBBR","IRE ROI BIEN BRIE REIN ROBE BOIRE NOIRE BIBERON"],["URIATEG","IRE TAG GARE RAIE RATE TIGE AUTRE GATER TIGRE GUITARE"],["NROEBHU","BON RUE BRUN ROBE ROUE HERON NOUER BONHEUR"],["EENLTUT","ELU ETE NUL LUNE NUEE TENU TETE TENUE LUNETTE"],["RORDEBU","DUR RUE BORD DORE DURE ROUE RUDE DURER ORDRE BORDURE"],["UOMTEET","MOU MUE TOT MUET TETE TOME TOTEM MOUETTE"],["ERRINTA","NET TIR RIEN TARE TARI TIEN RATER TAIRE TERRAIN"],["FREENET","ETE FEE NEF NET FETE NERF ENTRE FETER RENTE FENETRE"],["ITTRNEA","RAT TRI RAIE RIEN TIEN TRIE TAIRE TARTINE"],["NTEEAGR","ANE ART TAN ANGE GARE TARE ETANG GENRE ETRANGE"],["TTEAREH","ART ETE RAT THE ATRE ETAT HATE TETE TARTE THEATRE"],["FIELLUE","ELU FEE FIL ELLE FILE LIEU LIEUE FEUILLE"],["IURORES","IRE SOU USE RIRE ROSE ROUE RUSE SURE SOURIRE"],["RFMAGEO","AGE AME FER FORE ORME RAGE AROME FORGE ORAGE FROMAGE"],["ELREALM","ELLE MARE MERE REEL ALLEE LARME MERLE MARELLE"],["EMOARRI","AME MIE OIE AMIE EMOI MARE RIRE AROME ARMOIRE"],["LTALIMO","AMI LIT LOI LOT MAI MIL MOT ALTO LAIT MAILLOT"],["TEHERAC","ART CHAT CHER RACE TARE ECART TRACE ACHETER"],["OGQLUEI","ELU GEL ILE LOI OUI LIEU LOGE OEIL LOGIQUE"],["LTEIARE","AIR ART LIE RAT TIR LIER RAIE RAIL RATE ATELIER"],["IEAOUNM","ANE MAI MUE NOM AIME AINE MIEN MOINEAU"],["ALETTGE","GEL TEL ETAT TALE TELE TETE EGALE GALET GALETTE"],["ELLLIUT","ELU ILE LIE LIT TEL LIEU TUILE TULLE UTILE TILLEUL"],["VIERRFE","FEE FER VER VIF FEVE FIER FRERE FEVRIER"],["TRNSIEE","IRE NET TIR SIEN REINE RIENS SERIE TIRES SENTIER"],["IRNGEEE","IRE GENE NIER REIN RIEN GENIE GENRE NEIGE REINE ENERGIE"],["UEFLFSO","ELU FEU FOU USE FOUS SEUL SOUE SOUFFLE"],["ASALIFE","AIL FIL ILE LIE SEL AILE AISE FILE FALAISE"],["LIENLAV","AIL ILE LIN VAN AILE LAVE VAIN LAINE VILLE VANILLE"],["NRGEIAD","ANGE RAGE RAIE REND AIDER GARDE GRAND GARDIEN"],["EATTTNE","ANE NET TAN ETAT TANT TETE NATTE TANTE ATTENTE"],["VSLSEEI","ILE SEL VIE VIL VIS ILES SELS VISE LISSE LESSIVE"],["MUPOEAL","AME POU MULE AMPLE LOUPE MOULE PALME AMPOULE"],["LGORNLI","LIN LOI ROI LION LOIN LOIR LONG NOIR GRILLON"],["RYBNAUT","BAN BAR BUT RAT TAN TUB BRUN BRUT RUBAN BRUYANT"],["SEEGAMS","AME SAS AGES AMES MAGE SAGE MASSE MESSAGE"],["LLAVGEI","GAI ILE VAL VIE VIL AILE LEGAL VILLE VILLAGE"],["LEGIARC","AIL CAR CIL LAC LIE CIEL GAIE LIER RACE GLACIER"],["RUISVEN","UNI VIE REIN UNIR VERS VIES VISER UNIVERS"],["EVISAON","ANE SON AINE AISE SIEN SOIN VASE AVISO EVASION"],["AESNEIM","AME MAI MIE AISE AMIE ANSE SAIN SIEN ANIME SEMAINE"],["LEACEIL","AIL CLE ILE LIE CALE CIEL ALLEE ECAILLE"],["EAANDLS","ANE ANS LAS ANSE DANS ELAN SALE DANSE SANDALE"],["LBGEEOT","BEL BOL LOT TEL GELE LOGE TELE TOLE GLOBE GOBELET"],["EVLRUSO","USE RUES VERS LOUER SOEUR VOLER VOUER VELOURS"],["AEELLGZ","AGE GAZ ELLE GAZE GELE ALLEE EGALE LEGAL GAZELLE"],["TEUNAON","ANE EAU ONT TAN TON AOUT AUTO TENU TONNE TONNEAU"],["EAPSEGR","PAR PAS AGES RAGE SAPE APRES PARES ASPERGE"],["NTIESEC","NET TIC CITE SCIE SENT SIEN TIEN SCENE INSECTE"],["ARAECRU","CAR CRU EAU ECU RUE CURE ECRU RACE CARRE CARREAU"],["TELBERI","ETE IRE LIT TRI BILE TRIE LIBRE LIBERTE"],["SSFRNIO","FIN FOI ROI FOIN FOIS NOIR SOIF SOIR FRISSON"],["UOBATMR","BOA MAT MOT RAT ROT AOUT AUTO BOUT TROU TAMBOUR"],["DAGONLE","DON GEL GOND LOGE LONG NOEL ONGLE GOELAND"],["OTUIRVE","OIE TORE VITE VOIT VOTE ROUTE VITRE VOTER VOITURE"],["DRAEUPA","DUR EAU RUE DRAP PARE PEAU PURE RADE PERDU DRAPEAU"],["ULOAERU","EAU ELU RUE ROUE LOUER LUEUR ORALE ROULEAU"],["ESDIROS","IRE ROI DORS OSES SOIR DOSER RIDES ROSES DOSSIER"],["RLEGUIV","IRE LIE RUE VIL VUE GRUE VIRE GIVRE LIVRE VIRGULE"],["IELEFLC","CIL CLE FEE ILE CIEL FILE FILLE FICELLE"],["EPRNTSE","NET PRE PERE SENT ENTRE PENSE PRETE RESTE SERPENT"],["EFRCUTA","CAR EAU ECU RAT CERF CURE RATE TARE AUTRE FACTEUR"],["IESENLC","LIS SEC SEL CLES LIEN SCIE LIENS SILENCE"],["NIRRGEE","IRE ERRE GENE RIEN RIRE GENRE NEIGE REINE GRENIER"],["TBEAUSR","RAT SUR AUBE BRUT RATE TARE TUBE ASTRE RATES ARBUSTE"],["ERPERMI","MIE PERE PERI PIRE RIRE PRIER PRIME PREMIER"]],"en":[["SGRAS","GAS RAG SAG GRASS"],["PUOCH","CUP HOP CHOP POUCH"],["AYVRG","RAG RAY GRAY GRAVY"],["SLPUH","LUSH PLUS PUSH PLUSH"],["UDEIG","DIG DUE DUG GUIDE"],["TQESU","SET SUE USE QUEST"],["OSGUT","OUT TUG GUST GUSTO"],["COHNT","HOT NOT TON NOTCH"],["HAPYP","HAY PAY YAP HAPPY"],["PEYLR","RYE PREY RELY REPLY"],["HTONR","HOT NOT HORN NORTH THORN"],["CUOHT","CUT HUT OUT TOUCH"],["LBOEN","ONE BONE LOBE LONE NOBLE"],["ISTVA","SIT VAT VAST VISTA"],["VEENR","EVE EVEN EVER NERVE NEVER"],["TPOAI","APT POT TOP PATIO"],["RMOAL","OAR RAM ORAL MOLAR MORAL"],["WEGDE","WED EDGE WEED WEDGE"],["ARSLE","ARE SEA SALE SEAR LASER"],["RESTI","SIT RISE TIER TRIES"],["MTNUO","NOT NUT OUT TON MOUNT"],["AWHET","ATE WET HEAT WHEAT"],["NAFTI","ANT FAN FIT TIN FAINT"],["LLAST","SAT LAST TALL STALL"],["MLEOD","ODE OLD MELD MOLE MODEL"],["ARWEV","ERA RAVE WEAR WAVER"],["ELADL","ALE ALL DEAL LEAD LADLE"],["RATKC","ARC CART TACK TRACK"],["EITMR","MET MITE TIER TIME MERIT"],["NGAWO","OWN WON GOWN WAGON"],["TOSACM","ATOM COST COAST COATS MASCOT"],["SAPECT","EAT SET SEAT STEP ASPECT"],["TAMSER","EAT SEAM TAME TEAM MASTER"],["NNELUT","LET NET LENT TUNE TUNNEL"],["THGEIH","GET HIT TIE HIGH HEIGHT"],["TLERTU","LET LURE RULE UTTER TURTLE"],["LABHER","ARE ERA ABLE BEAR HERBAL"],["KSIING","INK KIN SING SINK SKIING"],["RETEEN","NET RENT TEEN TREE ENTREE"],["ERSSIT","SET RITE RESTS TRIES SISTER"],["TERINE","NET REIN RENT TIER ENTIRE"],["XDTEOU","DOE DOT DOTE DUET TUXEDO"],["OENHST","ONE HOST NOSE NOTE HONEST"],["WYTNTE","NEW TEN WET TENT TWENTY"],["DOOHEI","DOE HID ODE HOOD HOODIE"],["MLEATN","EAT LEAN MANE MEAN MANTLE"],["ONCIAT","OAT TIN COIN TONIC ACTION"],["ENRMAN","ARM MEN MARE NAME MANNER"],["NCEAOB","BAN CONE ONCE CANOE BEACON"],["TOLEPP","LOT POP POT PLOT TOPPLE"],["OAZBGE","AGE BAG BEG GAZE GAZEBO"],["REATTY","ART RAT RATE TEARY TREATY"],["IXTCEE","ICE TIE CITE EXIT EXCITE"],["ESECTL","LET SET EELS SLEET SELECT"],["YDOELP","DOE ODE OLD PLOY DEPLOY"],["ECTRSE","SEE SET TREE STEER SECRET"],["YTITNE","NET TEN TIE TINT ENTITY"],["IKTTEC","ICE TIE CITE TICK TICKET"],["TGGEDA","AGE GET AGED GATE GADGET"],["RBEIMT","RIB MITE TRIM TIMER TIMBER"],["UITEMN","MEN NET NUT MINT TUNE UNITE MINUTE"],["SELUOB","BUS SUB SUE LOBE BLUES BLOUSE"],["SLTTEA","ATE LET SAT SALE STALE TALES LATEST"],["ABERZL","ALE ARE REAL ZEAL ZEBRA BLAZER"],["RMONDE","ONE RED ROE DOME DONE RODE MODERN"],["BRODER","ORB RED ROBE RODE BORED BORDER"],["UFHTRO","FOR HOT HOUR TOFU TOUR TURF FOURTH"],["TUOSID","DOT OUT SIT DOTS SUIT STUDIO"],["XPADNE","AXE DEN PAD PEN NAPE PANE EXPAND"],["UBLEST","BUS BELT BEST TUBS BLUES SUBTLE"],["ERDSEI","RED RID DEER RIDE SEED RIDES DESIRE"],["UNDDSE","SUE SUN DUNE SEND USED SUDDEN"],["RIFCAB","BAR CAB FIR RIB CRIB FAIR FABRIC"],["BUMSTI","BIT SUB BITS MUST TUBS SUBMIT"],["REGDAN","AND RAN DARE GEAR NEAR RAGE GARDEN"],["CEALPA","LAP PEA CAPE CLAP PALE PALACE"],["HURNCB","BUN CUB HUB URN BURN BUNCH BRUNCH"],["ADAPER","APE RAP AREA READ REAP PARADE"],["UBETKC","BET BUT CUB TUB CUTE TUCK BUCKET"],["SROETY","ORE ROE SOY ROSY SORT OYSTER"],["RENOZB","ONE ORB ROB BORE BORN ROBE BRONZE"],["DHOICR","HID RID CORD RICH CHOIR ORCHID"],["NFRIED","END FIR RID FIRE RIND DINER FRIEND"],["SSUETN","TEN NETS SENT TENS TUNES SUNSET"],["LOLOWF","LOW WOO FLOW FOWL WOLF WOOL FOLLOW"],["SREUPP","PUP USE SPUR SUPER UPPER SUPPER"],["MLOFAR","FARM FOAM LOAF ORAL MOLAR MORAL FORMAL"],["URSLYE","SUE RULE SURE USER RULES SURELY"],["TSERFO","ROT TOE SOFT SORE TOES TORE FOREST"],["YPUPSL","PUP SLY SPY PLUS PULP SUPPLY"],["TPAORL","RAP RAT TAR TOP PLOT POLAR PATROL"],["YTEAUB","BAY TAB TEA BEAT TUBA BEAUTY"],["ARNRWO","RAW ROW WON WARN WORN ARROW NARROW"],["GNEAAD","AGE AND DEN END AGED AGENDA"],["LGIRNE","LIE GRIN LINE REIN LINER REIGN LINGER"],["KEARBE","BAR BAKE BARE RAKE BRAKE BEAKER"],["VIOTME","TIE VET EMIT MITE VETO VOTE MOTIVE"],["OPANCY","COY NAP PAY COPY PONY CANOPY"],["RENOPS","ONE SON SORE OPENS ROPES SNORE PERSON"],["PRUSOT","OUT PUT POUR SPUR SPORT SPROUT"],["ELNALF","ALE ELF FAN FALL LANE LEAN FALLEN"],["EOSSNA","ONE SEA NOSE SEAS SONS SEASON"],["OALLDR","LAD OAR OLD LARD ROAD DROLL DOLLAR"],["TTSEUA","SAT SET USE EATS TEST STATUE"],["ARTHFE","ARE EAT FAR RAT RAFT EARTH FATHER"],["PNEICL","LIE LIP EPIC LINE PINE PENCIL"],["CLEYRE","CRY EEL EYE RYE REEL RELY CELERY"],["ANKPNI","INN PAN PIN PAIN PINK NAPKIN"],["AEVIRR","AIR ARE EAR RAVE REAR RIVER ARRIVE"],["GEELDN","DEN GEL LED EDGE LEND LEGEND"],["CERAAD","ARC CAR CARE DEAR RACE CEDAR ARCADE"],["IOANNT","ANT OAT TAN TIN TON NATION"],["ETMENC","MEN MET NET TEN MEET TEEN CEMENT"],["PESALT","EATS PLEA SALT PLEAT TALES PASTEL"],["CTAONR","RAT ROT TAN TON ACORN ACTOR CARTON"],["COECRS","ORE ROE ROSE SORE SCORE SOCCER"],["OADRNG","AGO DOG NAG RAN ROAD GROAN DRAGON"],["DLSAED","DAD LED SEA DEAL SLED SADDLE"],["EARRWD","AWE RAW RED DEAR DREW RARE DRAWER"],["NSEOTN","SET SON TEN SENT NOTES SONNET"],["EPETZLR","EEL LET PET PEEL PEER REEL TREE PRETZEL"],["LCAAGOT","ACT LOG LOT TAG CLOG GOAT CATALOG"],["ESPERNT","NET PET SEE PENS PETS SEEN STEER PRESENT"],["ENCOTCR","ORE TON CONE ONCE RENT TORE CONCERT"],["CEIMDLO","LED OIL COLD IDLE LIME MODE MODEL MELODIC"],["ANBDNOA","AND BAD BAN NOD BAND BOND ABANDON"],["IOTMENN","MEN TEN TIE MINE NINE NONE OMEN MENTION"],["MXPCLOE","ELM MOP COME COPE POEM POLE COMPLEX"],["VPARYIC","AIR ARC IVY RAP RIP YAP PAIR PRIVACY"],["LAECNTR","ARC ART ATE CAT CART CENT CENTRAL"],["IRMAPYR","AIM MAP PAY RAM PAIR PRAM RAMP PRIMARY"],["TCTNOES","NOT SET TOE TON SENT SCONE CONTEST"],["ZZRLDIE","LED LID RED RID IDLE LIED RIDE DRIZZLE"],["STORORE","ORE ROE ROT SORE ROOST STORE ROOSTER"],["ERSSDER","RED SEE DEER REED SEED DRESS SEEDS DRESSER"],["YQUALIT","LAY LIT QUAY TAIL QUAIL QUILT QUALITY"],["NEITCAR","ICE TAN NICE REIN TIRE CRANE TRACE CERTAIN"],["LITACPS","APT PAT PAIL SALT SLAP SLIT PLASTIC"],["ERTCCOR","ORE ROE ROT TOE CORE ROTE TORE CORRECT"],["IYLARDP","AID DAY LAY RIP PAID DAILY RAPIDLY"],["IILAERN","ERA LEAN NEAR RAIN ALIEN LEARN LINER AIRLINE"],["NIMNSOA","AIM AIMS INNS MAIN MOAN MASON MANSION"],["EATGTCO","AGO EGO TAG TOE CAGE GATE GOAT COTTAGE"],["RVECROE","ORE ROE CORE EVER ROVE COVER RECOVER"],["HHCETAE","ACE ATE CAT EAT ACHE EACH HATCH CHEETAH"],["RPYUTOL","LOT ROT TOP TRY TOUR YOUR POULTRY"],["RTAECRO","ACT ARC CAR TAR CART ROTE TRACE CREATOR"],["TCFEERL","EEL FEE FEEL FEET FELT FREE REFLECT"],["NHODLPI","HID ION LIP OLD HOLD LION POND DOLPHIN"],["EERSAVL","ARE EEL EVE SEE LEVER SERVE SEVERAL"],["ILNSIAG","GAS LAG SAG SAIL SANG SING SNAG SAILING"],["CGDNNAI","AID AND INN NAG ACID GAIN DANCING"],["SLEVAAG","GEL LAG LEG LEGS SALE SEAL VASE SALVAGE"],["MDIYATE","ATE DAY MET EMIT TIDY TIED DAYTIME"],["AFISTSY","FIT SAT SIT FAST SIFT STAY STAYS SATISFY"],["ENLIEDC","END LID LIE LEND LIED NEED DECLINE"],["ASNOBXD","AND BAD BOX SOB BAND BOND SAND SANDBOX"],["LYTSCIC","ICY LIT SIT CITY LIST SLIT CYCLIST"],["EVNEREU","RUN URN EVER RUNE NERVE NEVER VENUE REVENUE"],["UICTRNA","NUT RAT AUNT RAIN TURN UNIT CURTAIN"],["REERSVE","EVE SEE EVER SERVE VERSE SERVER RESERVE REVERSE"],["UCRTNRE","CUT NET CENT CUTE TRUE TURN CURRENT"],["RETATRE","ARE ERA TEA RATE TREE EATER TREAT RETREAT"],["RLTUCEU","CUT LET CURE LURE TRUE TRUCE CULTURE"],["ERSPCET","SEE SET PEER PEST REST SEEP CREST RESPECT"],["DRLAEIY","DYE LED DALE RIDE DELAY LAYER READILY"],["OCRFOTM","FOR ROT TOO FORM MOOR ROOF ROOT COMFORT"],["OWIARBN","BAR BIN ION NOW BORN BARON RAINBOW"],["ABTENIC","BIN BIT CAT TIN BEAN BEAT CENT CABINET"],["URARGLE","ARE ERA LEG GALE LURE RAGE REGULAR"],["SCOAPMS","CAP MAP SAP CAMP MAPS MOPS MOSS COMPASS"],["ALRTEDE","EAT LAD DATE READ REEL LATER RELATED"],["BYILTAI","BAT BAY BIT LAY TAB BAIT TAIL ABILITY"],["ELRIEPT","EEL LIP PIE TIP PIER LITER REPTILE"],["EOCTTNN","NET TEN TOE CONE NONE NOTE ONCE CONTENT"],["CEEALRP","LAP PAL RAP PEAL PEAR CLEAR REPLACE"],["NIGILEC","GEL ICE LIE LINE NICE CLING ICING CEILING"],["CEPRIET","PIT TIE CITE PEER RITE CREPE RECEIPT"],["TCANOTC","ACT ANT CAT OAT TON COAT TACT CONTACT"],["IRMSNEA","EAR ERA SEA ARMS RAIN REIN REMAINS"],["EIMRMHS","HEM RIM HIRE MESH RISE SIRE MISER SHIRE SHIMMER"],["EEMCABR","ARC BAR BEE CAR ERA ACRE BEAM MERE RACE EMBRACE"],["OPCTERJ","ORE PET ROE CORE CROP PORE PORT PROJECT"],["CITIEZN","ICE NET TIE TIN CENT CITE NICE ZINC CITIZEN"],["AKPCOEC","ACE APE OAK PEA CAKE CAPE PACE PACK PEAK PEACOCK"],["ALTCRIY","ACT ART ICY CLAY RAIL TRAY TRAIL CLARITY"],["PEOSMRI","MOP SIP MOPS POSE ROPE ROSE SIRE POISE PROMISE"],["OGAYOLP","LAG LAP LAY PAY YAP GOAL LOGO LOOP POLO APOLOGY"],["GOALLIC","ALL LOG CLOG COAL LILAC LOCAL LOGIC LOGICAL"],["IAQNTUE","ANT NUT TAN TEA TIN NEAT UNIT UNITE ANTIQUE"],["SEPROCS","PORE POSE PROS ROSE SORE PORES POSES ROSES SORES PROCESS"],["MHNEICY","HEN ICE ICY CHIN MINE CHIME NICHE CHIMNEY"],["IAMSTPE","SET SPA PAST PIES TAPE TAPS PASTE STAMP PASTIME"],["SMIHTCE","HIT SIT TIE ITEM MESH TIES CHEST CHIME ETHIC CHEMIST"],["ORRAGPM","ARM GAP RAG RAM GRAM PRAM ROAM PROGRAM"],["LMEPAXE","ELM MAP PEA LAMP LEAP PALM PEEL AMPLE EXAMPLE"],["ITONTSA","NOT SIT TIN ANTS TINS TINT SATIN STINT TOAST STATION"],["YAXCELT","ACT ALE EAT LAY CLAY LATE EXACT EXACTLY"],["GLOLCEE","EEL EGO GEL LEG LOG CELL CLOG GLEE COLLEGE"],["POSEGAT","APE EAT OAT TEA TOP EATS GAPE SOAP TAGS POSTAGE"],["LOCATSA","ACT LOT SAT CATS COAL COAT OATS COASTAL"],["AIPRRIE","APE EAR PIE PAIR PEAR PIER REAR RIPE PRAIRIE"],["APTTMET","ATE EAT PAT PEA TEA MATE PEAT TAPE TEAM ATTEMPT"],["YSYTMER","MET RYE SET TRY REST TERM TERMS MYSTERY"],["TCTRAAT","ACT ARC ART CAR RAT CART TACT TART ATTRACT"],["SIAMLCU","SUM AIMS MAIL SAIL SLAM SLIM CLAIM MAILS MUSIC MUSICAL"],["NCOLOES","LOSE NOSE SOON CLOSE COLON CONES SCONE CONSOLE"],["RUCDOPT","CUP DOT POD PUT ROD POUR PROD COURT PRODUCT"],["VENCRTO","NET ONE TON CENT NOTE ONCE OVER RENT COVER CONVERT"],["NTREPOI","ION PRO TIP TOP PINT TORN PRONE PROTEIN"],["SEPEMUR","SEE SUE MERE SEEP USER PUREE SPREE SUPER SUPREME"],["ETGNELA","AGE EAT NAG TAG TEN GLEN LATE NEAT TEEN ELEGANT"],["PONSSRO","PRO SON POOR PROS SONS SOON SPOON SPONSOR"],["DAROWFR","FOR OAR ROD ROW ROAD ROAR WARD DWARF FORWARD"],["NETATNG","ANT GET NAG TAG TEA GATE GNAT NEAT TANG TANGENT"],["HCLNAEN","ALE HEN ACHE CANE LACE LEAN CLEAN CHANNEL"],["HCISPYS","HIP ICY SHY SPY CHIP HIPS SHIP SPICY PHYSICS"],["ETNFEBI","BET BIN FIT NET TIE BEEN BENT FEET TEEN BENEFIT"],["RDROCAH","ARC OAR ROD ARCH CARD ROAD ROAR ORCHARD"],["RSASDED","ADD ARE EAR DARE DEAR EARS SEAS READS ADDRESS"],["IMCHENA","ACE HEM HEN CAME CANE EACH MANE MEAN NICHE MACHINE"],["BERRIRA","ARE BAR EAR RIB BARE BEAR RARE BARRIER"],["HSOTCRI","HOT COST SHOT CHOIR HOIST SHIRT SHORT STOIC OSTRICH"],["RCHTYAI","ARC CRY HAT TAR ARCH CART CITY HAIR CHART CHARITY"],["MGRLPII","LIP RIM RIP GIRL GRIM GRIP LIMP PILGRIM"],["UFERTNO","FOR ROE FORT NOTE RUNE TONE TURF FRONT FORTUNE"],["ENUHTRD","DEN HEN NET DUNE HERD HUNT RENT RUNE TUNER THUNDER"],["LREIERA","AIR ALE EEL LIE RAIL RARE REEL EARLIER"],["IHNGOTT","HIT HOT ION TIN TON THIN NIGHT TIGHT TONIGHT"],["FREHTEA","ARE FAR HARE HEAT HERE RAFT TEAR AFTER HEART FEATHER"],["NATORDO","AND NOT OAR TON DART ROOT DONOR TORNADO"],["EPNMTYA","ANT PET YAM MANE NAME NAPE NEAT PANT PAYMENT"],["NDEELBR","BEE EEL RED BEEN BEND DEER LEND ELDER REBEL BLENDER"],["EUAMLNR","ALE ARE RAM URN MENU NEAR MURAL NUMERAL"],["BREIOFN","FOE ONE ROE BONE BORE FINE IRON BRIEF BONFIRE"],["LETAIRL","ARE EAR ERA RAT TIE RAIL RITE TILE TRAIL LITERAL"],["TCKARBE","ACE ARC ARE BARK BEAR CRAB TAKE BRACKET"],["LTOEAAM","ATE LOT MET TEA MALT MATE TALE METAL OATMEAL"],["AGIREBD","BAD BAG RAG BEAR BIRD DEAR GEAR GRAB RIDGE BRIGADE"],["NIPLBLA","ALL BAN BIN LIP PAIN PLAN PLAIN PINBALL"],["RICFTAF","ACT CAR FIR TAR FACT RAFT RIFT CRAFT TRAFFIC"],["HFSINIG","FIG FIN FIGS FINS FISH SIGH SIGN SING FINISH FISHING"],["RIEARLT","AIR ART LET REAL ALERT ALTER LITER TRAILER"],["ITNEOID","ION NOT TEN DONE DOTE EDIT NOTE TIED EDITION"],["AYPHRET","ATE EAT TEA HARE PREY RATE REAP TRAP EARTH THERAPY"],["EISSFNT","NET SET TEN TIN FINS SIFT NESTS FITNESS"],["SOTUITR","SIT RUST SOUR STIR TRIO STOUT TOURS TRUST TOURIST"],["RGYITAV","ART IVY RAT TAG VAT GRAY GRIT TRAY GRAVY GRAVITY"],["KCPODDA","ADD DAD ODD PAD POD DOCK PACK PADDOCK"],["WEASMOE","AWE OWE SEE SEW SOW SAME SEAM SOME AWESOME"],["NLTOIUE","LET OIL OUT TIE TIN LINT NOTE TOIL TUNE OUTLINE"],["BCEANES","BEE SEA SEE BASE BEES EASE SANE ABSENCE"],["INRTEAP","PIN TEN NEAR TIRE TRAP RIPEN TAPIR TRAIN PAINTER"],["AGDANBE","AGE BAD BED END NAG AGED BAND BEND BEGAN BANDAGE"],["IAAPKPR","AIR RAP RIP ARIA PAIR PARK PARKA PAPRIKA"],["ACUIRTH","ARC CUT HIT HUT RAT CHAT CHAIR CHART HAIRCUT"],["ERSAWTE","EWE RAT SEW EASE RATE SEAR ERASE STEER STRAW SWEATER"],["LIFRAEG","AIR FAR FIR FLEA GIRL LEAF LIFE FRAGILE"],["RSPKELA","APE ASK PEAL REAP SEAL SPAR LAKES SPEAK SPARKLE"],["NTAERES","EAR SEA EARS EASE SANE SEAT SENT SNARE TENSE EASTERN"],["AHTRCEE","ACE ART HAT ACRE CHAT REACT TEACH TEACHER"],["OEFRVER","EVE FEE FOE FOR ROE FREE OVER REEF FOREVER"],["NLSUENT","SUE SUN USE LENS NEST SENT TENS TUNE TUNES TUNNELS"],["AINRHEG","AGE AIR ARE NAG HARE HEAR RAIN HEARING"],["ACNLABE","ALE CAB BEAN LACE LANE LEAN CANAL LANCE BALANCE"],["EWTORKN","NEW NOW ORE TEN TOE KNOW TORE TREK WORE NETWORK"],["IAEEHVC","ACE EVE ICE ACHE CAVE EACH HIVE ACHIEVE"],["AGEILEN","LAG LEG GAIN GENE GLEE GLEN LANE ANGEL LINEAGE"],["YABCLON","ANY BOY CAB COY LAY CLAN CLAY COAL ONLY BALCONY"],["GINNOTH","ION NOT TON HINT THIN NIGHT THING NOTHING"],["OAOVLCN","VAN CLAN COAL COOL LOAN OVAL COLON VOCAL VOLCANO"],["ORSITYH","HIT HOT ROT SHY TRY SHOT SORT TRIO SHIRT HISTORY"],["TRIVYEA","AIR ARE RAT RYE TEAR TRAY TEARY VARIETY"],["ESINROO","ION ORE SON ROSE SIRE SOON REINS SNORE EROSION"],["SEOOMEN","MEN ONE SEE MOON NOSE SEEM SEEN SOME MOOSE SOMEONE"],["IECTEDX","ICE TIE CITE DICE EDIT EXIT EXCITE EXCITED"],["OTSAHMC","ASH HAT ACTS CAST CHAT MASH MOAT COAST STOMACH"],["EYNHOTS","SET TOE HOSE NOSE TOES TONE TOYS ONSET TONES HONESTY"],["OINERSV","ROE SON IRON RISE NOISE REINS VISOR VERSION"],["EROVEHW","EVE EWE OWE ROE EVER HERE ROVE HOVER HOWEVER"],["URTENEV","EVE URN RENT RUNE TREE TRUE VENT NERVE VENUE VENTURE"],["PAORICT","PRO TIP TOP COAT TRAP TRIP RATIO APRICOT"],["ESAGSME","GEM SEA SEE EASE GAME GEMS SEAM SEAS MESSAGE"],["NAEAGRR","AGE ARE ERA RAN EARN GEAR RANG ANGER ARENA ARRANGE"],["AMIENRL","AIR ALE ARE RAM MANE RAIN REALM MINERAL"],["TSSOESH","HOT SET TOE HOSE HOST SHOE SHOT HOSTS HOSTESS"],["BRLTEUO","OUT ROE ROT TOE BELT BORE LOBE TORE TRUE TROUBLE"],["DUNILEC","DEN END LED DICE DINE LINE NICE INCLUDE"],["EOCLEWM","COW EEL ELM EWE OWE OWL COME MOLE WELCOME"],["XPERELO","EEL ORE PRO ROE LORE PEEL PORE REEL ROPE EXPLORE"],["ESALPIC","ACE LAP PIE SAP EPIC PILE SLAP SPECIAL"],["AFMRING","AIM AIR RAN FANG FARM MAIN RAIN RANG FARMING"],["NWDKEEE","DEN DEW EWE NEW WED KNEE NEED WEED WEEK WEEKEND"],["GAIIMEN","AGE GEM NAG GAIN MAIN MEAN IMAGE IMAGINE"],["ITNOUIT","ION NOT NUT OUT TIN TON TINT UNIT TUITION"],["PVOMRIE","ORE PIE RIP OVER POEM PORE MOVIE PRIME VIPER IMPROVE"],["ENDDIWG","NEW WIN DINE WIDE WIND WING WIDEN WEDDING"],["RALECIM","ARC ERA RIM CALM MILE RAIL CLAIM CREAM MIRACLE"],["ACAVDNE","ACE AND DEN END VAN CANE CAVE VANE DANCE ADVANCE"],["MSUTDRA","ARM MUD SAD SAT DRUM DUST STAR MUSTARD"]]};</script>
+<script>var I18N = {
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Fleur complète !', lose: 'Perdu', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : continuer', noThanks: 'Non merci', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', privacy: 'Confidentialité', tagline: 'Glisse le doigt sur les pétales pour former des mots', shuffle: 'Mélanger les lettres', hintLetter: 'Indice : une lettre', revealWord: 'Révéler un mot', bonus: 'Mot bonus ! +{0}', already: 'Déjà trouvé', notWord: 'Pas dans la liste', bonusSeen: 'Bonus déjà trouvé', bonusCount: 'Mots bonus trouvés : {0}', noCoins: 'Pas assez de pièces', words: '{0}/{1}' },
+ en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'Full bloom!', lose: 'Lost', gain: '+{0} coins · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', timeUp: 'Out of time!', cont30: '▶ Video: continue', noThanks: 'No thanks', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', privacy: 'Privacy', tagline: 'Slide your finger over the petals to make words', shuffle: 'Shuffle letters', hintLetter: 'Hint: one letter', revealWord: 'Reveal a word', bonus: 'Bonus word! +{0}', already: 'Already found', notWord: 'Not in the list', bonusSeen: 'Bonus already found', bonusCount: 'Bonus words found: {0}', noCoins: 'Not enough coins', words: '{0}/{1}' },
+ es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Flor completa!', lose: 'Perdiste', gain: '+{0} monedas · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', timeUp: '¡Sin tiempo!', cont30: '▶ Vídeo: continuar', noThanks: 'No, gracias', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', privacy: 'Privacidad', tagline: 'Desliza el dedo por los pétalos para formar palabras (en inglés)', shuffle: 'Mezclar letras', hintLetter: 'Pista: una letra', revealWord: 'Revelar una palabra', bonus: '¡Palabra extra! +{0}', already: 'Ya encontrada', notWord: 'No está en la lista', bonusSeen: 'Extra ya encontrada', bonusCount: 'Palabras extra: {0}', noCoins: 'Faltan monedas', words: '{0}/{1}' },
+ pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Flor completa!', lose: 'Perdeu', gain: '+{0} moedas · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', timeUp: 'Acabou o tempo!', cont30: '▶ Vídeo: continuar', noThanks: 'Não, obrigado', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', privacy: 'Privacidade', tagline: 'Deslize o dedo pelas pétalas para formar palavras (em inglês)', shuffle: 'Misturar letras', hintLetter: 'Dica: uma letra', revealWord: 'Revelar uma palavra', bonus: 'Palavra bônus! +{0}', already: 'Já encontrada', notWord: 'Não está na lista', bonusSeen: 'Bônus já encontrado', bonusCount: 'Palavras bônus: {0}', noCoins: 'Moedas insuficientes', words: '{0}/{1}' },
+ de: { play: 'Spielen', level: 'Level {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', win: 'Volle Blüte!', lose: 'Verloren', gain: '+{0} Münzen · gesamt {1}', tryAgain: 'Noch ein Versuch?', next: 'Nächstes Level', retry: 'Nochmal', double: '▶ Video: verdoppeln (+{0})', timeUp: 'Keine Zeit mehr!', cont30: '▶ Video: weiter', noThanks: 'Nein danke', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', privacy: 'Datenschutz', tagline: 'Wische über die Blütenblätter und bilde Wörter (auf Englisch)', shuffle: 'Buchstaben mischen', hintLetter: 'Tipp: ein Buchstabe', revealWord: 'Ein Wort aufdecken', bonus: 'Bonuswort! +{0}', already: 'Schon gefunden', notWord: 'Nicht in der Liste', bonusSeen: 'Bonus schon gefunden', bonusCount: 'Bonuswörter: {0}', noCoins: 'Nicht genug Münzen', words: '{0}/{1}' },
+ it: { play: 'Gioca', level: 'Livello {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', win: 'Fiore completo!', lose: 'Perso', gain: '+{0} monete · totale {1}', tryAgain: 'Un altro tentativo?', next: 'Livello successivo', retry: 'Riprova', double: '▶ Video: raddoppia (+{0})', timeUp: 'Tempo finito!', cont30: '▶ Video: continua', noThanks: 'No, grazie', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', privacy: 'Privacy', tagline: 'Fai scorrere il dito sui petali per formare parole (in inglese)', shuffle: 'Mescola le lettere', hintLetter: 'Indizio: una lettera', revealWord: 'Rivela una parola', bonus: 'Parola bonus! +{0}', already: 'Già trovata', notWord: 'Non è nella lista', bonusSeen: 'Bonus già trovato', bonusCount: 'Parole bonus: {0}', noCoins: 'Monete insufficienti', words: '{0}/{1}' },
+ ja: { play: 'プレイ', level: 'レベル {0}', settings: '設定', sound: '効果音と音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', win: '満開！', lose: '失敗', gain: '+{0} コイン・合計 {1}', tryAgain: 'もう一度？', next: '次のレベル', retry: 'リトライ', double: '▶ 動画：2倍 (+{0})', timeUp: '時間切れ！', cont30: '▶ 動画：続ける', noThanks: 'やめておく', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', privacy: 'プライバシー', tagline: '花びらを指でなぞって英単語を作ろう', shuffle: '文字をシャッフル', hintLetter: 'ヒント：1文字', revealWord: '単語を1つ表示', bonus: 'ボーナス単語！ +{0}', already: '見つけ済み', notWord: 'リストにありません', bonusSeen: 'ボーナス見つけ済み', bonusCount: 'ボーナス単語：{0}', noCoins: 'コインが足りません', words: '{0}/{1}' },
+ ko: { play: '플레이', level: '레벨 {0}', settings: '설정', sound: '효과음 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', win: '활짝 피었어요!', lose: '실패', gain: '+{0} 코인 · 합계 {1}', tryAgain: '한 번 더?', next: '다음 레벨', retry: '다시 하기', double: '▶ 영상: 2배 (+{0})', timeUp: '시간이 없어요!', cont30: '▶ 영상: 계속', noThanks: '괜찮아요', pause: '일시정지', resume: '계속', restart: '다시 시작', home: '홈', privacy: '개인정보', tagline: '꽃잎 위로 손가락을 밀어 영어 단어를 만드세요', shuffle: '글자 섞기', hintLetter: '힌트: 글자 하나', revealWord: '단어 하나 공개', bonus: '보너스 단어! +{0}', already: '이미 찾았어요', notWord: '목록에 없어요', bonusSeen: '이미 찾은 보너스', bonusCount: '보너스 단어: {0}', noCoins: '코인이 부족해요', words: '{0}/{1}' },
+ tr: { play: 'Oyna', level: 'Seviye {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', win: 'Çiçek açtı!', lose: 'Kaybettin', gain: '+{0} jeton · toplam {1}', tryAgain: 'Bir deneme daha?', next: 'Sonraki seviye', retry: 'Tekrar dene', double: '▶ Video: ikiye katla (+{0})', timeUp: 'Süre bitti!', cont30: '▶ Video: devam et', noThanks: 'Hayır, teşekkürler', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başla', home: 'Ana sayfa', privacy: 'Gizlilik', tagline: 'Taç yaprakların üzerinde parmağını kaydır, İngilizce kelimeler kur', shuffle: 'Harfleri karıştır', hintLetter: 'İpucu: bir harf', revealWord: 'Bir kelimeyi göster', bonus: 'Bonus kelime! +{0}', already: 'Zaten bulundu', notWord: 'Listede yok', bonusSeen: 'Bonus zaten bulundu', bonusCount: 'Bonus kelimeler: {0}', noCoins: 'Yeterli jeton yok', words: '{0}/{1}' },
+ pl: { play: 'Graj', level: 'Poziom {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', win: 'Pełen rozkwit!', lose: 'Przegrana', gain: '+{0} monet · razem {1}', tryAgain: 'Jeszcze raz?', next: 'Następny poziom', retry: 'Spróbuj ponownie', double: '▶ Wideo: podwój (+{0})', timeUp: 'Brak czasu!', cont30: '▶ Wideo: kontynuuj', noThanks: 'Nie, dziękuję', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Start', privacy: 'Prywatność', tagline: 'Przesuń palcem po płatkach i układaj słowa (po angielsku)', shuffle: 'Wymieszaj litery', hintLetter: 'Podpowiedź: jedna litera', revealWord: 'Odkryj słowo', bonus: 'Słowo bonusowe! +{0}', already: 'Już znalezione', notWord: 'Nie ma na liście', bonusSeen: 'Bonus już znaleziony', bonusCount: 'Słowa bonusowe: {0}', noCoins: 'Za mało monet', words: '{0}/{1}' }
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
+</script>
+<script>/* Word Bloom skin: every icon is a vector SVG built here (no image file). Fills ART.ui with data URIs, then applies them to the DOM.
+   Rule: one attribute name once per tag (a duplicated attribute makes the SVG invalid and invisible); tools/smoke.js checks it. */
+(function () {
+  var A = window.ART = window.ART || {}, U = A.ui = A.ui || {}, $ = function (i) { return document.getElementById(i); };
+  var INK = '#3D405B', PET = '#FFC8DD', PET2 = '#FFAFCC', GOLD = '#FFD166', LEAF = '#7FB77E', ROSE = '#E5679A';
+  function uri(body, vb) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(body, vb)); }
+  function svg(body, vb) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (vb || '0 0 64 64') + '">' + body + '</svg>'; }
+  A.svgSrc = {};
+  function put(k, body) { A.svgSrc[k] = svg(body); U[k] = uri(body); }
+  /* round button: drawn shadow + disc + rim highlight */
+  function disc(c, d) { return '<ellipse cx="32" cy="58" rx="20" ry="4" fill="' + INK + '" opacity=".18"/><circle cx="32" cy="31" r="27" fill="' + c + '" stroke="' + d + '" stroke-width="3.5"/><path d="M12 24a22 20 0 0 1 40 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>'; }
+  function petals(cx, cy, r, n, c1, c2, sw) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += '<ellipse cx="' + cx + '" cy="' + (cy - r) + '" rx="' + (r * 0.62) + '" ry="' + r + '" fill="' + (i % 2 ? c2 : c1) + '" stroke="' + INK + '" stroke-width="' + sw + '" transform="rotate(' + (i * 360 / n) + ' ' + cx + ' ' + cy + ')"/>';
+    return s;
+  }
+  put('timer', '<ellipse cx="32" cy="59" rx="18" ry="3.5" fill="' + INK + '" opacity=".16"/>' + petals(32, 30, 13, 6, PET, PET2, 2.5) + '<circle cx="32" cy="30" r="9" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="2.5"/><circle cx="29" cy="27" r="2.5" fill="#fff" opacity=".8"/>');
+  put('coin', '<circle cx="32" cy="34" r="27" fill="#E0A93A"/><circle cx="32" cy="31" r="27" fill="' + GOLD + '" stroke="#B9852A" stroke-width="3.5"/>' + petals(32, 31, 8, 5, '#FFF3D1', '#FFF3D1', 0) + '<circle cx="32" cy="31" r="5" fill="#E0A93A"/><ellipse cx="22" cy="18" rx="7" ry="3.5" fill="#fff" opacity=".5" transform="rotate(-30 22 18)"/>');
+  put('star', '<ellipse cx="32" cy="60" rx="18" ry="3" fill="' + INK + '" opacity=".15"/><path d="M32 4l8.5 17.5 19.3 2.8-14 13.6 3.3 19.2L32 48l-17.3 9.1 3.3-19.2-14-13.6 19.3-2.8z" fill="' + GOLD + '" stroke="#B9852A" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 22l5-2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>');
+  put('pause', disc(INK, '#24263A') + '<rect x="22" y="19" width="7" height="24" rx="3" fill="#fff"/><rect x="35" y="19" width="7" height="24" rx="3" fill="#fff"/>');
+  put('gear', disc(INK, '#24263A') + '<g transform="translate(32 31)" fill="#fff">' + [0, 45, 90, 135].map(function (a) { return '<rect x="-3.5" y="-17" width="7" height="34" rx="2.5" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="12"/></g><circle cx="32" cy="31" r="5" fill="' + INK + '"/>');
+  /* shuffle: two crossing arrows */
+  var W = 'fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  put('shuf', disc(LEAF, '#4E8A4D') + '<path d="M16 22h7c9 0 9 18 18 18h6" ' + W + '/><path d="M16 40h7c9 0 9-18 18-18h6" ' + W + '/><path d="M42 16l6 6-6 6M42 34l6 6-6 6" ' + W + '/>');
+  /* one letter: a petal tile with a sparkle and a lens */
+  put('hint', disc(GOLD, '#C99A2E') + '<rect x="15" y="16" width="24" height="24" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="3"/><path d="M21 34l6-13 6 13M23.5 29h7" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" stroke="#C99A2E" stroke-width="1.5"/><circle cx="41" cy="41" r="6" fill="none" stroke="' + INK + '" stroke-width="3.5"/><path d="M45 45l5 5" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>');
+  /* reveal a word: three tiles under a magic wand */
+  put('word', disc(ROSE, '#A3355F') + '<g fill="#fff" stroke="' + INK + '" stroke-width="2.5"><rect x="11" y="30" width="13" height="13" rx="3.5"/><rect x="25.5" y="30" width="13" height="13" rx="3.5"/><rect x="40" y="30" width="13" height="13" rx="3.5"/></g><path d="M22 23L40 12" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M44 7l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="' + GOLD + '" stroke="#fff" stroke-width="1.2"/>');
+  function bg(id, k) { var e = $(id); if (e && U[k]) e.style.backgroundImage = 'url("' + U[k] + '")'; }
+  $('i_timer').src = U.timer; $('i_coin').src = U.coin; $('i_coin2').src = U.coin;
+  bg('b_pause', 'pause'); bg('b_set', 'gear'); bg('b_shuf', 'shuf'); bg('b_hint', 'hint'); bg('b_word', 'word');
+  /* title motif: a big flower with stem and leaves, a pink trail joining three petals, two small buds */
+  var trail = 'M70 40L128 46L100 82';
+  var big = '';
+  for (var i = 0; i < 6; i++) { var a = i * 60; big += '<ellipse cx="100" cy="30" rx="17" ry="26" fill="' + (i % 2 ? PET2 : PET) + '" stroke="' + INK + '" stroke-width="3" transform="rotate(' + a + ' 100 56)"/>'; }
+  var bud = function (x, y, c) { return '<path d="M' + x + ' ' + (y + 8) + 'q-2 14 2 26" fill="none" stroke="' + LEAF + '" stroke-width="4" stroke-linecap="round"/>' + petals(x, y, 7, 5, c, c, 2) + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="2"/>'; };
+  A.motif = svg('<ellipse cx="100" cy="124" rx="80" ry="5" fill="' + INK + '" opacity=".14"/>' +
+    '<path d="M100 82v40" stroke="' + LEAF + '" stroke-width="6" stroke-linecap="round"/><path d="M100 108c-14-2-22-12-24-20 12 0 22 8 24 20z" fill="' + LEAF + '" stroke="' + INK + '" stroke-width="2.5"/><path d="M100 112c14-2 22-12 24-20-12 0-22 8-24 20z" fill="' + LEAF + '" stroke="' + INK + '" stroke-width="2.5"/>' +
+    big + '<circle cx="100" cy="56" r="17" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="3"/><circle cx="94" cy="50" r="4" fill="#fff" opacity=".75"/>' +
+    '<path d="' + trail + '" fill="none" stroke="' + ROSE + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' +
+    '<circle cx="70" cy="40" r="5" fill="' + ROSE + '"/><circle cx="128" cy="46" r="5" fill="' + ROSE + '"/><circle cx="100" cy="82" r="5" fill="' + ROSE + '"/>' +
+    bud(30, 88, PET2) + bud(172, 82, PET), '0 0 200 130');
+  var lg = $('logoArt'); if (lg) lg.innerHTML = A.motif.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+})();
+</script>
+<script>/* Word Bloom — jeu (canvas 2D, tout vectoriel). Dépend de : zvkit.js (ZVK), zvads.js (ZVADS), words_*.js + engine.js (WB),
+   WB_LEVELS (300 niveaux FR + 300 EN précalculés au build), i18n.js (I18N), skin.js (ART.ui). */
+(function () {
+  'use strict';
+  var D = document, $ = function (id) { return D.getElementById(id); };
+  var KEY = 'wordbloom.v1';
+  var SAVE = (function () { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
+  SAVE.lvl = SAVE.lvl > 0 ? SAVE.lvl | 0 : 1; SAVE.coins = SAVE.coins >= 0 ? SAVE.coins | 0 : 0; SAVE.stars = SAVE.stars || {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} }
+  /* ---------- langue de l'interface (10) et langue des mots (fr si interface fr, sinon en) ---------- */
+  var LANGS = ['fr', 'en', 'es', 'pt', 'de', 'it', 'ja', 'ko', 'tr', 'pl'];
+  var q = (location.search.match(/[?&]lang=([a-z]{2})/) || [])[1];
+  var LG = (q && LANGS.indexOf(q) >= 0) ? q : (SAVE.lang && LANGS.indexOf(SAVE.lang) >= 0) ? SAVE.lang : (function () { var n = (navigator.language || 'en').slice(0, 2); return LANGS.indexOf(n) >= 0 ? n : 'en'; })();
+  var WL = LG === 'fr' ? 'fr' : 'en';
+  function tr(k) { var s = (I18N[LG] && I18N[LG][k] != null) ? I18N[LG][k] : (I18N.en[k] != null ? I18N.en[k] : k); for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]); return s; }
+  D.documentElement.lang = LG;
+  var toastT = 0;
+  function toast(s) { var t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1400); }
+  /* ---------- palette (fiche 18) ---------- */
+  var C_PET = '#FFC8DD', C_PET2 = '#FFAFCC', C_PETS = '#FF8FB8', C_CORE = '#FFD166', C_INK = '#3D405B', C_BG = '#FDF6EC', C_LEAF = '#7FB77E', C_ROSE = '#E5679A';
+  var FONT = '"Trebuchet MS", Verdana, sans-serif';
+  /* ---------- état ---------- */
+  var L = null, pos = [], found = [], rev = [], landed = [], pops = [], flies = [], bonusSeen = {}, bonusN = 0, hintsUsed = 0;
+  var sel = [], fing = null, ptr = null, state = 'title', last = 0, winT = 0, pending = null, flash = null, spinT = -9, spinFrom = [];
+  var HINT = 25, WORD = 60, BONUS_COINS = 2;
+  function getLevel(n) {
+    var arr = window.WB_LEVELS && WB_LEVELS[WL], e = arr && arr[(n - 1) % arr.length], letters, words;
+    if (e) { letters = e[0].split(''); words = e[1].split(' '); if (n > arr.length) WB.shuffle(letters, WB.rng(n * 131 + 7)); }
+    else { var g = WB.generate(WL, n); letters = g.letters; words = g.words; }
+    var all = WB.formable(WL, letters.join(''));
+    return { n: n, letters: letters, words: words, bonus: all.filter(function (w) { return words.indexOf(w) < 0; }) };
+  }
+  function startLevel(n) {
+    L = getLevel(n);
+    pos = L.letters.map(function (_, i) { return i; });
+    found = L.words.map(function () { return false; });
+    rev = L.words.map(function (w) { return w.split('').map(function () { return false; }); });
+    landed = L.words.map(function (w) { return w.split('').map(function () { return false; }); });
+    pops = L.words.map(function (w) { return w.split('').map(function () { return -9; }); });
+    flies = []; bonusSeen = {}; bonusN = 0; hintsUsed = 0; sel = []; fing = null; ptr = null; winT = 0; pending = null; flash = null; spinT = -9;
+    state = 'play'; showOnly('game'); measure(); hud(); ZVADS.banniere();
+    if (n === 1 && !SAVE.tut) setTimeout(tutorial, 700);
+  }
+  /* ---------- géométrie ---------- */
+  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0;
+  var FX = 0, FY = 0, R = 100, BY = 0, slots = [], BOX = 30, STEP = 33;
+  function measure() {
+    DPR = Math.min(2.5, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight;
+    cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
+    if (!L) return;
+    var land = BW > BH * 1.15, gx0, gx1, gy0, gy1;
+    if (land) {
+      R = Math.max(50, Math.min(BH * 0.36, BW * 0.2, 150)); FX = BW * 0.73; FY = BH * 0.58; BY = Math.max(24, FY - R - 28);
+      gx0 = 10; gx1 = BW * 0.5; gy0 = 8; gy1 = BH - 8;
+    } else {
+      R = Math.max(60, Math.min(BW * 0.36, BH * 0.24, 155)); FX = BW / 2; FY = BH - R - 16; BY = FY - R - 30;
+      gx0 = 12; gx1 = BW - 12; gy0 = 6; gy1 = BY - 28;
+    }
+    layoutGrid(gx0, gx1, gy0, gy1);
+  }
+  function layoutGrid(x0, x1, y0, y1) {
+    var n = L.words.length, W = x1 - x0, H = Math.max(40, y1 - y0), maxLen = 0;
+    L.words.forEach(function (w) { maxLen = Math.max(maxLen, w.length); });
+    var cols = n > 5 ? 2 : 1, rows = Math.ceil(n / cols);
+    var colW = function (c) { var m = 0; for (var i = c * rows; i < Math.min(n, (c + 1) * rows); i++) m = Math.max(m, L.words[i].length); return m; };
+    var totLetters = 0; for (var c = 0; c < cols; c++) totLetters += colW(c);
+    var gap = 0.9;   /* gap between two columns, in box units */
+    STEP = Math.min(48, (W / (totLetters + (cols - 1) * gap)), H / rows);
+    BOX = STEP * 0.88;
+    var totalW = (totLetters + (cols - 1) * gap) * STEP, gridH = rows * STEP, sx = x0 + (W - totalW) / 2, sy = y0 + (H - gridH) / 2;
+    slots = [];
+    for (c = 0; c < cols; c++) {
+      var cw = colW(c);
+      for (var r = 0; r < rows; r++) {
+        var i = c * rows + r; if (i >= n) break;
+        slots[i] = { x: sx + (cw - L.words[i].length) / 2 * STEP, y: sy + r * STEP };
+      }
+      sx += (cw + gap) * STEP;
+    }
+  }
+  function boxC(i, j) { var s = slots[i]; return [s.x + j * STEP + STEP / 2, s.y + STEP / 2]; }
+  var M = function () { return L.letters.length; };
+  function slotAng(k) { return -Math.PI / 2 + k * Math.PI * 2 / M(); }
+  function slotC(k) { var a = slotAng(k); return [FX + Math.cos(a) * R * 0.63, FY + Math.sin(a) * R * 0.63]; }
+  function letterC(i, now) {   /* letter i sits on petal pos[i]; during a shuffle it glides around the core */
+    var k = pos[i], t = ((now || performance.now()) - spinT) / 380;
+    if (t < 1 && spinFrom.length) {
+      var a0 = slotAng(spinFrom[i]), a1 = slotAng(k), d = a1 - a0; while (d <= 0) d += Math.PI * 2;
+      var e = 1 - Math.pow(1 - t, 3), a = a0 + d * e, rr = R * 0.63 * (1 - 0.35 * Math.sin(t * Math.PI));
+      return [FX + Math.cos(a) * rr, FY + Math.sin(a) * rr];
+    }
+    return slotC(k);
+  }
+  function letterAt(x, y) {
+    var best = -1, bd = R * 0.3;
+    for (var i = 0; i < M(); i++) { var c = slotC(pos[i]), d = Math.hypot(c[0] - x, c[1] - y); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function toScreen(p) { var r = board.getBoundingClientRect(); return { x: r.left + p[0], y: r.top + p[1] }; }
+  function bubbleStep(n) { return Math.min(36, (BW - 40) / Math.max(5, n)); }
+  function bubbleC(n, j) { var s = bubbleStep(n); return [FX - (n - 1) * s / 2 + j * s, BY]; }
+  /* ---------- rendu ---------- */
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function easeBack(k) { var s = 1.9; k -= 1; return k * k * ((s + 1) * k + s) + 1; }
+  function tile(x, y, s, fill, stroke, ch, alpha) {
+    rr(x - s / 2 + 1.5, y - s / 2 + 3, s, s, s * 0.24); cx.fillStyle = 'rgba(61,64,91,.14)'; cx.fill();
+    rr(x - s / 2, y - s / 2, s, s, s * 0.24); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = stroke; cx.stroke();
+    if (ch) {
+      cx.fillStyle = 'rgba(255,255,255,.45)'; rr(x - s / 2 + 3, y - s / 2 + 3, s - 6, s * 0.28, s * 0.14); cx.fill();
+      cx.globalAlpha = alpha == null ? 1 : alpha; cx.fillStyle = C_INK; cx.font = '900 ' + Math.round(s * 0.62) + 'px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(ch, x, y + s * 0.04); cx.globalAlpha = 1;
+    }
+  }
+  function drawGrid(now) {
+    for (var i = 0; i < L.words.length; i++) {
+      var w = L.words[i];
+      for (var j = 0; j < w.length; j++) {
+        var c = boxC(i, j), pt = now - pops[i][j], s = BOX;
+        if (pt < 450) s *= 1 + 0.25 * Math.sin(pt / 450 * Math.PI * 2.5) * (1 - pt / 450);
+        if (landed[i][j]) tile(c[0], c[1], s, found[i] ? C_PET2 : C_PET, '#E58FB0', w[j]);
+        else if (rev[i][j]) tile(c[0], c[1], s, '#FFF1C9', '#E0B14A', w[j], 0.85);
+        else tile(c[0], c[1], s, 'rgba(255,255,255,.92)', '#F1C2D4', '');
+      }
+    }
+  }
+  function petalPath(k, scale) {
+    var a = slotAng(k), c = slotC(k), rx = R * 0.3 * scale, ry = R * 0.4 * scale;
+    cx.beginPath(); cx.ellipse(c[0], c[1], ry, rx, a, 0, Math.PI * 2);
+  }
+  function drawFlower(now) {
+    var m = M(), sway = Math.sin(now / 900) * 0.02;
+    /* ground shadow + leaves */
+    cx.fillStyle = 'rgba(61,64,91,.12)'; cx.beginPath(); cx.ellipse(FX, FY + R * 1.02, R * 0.95, R * 0.12, 0, 0, 7); cx.fill();
+    [-1, 1].forEach(function (sd) {
+      cx.save(); cx.translate(FX + sd * R * 0.82, FY + R * 0.55); cx.rotate(sd * (0.5 + sway * 4));
+      cx.beginPath(); cx.ellipse(0, 0, R * 0.36, R * 0.15, 0, 0, 7); cx.fillStyle = C_LEAF; cx.fill(); cx.lineWidth = 2.5; cx.strokeStyle = C_INK; cx.stroke();
+      cx.beginPath(); cx.moveTo(-R * 0.3, 0); cx.lineTo(R * 0.3, 0); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2; cx.stroke(); cx.restore();
+    });
+    /* petal shadows then petals */
+    cx.save(); cx.translate(2, 4); cx.fillStyle = 'rgba(61,64,91,.13)'; for (var k = 0; k < m; k++) { petalPath(k, 1); cx.fill(); } cx.restore();
+    var selSlot = {}; sel.forEach(function (i) { selSlot[pos[i]] = 1; });
+    for (k = 0; k < m; k++) {
+      var on = selSlot[k], a = slotAng(k), c = slotC(k);
+      petalPath(k, on ? 1.07 : 1);
+      var g = cx.createRadialGradient(c[0] - Math.cos(a) * R * 0.2, c[1] - Math.sin(a) * R * 0.2, R * 0.05, c[0], c[1], R * 0.42);
+      g.addColorStop(0, on ? C_PET2 : '#FFE3EE'); g.addColorStop(1, on ? C_PETS : (k % 2 ? C_PET2 : C_PET));
+      cx.fillStyle = g; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = C_INK; cx.stroke();
+      /* vein */
+      cx.beginPath(); cx.moveTo(FX + Math.cos(a) * R * 0.33, FY + Math.sin(a) * R * 0.33); cx.lineTo(FX + Math.cos(a) * R * 0.45, FY + Math.sin(a) * R * 0.45);
+      cx.strokeStyle = 'rgba(229,103,154,.35)'; cx.lineWidth = 2; cx.stroke();
+    }
+    /* core */
+    var cr = R * 0.27;
+    cx.beginPath(); cx.arc(FX, FY, cr, 0, 7); var cg = cx.createRadialGradient(FX - cr * 0.3, FY - cr * 0.3, cr * 0.1, FX, FY, cr);
+    cg.addColorStop(0, '#FFE6A3'); cg.addColorStop(1, C_CORE); cx.fillStyle = cg; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = C_INK; cx.stroke();
+    cx.fillStyle = 'rgba(201,140,40,.45)';
+    for (var d = 0; d < 7; d++) { var da = d * 2.4 + 0.5, dr = cr * (d ? 0.55 : 0); cx.beginPath(); cx.arc(FX + Math.cos(da) * dr, FY + Math.sin(da) * dr, cr * 0.08, 0, 7); cx.fill(); }
+    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.ellipse(FX - cr * 0.4, FY - cr * 0.45, cr * 0.2, cr * 0.11, -0.6, 0, 7); cx.fill();
+    /* trail between chosen letters */
+    if (sel.length) {
+      cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(229,103,154,.82)'; cx.lineWidth = Math.max(6, R * 0.085); cx.beginPath();
+      sel.forEach(function (i, n) { var p = letterC(i, now); if (n) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); });
+      if (fing) cx.lineTo(fing[0], fing[1]);
+      cx.stroke();
+    }
+    /* letters */
+    for (var i = 0; i < m; i++) {
+      var p = letterC(i, now), chosen = sel.indexOf(i) >= 0, s = R * 0.23;
+      if (chosen) { cx.fillStyle = C_ROSE; cx.beginPath(); cx.arc(p[0], p[1], s * 0.95, 0, 7); cx.fill(); }
+      cx.fillStyle = chosen ? '#FFFFFF' : C_INK; cx.font = '900 ' + Math.round(R * 0.25) + 'px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(L.letters[i], p[0], p[1] + R * 0.01);
+    }
+  }
+  function drawBubble(now) {
+    var word = sel.map(function (i) { return L.letters[i]; }).join(''), col = '#FFFFFF', bd = C_PET2, sh = 0, al = 1;
+    if (!word && flash) {
+      var ft = now - flash.t; if (ft > 900) { flash = null; return; }
+      word = flash.w; al = ft < 600 ? 1 : 1 - (ft - 600) / 300;
+      if (flash.k === 'bad') { col = '#FFE1E1'; bd = '#E07A7A'; sh = Math.sin(ft / 25) * 7 * Math.max(0, 1 - ft / 400); }
+      else if (flash.k === 'bonus') { col = '#FFF1C9'; bd = '#E0B14A'; }
+      else if (flash.k === 'again') { col = '#EEF0F7'; bd = '#9A9CB5'; }
+      else { col = '#E9F6E6'; bd = C_LEAF; }
+    }
+    if (!word) return;
+    var n = word.length, s = bubbleStep(n), w = n * s + 24, h = s + 12;
+    cx.globalAlpha = al;
+    rr(FX - w / 2 + sh + 2, BY - h / 2 + 4, w, h, h / 2); cx.fillStyle = 'rgba(61,64,91,.14)'; cx.fill();
+    rr(FX - w / 2 + sh, BY - h / 2, w, h, h / 2); cx.fillStyle = col; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = bd; cx.stroke();
+    cx.fillStyle = C_INK; cx.font = '900 ' + Math.round(s * 0.78) + 'px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    for (var j = 0; j < n; j++) { var c = bubbleC(n, j); cx.fillText(word[j], c[0] + sh, c[1] + 1); }
+    cx.globalAlpha = 1;
+  }
+  function drawFlies(now) {
+    for (var k = flies.length - 1; k >= 0; k--) {
+      var f = flies[k], t = (now - f.t0) / 480;
+      if (t < 0) { tile(f.from[0], f.from[1], BOX, C_PET2, '#E58FB0', f.ch); continue; }
+      var to = boxC(f.i, f.j);
+      if (t >= 1) {
+        flies.splice(k, 1); landed[f.i][f.j] = true; pops[f.i][f.j] = now;
+        if (f.j === L.words[f.i].length - 1) { var p = toScreen(boxC(f.i, Math.floor(f.j / 2))); ZVK.sparkle(p.x, p.y, { color: '#FFF3B0', count: 10 }); ZVK.sfx('pose', { vol: 0.5, pitch: 1 + 0.05 * f.i }); }
+        continue;
+      }
+      var e = easeBack(t), x = f.from[0] + (to[0] - f.from[0]) * e, y = f.from[1] + (to[1] - f.from[1]) * e - Math.sin(t * Math.PI) * 40, s = BOX * (1.15 - 0.15 * t);
+      tile(x, y, s, C_PET2, '#E58FB0', f.ch);
+    }
+  }
+  function draw(now) {
+    if (!L) return;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, BW, BH);
+    drawGrid(now); drawFlower(now); drawBubble(now); drawFlies(now);
+  }
+  /* ---------- logique des mots ---------- */
+  function launch(i, from) {   /* the found word flies letter by letter to its row of boxes */
+    var w = L.words[i], now = performance.now();
+    for (var j = 0; j < w.length; j++) flies.push({ i: i, j: j, ch: w[j], from: from(j), t0: now + j * 55 });
+  }
+  function allFound() { for (var i = 0; i < found.length; i++) if (!found[i]) return false; return true; }
+  function markFound(i, from) {
+    found[i] = true; launch(i, from); hud();
+    if (allFound()) win();
+  }
+  function submit(word) {
+    if (state !== 'play' || !L) return 'off';
+    var w = WB.norm(word); if (!w) return 'short';
+    if (!WB.canForm(w, L.letters.join(''))) return 'bad';
+    var n = w.length, from = function (j) { return bubbleC(n, j); };
+    var i = L.words.indexOf(w);
+    if (i >= 0) {
+      if (found[i]) { flash = { w: w, k: 'again', t: performance.now() }; for (var j = 0; j < n; j++) pops[i][j] = performance.now() + j * 40; ZVK.sfx('tap'); toast(tr('already')); return 'again'; }
+      flash = null; ZVK.sfx('word', { pitch: 1 + 0.04 * found.filter(Boolean).length }); ZVK.haptic('light');
+      markFound(i, from); if (L.n === 1 && !SAVE.tut && state === 'play') setTimeout(tutorial, 900);
+      return 'found';
+    }
+    if (L.bonus.indexOf(w) >= 0) {
+      flash = { w: w, k: 'bonus', t: performance.now() };
+      if (bonusSeen[w]) { toast(tr('bonusSeen')); ZVK.sfx('tap'); return 'bonusAgain'; }
+      bonusSeen[w] = 1; bonusN++; SAVE.coins += BONUS_COINS; save(); hud();
+      ZVK.sfx('coin'); var p = toScreen([FX, BY]); ZVK.sparkle(p.x, p.y, { color: C_CORE, count: 12 }); toast(tr('bonus', BONUS_COINS));
+      return 'bonus';
+    }
+    flash = { w: w, k: 'bad', t: performance.now() }; ZVK.sfx('error', { vol: 0.5 }); ZVK.haptic('error');
+    return 'bad';
+  }
+  /* ---------- doigt : glisser d'une lettre à l'autre ---------- */
+  function local(ev) { var r = board.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+  function addLetter(i) {
+    if (i < 0) return;
+    var k = sel.indexOf(i);
+    if (k < 0) { sel.push(i); ZVK.sfx('select', { vol: 0.55, pitch: 0.9 + sel.length * 0.08 }); ZVK.haptic('light'); }
+    else if (k === sel.length - 2) { sel.pop(); ZVK.sfx('back', { vol: 0.35 }); }   /* going back to the previous petal removes the last letter */
+  }
+  function endTrace() {
+    var word = sel.map(function (i) { return L.letters[i]; }).join('');
+    sel = []; fing = null; ptr = null;
+    if (word.length >= 3) submit(word); else if (word.length === 2) flash = { w: word, k: 'bad', t: performance.now() };
+  }
+  board.addEventListener('pointerdown', function (ev) {
+    if (state !== 'play' || ZVADS.occupe || ptr !== null) return;   /* one finger at a time */
+    var m = local(ev), i = letterAt(m[0], m[1]); if (i < 0) return;
+    ev.preventDefault(); ptr = ev.pointerId; ZVK.hand.hide(); flash = null; sel = []; fing = m; addLetter(i);
+    try { board.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  board.addEventListener('pointermove', function (ev) {
+    if (ev.pointerId !== ptr || state !== 'play') return;
+    var m = local(ev); fing = m;
+    var i = letterAt(m[0], m[1]), c = i >= 0 ? slotC(pos[i]) : null;
+    if (i >= 0 && Math.hypot(c[0] - m[0], c[1] - m[1]) < R * 0.24) addLetter(i);
+  });
+  function up(ev) { if (ev.pointerId !== ptr) return; if (state === 'play') endTrace(); else { sel = []; fing = null; ptr = null; } }
+  board.addEventListener('pointerup', up); board.addEventListener('pointercancel', up);
+  /* test helper: same path as a finger (petal by petal), then release */
+  function trace(idx) {
+    if (state !== 'play' || ptr !== null) return 'off';
+    sel = []; idx.forEach(function (i) { if (i >= 0 && i < M() && sel.indexOf(i) < 0) sel.push(i); });
+    var word = sel.map(function (i) { return L.letters[i]; }).join(''); sel = []; fing = null;
+    return submit(word);
+  }
+  function pathFor(word) {   /* letter indices spelling `word` with the flower letters (or null) */
+    var used = [], out = [];
+    for (var j = 0; j < word.length; j++) { var k = -1; for (var i = 0; i < M(); i++) if (!used[i] && L.letters[i] === word[j]) { k = i; break; } if (k < 0) return null; used[k] = 1; out.push(k); }
+    return out;
+  }
+  /* ---------- HUD ---------- */
+  function hud() {
+    if (!L) return;
+    var lv = $('lvl'); if (lv.dataset.n != L.n) { lv.dataset.n = L.n; lv.textContent = tr('level', L.n); fitTitle(lv); }
+    $('coins').textContent = SAVE.coins;
+    $('time').textContent = tr('words', found.filter(Boolean).length, L.words.length);
+    [['b_hint', HINT], ['b_word', WORD]].forEach(function (b) {
+      var can = SAVE.coins >= b[1], vid = !can && ZVADS.ok(), el = $(b[0]);
+      el.querySelector('small').textContent = can ? b[1] : vid ? '▶' : b[1]; el.classList.toggle('off', !can && !vid);
+    });
+  }
+  /* ---------- aides : mélanger (gratuit), 1 lettre, révéler un mot ---------- */
+  function shuffleLetters() {
+    if (state !== 'play' || !L) return false;
+    spinFrom = pos.slice(); var r = WB.rng((performance.now() * 1000) | 0 || 7), np;
+    do { np = WB.shuffle(pos.slice(), r); } while (M() > 1 && np.join() === pos.join());
+    pos = np; spinT = performance.now(); sel = []; ZVK.sfx('shuffle'); return true;
+  }
+  function hintLetter() {
+    for (var i = 0; i < L.words.length; i++) if (!found[i]) {
+      for (var j = 0; j < L.words[i].length; j++) if (!rev[i][j]) {
+        rev[i][j] = true; pops[i][j] = performance.now(); hintsUsed++;
+        var p = toScreen(boxC(i, j)); ZVK.sparkle(p.x, p.y, { color: C_CORE, count: 12 }); ZVK.sfx('unlock');
+        if (rev[i].every(Boolean)) { found[i] = true; landed[i] = landed[i].map(function () { return true; }); hud(); if (allFound()) win(); }
+        return true;
+      }
+    }
+    return false;
+  }
+  function revealWord() {
+    var best = -1; for (var i = 0; i < L.words.length; i++) if (!found[i] && (best < 0 || L.words[i].length >= L.words[best].length)) best = i;
+    if (best < 0) return false;
+    hintsUsed += 2; ZVK.sfx('unlock', { pitch: 1.2 });
+    markFound(best, function () { return [FX, FY]; });
+    return true;
+  }
+  function paid(cost, fn) {
+    if (state !== 'play' || ZVADS.occupe || !L || allFound()) return;
+    if (SAVE.coins >= cost) { SAVE.coins -= cost; save(); fn(); hud(); return; }
+    if (!ZVADS.ok()) { toast(tr('noCoins')); ZVK.shake && ZVK.shake($('b_hint')); return; }
+    ZVADS.video().then(function (ok) { if (ok && state === 'play') { fn(); hud(); } });
+  }
+  $('b_shuf').onclick = function () { shuffleLetters(); };
+  $('b_hint').onclick = function () { paid(HINT, hintLetter); };
+  $('b_word').onclick = function () { paid(WORD, revealWord); };
+  /* ---------- fin de niveau ---------- */
+  function starsFor() { return hintsUsed === 0 ? 3 : hintsUsed <= 2 ? 2 : 1; }
+  function win() {
+    if (state !== 'play') return;
+    state = 'end'; winT = performance.now(); sel = []; fing = null; ptr = null; ZVK.hand.hide();
+    var s = starsFor(), gain = 10 + s * 5; SAVE.coins += gain; SAVE.stars[L.n] = Math.max(SAVE.stars[L.n] || 0, s); SAVE.lvl = Math.max(SAVE.lvl, L.n + 1);
+    if (L.n === 1) SAVE.tut = 1; save();
+    pending = { s: s, gain: gain, lv: L }; hud();
+  }
+  function finishWin() {   /* called by the loop once every flying letter has landed */
+    var p = pending; pending = null; if (!p || p.lv !== L) return;
+    ZVK.sfx('win'); ZVK.haptic('success'); var b = toScreen([FX, FY]);
+    ZVK.confetti({ x: b.x, y: b.y - R, colors: [C_PET, C_PET2, C_CORE, '#FFFFFF', C_LEAF] });
+    for (var k = 0; k < M(); k++) (function (k) { setTimeout(function () { var q = toScreen(slotC(k)); ZVK.stars(q.x, q.y, { color: k % 2 ? C_PET2 : C_CORE, count: 6 }); }, k * 70); })(k);
+    var lv = L; setTimeout(function () { if (L === lv && state === 'end') showEnd(p.s, p.gain); }, 1200);
+  }
+  function showEnd(s, gain) {
+    $('endT').textContent = tr('win');
+    var U = (window.ART && ART.ui) || {};
+    $('endS').innerHTML = [0, 1, 2].map(function (i) { return '<img class="' + (i === 1 ? 'mid ' : '') + (i < s ? '' : 'off') + '" src="' + U.star + '" alt="">'; }).join('');
+    $('endG').textContent = tr('gain', gain, SAVE.coins);
+    $('endB').textContent = bonusN ? tr('bonusCount', bonusN) : '';
+    $('endNext').textContent = tr('next');
+    var dbl = $('endDbl'); dbl.hidden = !ZVADS.ok(); dbl.textContent = tr('double', gain); dbl.dataset.g = gain;
+    showOver('end'); fitTitle($('endT'));
+    [0, 1, 2].forEach(function (i) { if (i < s) setTimeout(function () { var im = $('endS').children[i]; if (!im) return; ZVK.pop(im); ZVK.sfx('star', { pitch: 1 + i * 0.12 }); }, 300 + i * 250); });
+  }
+  $('endDbl').onclick = function () { if (ZVADS.occupe) return; var g = +this.dataset.g; ZVADS.video().then(function (ok) { if (ok) { SAVE.coins += g; save(); $('endDbl').hidden = true; $('endG').textContent = tr('gain', g * 2, SAVE.coins); ZVK.sfx('coin'); } }); };
+  $('endNext').onclick = function () { if (ZVADS.occupe) return; var n = SAVE.lvl; ZVADS.inter(L.n).then(function () { startLevel(n); }); };
+  $('endHome').onclick = function () { if (ZVADS.occupe) return; goTitle(); };
+  /* ---------- écrans ---------- */
+  var OVERS = ['title', 'end', 'cont', 'settings', 'pause'];
+  function showOver(id) { OVERS.forEach(function (o) { $(o).hidden = o !== id; }); ZVADS.banniere(); }
+  function showOnly(id) { OVERS.forEach(function (o) { $(o).hidden = true; }); $('game').hidden = id !== 'game'; ZVADS.banniere(); }
+  function goTitle() { state = 'title'; ZVK.hand.hide(); sel = []; ptr = null; $('game').hidden = false; $('titleLvl').textContent = tr('level', SAVE.lvl); $('titleCoins').textContent = SAVE.coins; showOver('title'); }
+  $('go').onclick = function () { ZVK.sfx('tap'); startLevel(SAVE.lvl); };
+  $('b_pause').onclick = function () { if (state !== 'play') return; state = 'pause'; sel = []; fing = null; ptr = null; ZVK.hand.hide(); showOver('pause'); };
+  $('resume').onclick = function () { state = 'play'; showOnly('game'); last = performance.now(); if (L.n === 1 && !SAVE.tut) setTimeout(tutorial, 300); };
+  $('restart').onclick = function () { startLevel(L.n); };
+  $('home').onclick = goTitle;
+  $('b_set').onclick = function () { openSettings(); };
+  $('setX').onclick = function () { if (state === 'title') goTitle(); else showOver('pause'); };
+  function openSettings() {
+    $('sMus').checked = !ZVK.sfx.muted(); $('sVib').checked = SAVE.vib !== 0;
+    var sel2 = $('sLang'); sel2.innerHTML = ''; var NAMES = { fr: 'Français', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch', it: 'Italiano', ja: '日本語', ko: '한국어', tr: 'Türkçe', pl: 'Polski' };
+    LANGS.forEach(function (l) { var o = D.createElement('option'); o.value = l; o.textContent = NAMES[l]; if (l === LG) o.selected = true; sel2.appendChild(o); });
+    $('adch').hidden = !(ZVADS.statut && ZVADS.statut.privacyOptions);
+    showOver('settings');
+  }
+  $('sMus').onchange = function () { ZVK.sfx.mute(!this.checked); };
+  $('sVib').onchange = function () { SAVE.vib = this.checked ? 1 : 0; save(); if (ZVK.haptic.enable) ZVK.haptic.enable(this.checked); };
+  $('sLang').onchange = function () { SAVE.lang = this.value; save(); location.reload(); };
+  $('adch').onclick = function () { ZVADS.choix(); };
+  function fitTitle(el) { el.style.fontSize = ''; var f = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && f > 11) { f -= 2; el.style.fontSize = f + 'px'; } }
+  /* ---------- tutoriel sans texte : la main glisse de la 1re à la 2e lettre du prochain mot ---------- */
+  function tutorial() {
+    if (state !== 'play' || SAVE.tut || !L || L.n !== 1 || ptr !== null) return;
+    for (var i = 0; i < L.words.length; i++) if (!found[i]) {
+      var p = pathFor(L.words[i]); if (!p) continue;
+      ZVK.hand.drag(toScreen(slotC(pos[p[0]])), toScreen(slotC(pos[p[1]]))); return;
+    }
+  }
+  /* ---------- boucle ---------- */
+  function loop(now) {
+    var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+    if (state === 'play' && !ZVADS.occupe && !D.hidden) ZVADS.jouer(dt);
+    if (L && !$('game').hidden) {
+      if (pending && state === 'end' && (!flies.length || now - winT > 3000)) { if (now - winT > 350) finishWin(); }
+      draw(now);
+    }
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', function () { if (L) measure(); });
+  /* ---------- démarrage ---------- */
+  D.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = tr(e.dataset.t); });
+  [['b_shuf', 'shuffle'], ['b_hint', 'hintLetter'], ['b_word', 'revealWord']].forEach(function (b) { $(b[0]).setAttribute('aria-label', tr(b[1])); });
+  WB.dict(WL);
+  ZVADS.setup({ jeu: 'wordbloom', defauts: { gap: 75, premier: 4, minPlay: 180 }, menus: ['title', 'end', 'settings'],
+    pause: function (on) { if (!on) last = performance.now(); else { sel = []; fing = null; ptr = null; } },
+    estNouveau: function () { return !SAVE.tut; }, enJeu: function () { return state === 'play' || state === 'pause'; },
+    statut: function (s) { if (s && s.privacyOptions) $('adch').hidden = false; } });
+  ZVK.music.play({ bpm: 84, root: 65, prog: 'calm', vol: 0.8 });
+  L = getLevel(SAVE.lvl); pos = L.letters.map(function (_, i) { return i; });
+  found = L.words.map(function () { return false; }); rev = L.words.map(function (w) { return w.split('').map(function () { return false; }); });
+  landed = rev.map(function (a) { return a.slice(); }); pops = rev.map(function (a) { return a.map(function () { return -9; }); });
+  measure(); hud(); goTitle();
+  requestAnimationFrame(loop);
+  window.WORDBLOOM = {
+    get state() { return state; }, get L() { return L; }, get found() { return found; }, get pos() { return pos; }, get sel() { return sel; }, get hintsUsed() { return hintsUsed; },
+    get bonusFound() { return Object.keys(bonusSeen); }, SAVE: SAVE, lang: WL,
+    startLevel: startLevel, submit: submit, trace: trace, pathFor: pathFor,
+    letterXY: function (i) { return toScreen(slotC(pos[i])); }, boxXY: function (i, j) { return toScreen(boxC(i, j || 0)); },
+    remaining: function () { return L.words.filter(function (w, i) { return !found[i]; }); },
+    shuffle: shuffleLetters, hintLetter: hintLetter, revealWord: revealWord, win: win
+  };
+})();
+</script>
+</body></html>

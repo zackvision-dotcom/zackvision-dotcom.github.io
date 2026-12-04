@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--wood);font-famil
 #settings select{font:16px 'Trebuchet MS',Arial,sans-serif;padding:4px}
 #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:40;background:#3b2414ee;color:#fffaf0;padding:10px 18px;border-radius:14px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-html.ban #title,html.ban #end,html.ban #settings{bottom:var(--ban)!important;padding-bottom:44px!important}
+html.ban #title,html.ban #end,html.ban #settings{bottom:0!important;padding-bottom:calc(var(--ban) + 44px)!important}
 html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
 @media (orientation:landscape) and (max-height:500px){#board{max-width:none}#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{margin-top:0;flex-direction:row;gap:12px}#logo svg{width:auto;height:22vh}#logo b{font-size:clamp(30px,9vh,52px)}#title #go{font-size:22px;padding:10px 40px}#title #goDay{margin-bottom:calc(8px + env(safe-area-inset-bottom))}#bar{position:absolute;right:8px;bottom:8px}#endScore{font-size:44px}.ov h1{font-size:28px}}
 @media (max-width:420px){#hud{gap:5px;padding-left:8px;padding-right:8px}.pill{font-size:15px;padding:2px 8px 2px 2px;gap:4px}.pill img{width:24px;height:24px}#scoreP{min-width:74px}.btn{min-width:190px}}
@@ -428,7 +428,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   }
   function starPath(c, r) { c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }
   ZVK.clearFx = function () { parts.length = 0; if (lctx) lctx.clearRect(0, 0, layer.width, layer.height); };   // stoppe confettis et étoiles
-  function emit(list) { ensureLayer(); parts.push.apply(parts, list); if (!raf) raf = W.requestAnimationFrame(tick); }
+  function emit(list) { ensureLayer(); parts.push.apply(parts, list); var cap = ZVK.fxMax || 400; if (parts.length > cap) parts.splice(0, parts.length - cap); if (!raf) raf = W.requestAnimationFrame(tick); }
   var PALETTE = ['#FFC93C', '#FF6B6B', '#4ECDC4', '#7B6CF6', '#FF9F43', '#2ED573', '#FFFFFF'];
   ZVK.confetti = function (o) {
     if (reduceMotion) return; o = o || {};
@@ -1097,6 +1097,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
     S = Math.max(12, S);
     TS = Math.min(0.56, (Math.min(slots[0].w, slots[0].h) - 0.35 * S) / (5 * S));
     scoreAt = side ? (GX > 3.4 * S ? { x: GX / 2 + S * 0.1, y: GY + 2.2 * S, f: Math.min(S * 1.25, GX * 0.3) } : null) : { x: BW / 2, y: GY - S * 2.05, f: S * 1.15 };
+    var bar = $('bar'), brd = board.getBoundingClientRect();
+    if (!side && bar) { var bs = Math.min(60, S * 1.25); bar.style.left = Math.round(brd.left + GX + bs * 0.1) + 'px'; bar.style.top = Math.round(brd.top + GY - S * 2.05 - bs / 2 - 6) + 'px'; bar.style.right = 'auto'; bar.style.bottom = 'auto'; }
+    else if (bar) { bar.style.left = bar.style.top = bar.style.right = bar.style.bottom = ''; }
     wordAt = side ? { x: GX / 2 + S * 0.1, y: GY + 4.2 * S } : { x: BW / 2, y: GY - S * 0.82 };
     buildArt();
   }
@@ -1254,7 +1257,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
       if (scoreAt) float('+' + r.pts, scoreAt.x + S * 2.6, scoreAt.y, '#FFD23F', S * 0.8, 1100, 120); else float('+' + r.pts, mx, my, '#FFD23F', S * 0.9, 1100, 120);
       var lvlW = r.lines >= 4 || jk >= 5 ? 'amazing' : r.lines >= 3 || jk >= 4 ? 'great' : 'nice';
       if (r.lines >= 2 || jk >= 2) ZVK.juice.combo(tr(lvlW), { x: br.left + wordAt.x, y: br.top + wordAt.y, stroke: Math.max(4, S * 0.13), maxW: Math.min(window.innerWidth * 0.9, side ? GX * 0.95 : 8.2 * S), size: Math.min(96, S * (lvlW === 'amazing' ? 1.9 : lvlW === 'great' ? 1.65 : 1.4)), color: lvlW === 'amazing' ? '#FF5FA2' : lvlW === 'great' ? '#3DE2FF' : '#FFD23F', ms: 1300 });
-      if (r.combo >= 2) float(tr('combo', r.combo), wordAt.x, wordAt.y + S * (side ? 1.1 : 0.62), '#FFFFFF', S * 0.5, 1200, 200);
+      if (r.combo >= 2) { if (scoreAt && !side) float(tr('combo', r.combo), scoreAt.x + S * 2.6, scoreAt.y + S * 0.75, '#FFFFFF', S * 0.45, 1200, 200); else float(tr('combo', r.combo), wordAt.x, wordAt.y + S * 1.1, '#FFFFFF', S * 0.5, 1200, 200); }
       if (jk >= 3 || r.lines >= 3) { ZVK.juice.shake(Math.min(16, 6 + jk * 2), board); booms.push({ x: mx, y: my, t0: now, c: bc[0] || '#FFD23F' }); ZVK.juice.burst(br.left + mx, br.top + my, bc.concat(['#FFFFFF']), { count: 40 + r.lines * 8, power: 1.8 }); ZVK.juice.flash('#FFFFFF', 0.25); }
       if (r.clean) { float(tr('clean'), GX + 4 * S, GY + 4 * S, '#9BC53D', S * 1.1, 1600, 500); ZVK.sfx('win_big'); ZVK.juice.flash('#FFFFFF', 0.3); ZVK.juice.shake(10, board); ZVK.confetti({ x: br.left + GX + 4 * S, y: br.top + GY + 3 * S, colors: COLS }); }
     } else if (scoreAt) float('+' + r.pts, scoreAt.x + S * 2.4, scoreAt.y, '#FFFFFF', S * 0.6, 800); else float('+' + r.pts, ccx, ccy - S * 0.4, '#fffaf0', S * 0.6, 800);
@@ -1354,8 +1357,8 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   $('endHome').onclick = function () { if (ZVADS.occupe) return; afterEnd(goTitle); };
   /* ---------- écrans ---------- */
   var OVERS = ['title', 'end', 'cont', 'settings', 'pause'];
-  function showOver(id) { OVERS.forEach(function (o) { $(o).hidden = o !== id; }); ZVADS.banniere(); }
-  function showOnly(id) { OVERS.forEach(function (o) { $(o).hidden = true; }); $('game').hidden = id !== 'game'; ZVADS.banniere(); }
+  function showOver(id) { OVERS.forEach(function (o) { $(o).hidden = o !== id; }); $('bar').style.visibility = 'hidden'; ZVADS.banniere(); }
+  function showOnly(id) { OVERS.forEach(function (o) { $(o).hidden = true; }); $('game').hidden = id !== 'game'; $('bar').style.visibility = id === 'game' ? '' : 'hidden'; ZVADS.banniere(); }
   function goTitle() { state = 'title'; drag = null; $('game').hidden = false; $('titleBest').textContent = SAVE.best; $('titleCoins').textContent = SAVE.coins; var db = dayBest(); $('goDay').textContent = db ? tr('dayBest', db) : tr('daily'); showOver('title'); }
   $('go').onclick = function () { start('endless'); };
   $('goDay').onclick = function () { start('daily', true); };
@@ -1431,6 +1434,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
     pause: function (on) { if (!on) last = performance.now(); },
     estNouveau: function () { return !SAVE.tut; }, enJeu: function () { return state === 'play' || state === 'wait' || state === 'cont' || state === 'pause'; },
     statut: function (s) { if (s && s.privacyOptions) $('adch').hidden = false; } });
+  ZVK.fxMax = 60;   /* Expert 04/12: 60 particles max on screen (smooth combos) */
   ZVK.music.play({ bpm: 92, root: 62, prog: 'cosy', vol: 0.8 });
   if (window.ART && ART.titlebg) { $('title').style.background = 'url("' + ART.titlebg + '") center / cover no-repeat, #18265C'; }
   if (window.ART && ART.logo) { var lg = $('logo'); lg.innerHTML = '<img src="' + ART.logo + '" alt="Tidy Blocks">'; lg.classList.add('img'); }

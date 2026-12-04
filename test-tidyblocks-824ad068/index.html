@@ -21,28 +21,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--wood);font-famil
 .bb small{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#fffaf0;color:var(--ink);border:2px solid #d9bf94;border-radius:10px;padding:0 7px;font:800 13px 'Trebuchet MS',Arial,sans-serif;white-space:nowrap}
 .bb.off{opacity:.45}
 .ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:20px;overflow-y:auto;
- background:radial-gradient(ellipse at center,#FBF2E2 0%,#F3E2C7 65%,#E5D3B3 100%);text-align:center}
+ background:radial-gradient(ellipse 90% 60% at 50% 38%,#3A57B8 0%,#24387F 55%,#121D4A 100%);color:#EAF0FF;text-align:center}
 .ov[hidden]{display:none}
-.ov h1{margin:0;font-size:38px;color:#c2452a;text-shadow:0 2px 0 #fff;font-weight:900}
+.ov h1{margin:0;font-size:38px;color:#FFD23F;-webkit-text-stroke:2px #0E1538;paint-order:stroke fill;text-shadow:0 4px 0 #0E1538;font-weight:900}
 .btn{min-width:220px;border:0;padding:14px 30px;border-radius:18px;font:900 22px 'Trebuchet MS',Arial,sans-serif;color:#2e1a0e;background:linear-gradient(#FF9476,#FF7A59);box-shadow:0 5px 0 #c4512f,inset 0 2px 0 #fff6;cursor:pointer}
 .btn.sec{background:linear-gradient(#7fd0f2,#5BC0EB);box-shadow:0 4px 0 #2f8fb8,inset 0 2px 0 #fff6;font-size:17px;min-width:170px;padding:10px 22px}
 .btn.vid{background:linear-gradient(#ffd16e,#FFC145);box-shadow:0 4px 0 #c98f16,inset 0 2px 0 #fff6;font-size:16px}
 .btn.day{background:linear-gradient(#d99bff,#C879FF);box-shadow:0 4px 0 #8f45c7,inset 0 2px 0 #fff6;font-size:19px;min-width:200px;padding:11px 24px}
 #title{justify-content:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
 #title .sp{flex:1}
+#tdemo{flex:1;width:100%;min-height:120px;display:block}
 #title #go{font-size:28px;padding:16px 56px}
 #title #goDay{margin-bottom:calc(26px + env(safe-area-inset-bottom))}
 #titleTop{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:6px}
 #titleTop .pill{font-size:16px}
 #logo{margin-top:5vh;display:flex;flex-direction:column;align-items:center}
 #logo svg{width:min(42vw,170px);height:auto}
-#logo b{display:block;font:900 clamp(46px,15vw,76px)/.95 'Trebuchet MS',Arial,sans-serif;color:var(--coral);-webkit-text-stroke:3px #5a3218;paint-order:stroke fill;text-shadow:0 5px 0 #5a3218,0 8px 0 #c9a77088;letter-spacing:1px}
-#logo b+b{color:var(--sky)}
-#endScore{font:900 64px 'Trebuchet MS',Arial,sans-serif;color:#c2452a;-webkit-text-stroke:2px #5a3218;paint-order:stroke fill;text-shadow:0 4px 0 #5a3218}
-#endRec{background:var(--sun);border:2.5px solid #5a3218;border-radius:14px;padding:4px 14px;font-weight:900;font-size:18px}
-#end{background:radial-gradient(ellipse at center,#FBF2E2f4 0%,#F3E2C7f4 60%,#E5D3B3f4 100%)}#end h1{font-size:40px}
+#logo b{display:block;font:900 clamp(46px,15vw,76px)/.95 'Trebuchet MS',Arial,sans-serif;color:#FF3B5C;-webkit-text-stroke:3px #0E1538;paint-order:stroke fill;text-shadow:0 5px 0 #0E1538,0 9px 14px #0008;letter-spacing:1px}
+#logo b+b{color:#22A8FF}
+#endScore{font:900 72px 'Trebuchet MS',Arial,sans-serif;color:#FFFFFF;-webkit-text-stroke:3px #0E1538;paint-order:stroke fill;text-shadow:0 5px 0 #0E1538,0 0 30px #22A8FF88}
+#endRec{position:relative;background:linear-gradient(#FFE066,#FFB800);color:#3b2414;border:3px solid #0E1538;border-radius:10px;padding:8px 26px;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0E1538;animation:zvRec 1.6s ease-in-out infinite}
+#endRec::before{content:'';position:absolute;left:50%;top:-34px;width:46px;height:34px;margin-left:-23px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 34'%3E%3Cpath d='M3 31 L6 8 L15 18 L23 3 L31 18 L40 8 L43 31 Z' fill='%23FFD23F' stroke='%230E1538' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='23' cy='3.5' r='3' fill='%23FF3B5C'/%3E%3C/svg%3E")}
+@keyframes zvRec{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08) rotate(2deg)}}
+#endGo{font-weight:800;font-size:18px;color:#FFD23F}
+#end{gap:22px}#end #endScore{font-size:92px;margin:10px 0}#end #endT{font-size:44px}
+#end{background:radial-gradient(ellipse 90% 60% at 50% 38%,#3A57B8f4 0%,#24387Ff4 55%,#121D4Af4 100%)}#end h1{font-size:40px}
 #endG,#endB{font-size:18px;margin:0;font-weight:700}
-#settings label{display:flex;justify-content:space-between;align-items:center;width:min(86vw,340px);font-size:18px;font-weight:700}
+#settings label{display:flex;justify-content:space-between;align-items:center;width:min(86vw,340px);font-size:18px;font-weight:700;color:#EAF0FF}
 #settings select{font:16px 'Trebuchet MS',Arial,sans-serif;padding:4px}
 #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:40;background:#3b2414ee;color:#fffaf0;padding:10px 18px;border-radius:14px;font-size:16px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -69,14 +74,14 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   <use href="#blk" x="18" y="80" fill="url(#lgA)"/><use href="#blk" x="60" y="80" fill="url(#lgA)"/><use href="#blk" x="60" y="38" fill="url(#lgB)"/>
   <use href="#blk" x="102" y="80" fill="url(#lgC)"/><use href="#blk" x="144" y="80" fill="url(#lgD)"/><use href="#blk" x="144" y="38" fill="url(#lgD)"/><use href="#blk" x="102" y="0" fill="url(#lgE)"/></svg>
   <div><b>Tidy</b><b>Blocks</b></div></div>
- <div class="sp"></div><button class="btn" id="go" data-t="play">Jouer</button><button class="btn day" id="goDay" data-t="daily"></button></div>
-<div class="ov" id="end" hidden><h1 id="endT"></h1><div id="endScore">0</div><div id="endRec" hidden></div><p id="endB"></p><p id="endG"></p><button class="btn" id="endNext" data-t="again"></button><button class="btn vid" id="endDbl" hidden></button><button class="btn sec" id="endHome" data-t="home"></button></div>
+ <canvas id="tdemo"></canvas><button class="btn" id="go" data-t="play">Jouer</button><button class="btn day" id="goDay" data-t="daily"></button></div>
+<div class="ov" id="end" hidden><h1 id="endT"></h1><div id="endScore">0</div><div id="endRec" hidden></div><p id="endGo" hidden></p><p id="endB"></p><p id="endG"></p><button class="btn" id="endNext" data-t="again"></button><button class="btn vid" id="endDbl" hidden></button><button class="btn sec" id="endHome" data-t="home"></button></div>
 <div class="ov" id="cont" hidden><h1 id="contT"></h1><button class="btn vid" id="contY"></button><button class="btn sec" id="contN"></button></div>
 <div class="ov" id="pause" hidden><h1 data-t="pause"></h1><button class="btn" id="resume" data-t="resume"></button><button class="btn sec" id="restart" data-t="restart"></button><button class="btn sec" id="home" data-t="home"></button></div>
 <div class="ov" id="settings" hidden><h1 data-t="settings"></h1>
  <label><span data-t="sound"></span><input type="checkbox" id="sMus"></label><label><span data-t="vibration"></span><input type="checkbox" id="sVib"></label><label><span id="calmL"></span><input type="checkbox" id="sCalm"></label>
  <label><span data-t="language"></span><select id="sLang"></select></label>
- <button class="btn sec" id="adch" data-t="adch" hidden></button><a href="https://zackvision.fr/jeux/confidentialite/" target="_blank" rel="noopener" data-t="privacy" style="color:#1f5f7a;font-weight:700"></a>
+ <button class="btn sec" id="adch" data-t="adch" hidden></button><a href="https://zackvision.fr/jeux/confidentialite/" target="_blank" rel="noopener" data-t="privacy" style="color:#8FD3FF;font-weight:700"></a>
  <button class="btn" id="setX" data-t="back"></button></div>
 <div id="toast"></div>
 <script>/* zvkit.js : kit qualité commun à toutes les apps et jeux ZVision (Expert Stratégie, 30/11/2026).
@@ -737,8 +742,13 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
 
     J.combo = function (txt, o) {
       o = o || {}; var p = o.x == null ? center() : { x: o.x, y: o.y }, d = D.createElement('div'), s = o.size || Math.min(64, Math.max(34, W.innerWidth * 0.11));
+      Array.prototype.forEach.call(D.querySelectorAll('.zvk-combo'), function (e) { e.remove(); });
       d.className = 'zvk-combo'; d.textContent = txt; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.fontSize = s + 'px'; d.style.color = o.color || '#FFD23F';
       D.body.appendChild(d);
+      var maxW = (o.maxW || W.innerWidth * 0.9) / 1.25, wd = d.offsetWidth;
+      if (wd > maxW) { s = Math.max(14, s * maxW / wd); d.style.fontSize = s + 'px'; }
+      var half = d.offsetWidth * 1.25 / 2, mg = W.innerWidth * 0.05;
+      if (p.x - half < mg) d.style.left = (mg + half) + 'px'; else if (p.x + half > W.innerWidth - mg) d.style.left = (W.innerWidth - mg - half) + 'px';
       if (d.animate && !reduceMotion) {
         d.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.25) rotate(3deg)', opacity: 1, offset: 0.22 },
                    { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1, offset: 0.4 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.75 },
@@ -1002,16 +1012,16 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', daily: 'Défi du jour', best: 'Meilleur : {0}', dayBest: 'Défi du jour · {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', noRoom: 'Plus de place !', record: 'Nouveau record !', bestIs: 'Meilleur score : {0}', gain: '+{0} pièces · total {1}', again: 'Rejouer', double: '▶ Vidéo : doubler les pièces (+{0})', contVid: '▶ Vidéo : continuer (1 ligne + 1 colonne)', noThanks: 'Non merci', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', newPieces: 'Nouvelles pièces', privacy: 'Confidentialité', combo: 'Combo ×{0}', clean: 'Plateau net !', resumed: 'Partie reprise', nice: 'Bien joué !', great: 'Superbe !', amazing: 'Incroyable !' },
- en: { play: 'Play', daily: 'Daily challenge', best: 'Best: {0}', dayBest: 'Daily · {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', noRoom: 'No more room!', record: 'New record!', bestIs: 'Best score: {0}', gain: '+{0} coins · total {1}', again: 'Play again', double: '▶ Video: double the coins (+{0})', contVid: '▶ Video: continue (1 row + 1 column)', noThanks: 'No thanks', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', newPieces: 'New pieces', privacy: 'Privacy', combo: 'Combo ×{0}', clean: 'Board clear!', resumed: 'Game resumed', nice: 'Nice!', great: 'Great!', amazing: 'Amazing!' },
- es: { play: 'Jugar', daily: 'Reto del día', best: 'Récord: {0}', dayBest: 'Reto · {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', noRoom: '¡No queda sitio!', record: '¡Nuevo récord!', bestIs: 'Mejor puntuación: {0}', gain: '+{0} monedas · total {1}', again: 'Jugar otra vez', double: '▶ Vídeo: duplicar monedas (+{0})', contVid: '▶ Vídeo: continuar (1 fila + 1 columna)', noThanks: 'No, gracias', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', newPieces: 'Piezas nuevas', privacy: 'Privacidad', combo: 'Combo ×{0}', clean: '¡Tablero limpio!', resumed: 'Partida reanudada', nice: '¡Bien!', great: '¡Genial!', amazing: '¡Increíble!' },
- pt: { play: 'Jogar', daily: 'Desafio do dia', best: 'Recorde: {0}', dayBest: 'Desafio · {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', noRoom: 'Sem espaço!', record: 'Novo recorde!', bestIs: 'Melhor pontuação: {0}', gain: '+{0} moedas · total {1}', again: 'Jogar de novo', double: '▶ Vídeo: dobrar moedas (+{0})', contVid: '▶ Vídeo: continuar (1 linha + 1 coluna)', noThanks: 'Não, obrigado', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', newPieces: 'Peças novas', privacy: 'Privacidade', combo: 'Combo ×{0}', clean: 'Tabuleiro limpo!', resumed: 'Partida retomada', nice: 'Boa!', great: 'Ótimo!', amazing: 'Incrível!' },
- de: { play: 'Spielen', daily: 'Tagesaufgabe', best: 'Rekord: {0}', dayBest: 'Tagesaufgabe · {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', noRoom: 'Kein Platz mehr!', record: 'Neuer Rekord!', bestIs: 'Bestwert: {0}', gain: '+{0} Münzen · gesamt {1}', again: 'Nochmal spielen', double: '▶ Video: Münzen verdoppeln (+{0})', contVid: '▶ Video: weiter (1 Reihe + 1 Spalte)', noThanks: 'Nein danke', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', newPieces: 'Neue Teile', privacy: 'Datenschutz', combo: 'Kombo ×{0}', clean: 'Brett leer!', resumed: 'Spiel fortgesetzt', nice: 'Gut!', great: 'Super!', amazing: 'Unglaublich!' },
- it: { play: 'Gioca', daily: 'Sfida del giorno', best: 'Record: {0}', dayBest: 'Sfida · {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', noRoom: 'Niente più spazio!', record: 'Nuovo record!', bestIs: 'Miglior punteggio: {0}', gain: '+{0} monete · totale {1}', again: 'Gioca ancora', double: '▶ Video: raddoppia le monete (+{0})', contVid: '▶ Video: continua (1 riga + 1 colonna)', noThanks: 'No, grazie', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', newPieces: 'Nuovi pezzi', privacy: 'Privacy', combo: 'Combo ×{0}', clean: 'Tavola pulita!', resumed: 'Partita ripresa', nice: 'Bene!', great: 'Ottimo!', amazing: 'Incredibile!' },
- ja: { play: 'プレイ', daily: 'デイリーチャレンジ', best: 'ベスト：{0}', dayBest: 'デイリー・{0}', settings: '設定', sound: '効果音と音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', noRoom: 'もう置けない！', record: '新記録！', bestIs: 'ベストスコア：{0}', gain: '+{0} コイン・合計 {1}', again: 'もう一度', double: '▶ 動画：コイン2倍 (+{0})', contVid: '▶ 動画：つづける（1行＋1列）', noThanks: 'やめておく', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', newPieces: '新しいピース', privacy: 'プライバシー', combo: 'コンボ ×{0}', clean: 'ぜんぶ消えた！', resumed: '続きから再開', nice: 'ナイス！', great: 'グレート！', amazing: 'すごい！' },
- ko: { play: '플레이', daily: '오늘의 도전', best: '최고: {0}', dayBest: '오늘의 도전 · {0}', settings: '설정', sound: '효과음 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', noRoom: '자리가 없어요!', record: '신기록!', bestIs: '최고 점수: {0}', gain: '+{0} 코인 · 합계 {1}', again: '다시 하기', double: '▶ 영상: 코인 2배 (+{0})', contVid: '▶ 영상: 계속하기 (1줄 + 1열)', noThanks: '괜찮아요', pause: '일시정지', resume: '계속', restart: '다시 시작', home: '홈', newPieces: '새 조각', privacy: '개인정보', combo: '콤보 ×{0}', clean: '판이 깨끗해요!', resumed: '게임 이어하기', nice: '좋아요!', great: '훌륭해요!', amazing: '놀라워요!' },
- tr: { play: 'Oyna', daily: 'Günün görevi', best: 'Rekor: {0}', dayBest: 'Günün görevi · {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', noRoom: 'Yer kalmadı!', record: 'Yeni rekor!', bestIs: 'En iyi skor: {0}', gain: '+{0} jeton · toplam {1}', again: 'Tekrar oyna', double: '▶ Video: jetonları ikiye katla (+{0})', contVid: '▶ Video: devam et (1 satır + 1 sütun)', noThanks: 'Hayır, teşekkürler', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başla', home: 'Ana sayfa', newPieces: 'Yeni parçalar', privacy: 'Gizlilik', combo: 'Kombo ×{0}', clean: 'Tahta temiz!', resumed: 'Oyun devam ediyor', nice: 'Güzel!', great: 'Harika!', amazing: 'İnanılmaz!' },
- pl: { play: 'Graj', daily: 'Wyzwanie dnia', best: 'Rekord: {0}', dayBest: 'Wyzwanie · {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', noRoom: 'Brak miejsca!', record: 'Nowy rekord!', bestIs: 'Najlepszy wynik: {0}', gain: '+{0} monet · razem {1}', again: 'Zagraj ponownie', double: '▶ Wideo: podwój monety (+{0})', contVid: '▶ Wideo: kontynuuj (1 rząd + 1 kolumna)', noThanks: 'Nie, dziękuję', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Start', newPieces: 'Nowe klocki', privacy: 'Prywatność', combo: 'Kombo ×{0}', clean: 'Czysta plansza!', resumed: 'Gra wznowiona', nice: 'Dobrze!', great: 'Świetnie!', amazing: 'Niesamowite!' }
+ fr: { toGo: 'Plus que {0} points pour battre ton record !', play: 'Jouer', daily: 'Défi du jour', best: 'Meilleur : {0}', dayBest: 'Défi du jour · {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', noRoom: 'Plus de place !', record: 'Nouveau record !', bestIs: 'Meilleur score : {0}', gain: '+{0} pièces · total {1}', again: 'Rejouer', double: '▶ Vidéo : doubler les pièces (+{0})', contVid: '▶ Vidéo : continuer (1 ligne + 1 colonne)', noThanks: 'Non merci', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', newPieces: 'Nouvelles pièces', privacy: 'Confidentialité', combo: 'Combo ×{0}', clean: 'Plateau net !', resumed: 'Partie reprise', nice: 'Bien joué !', great: 'Superbe !', amazing: 'Incroyable !' },
+ en: { toGo: 'Only {0} points from your record!', play: 'Play', daily: 'Daily challenge', best: 'Best: {0}', dayBest: 'Daily · {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', noRoom: 'No more room!', record: 'New record!', bestIs: 'Best score: {0}', gain: '+{0} coins · total {1}', again: 'Play again', double: '▶ Video: double the coins (+{0})', contVid: '▶ Video: continue (1 row + 1 column)', noThanks: 'No thanks', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', newPieces: 'New pieces', privacy: 'Privacy', combo: 'Combo ×{0}', clean: 'Board clear!', resumed: 'Game resumed', nice: 'Nice!', great: 'Great!', amazing: 'Amazing!' },
+ es: { toGo: '¡A solo {0} puntos de tu récord!', play: 'Jugar', daily: 'Reto del día', best: 'Récord: {0}', dayBest: 'Reto · {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', noRoom: '¡No queda sitio!', record: '¡Nuevo récord!', bestIs: 'Mejor puntuación: {0}', gain: '+{0} monedas · total {1}', again: 'Jugar otra vez', double: '▶ Vídeo: duplicar monedas (+{0})', contVid: '▶ Vídeo: continuar (1 fila + 1 columna)', noThanks: 'No, gracias', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', newPieces: 'Piezas nuevas', privacy: 'Privacidad', combo: 'Combo ×{0}', clean: '¡Tablero limpio!', resumed: 'Partida reanudada', nice: '¡Bien!', great: '¡Genial!', amazing: '¡Increíble!' },
+ pt: { toGo: 'Só {0} pontos do seu recorde!', play: 'Jogar', daily: 'Desafio do dia', best: 'Recorde: {0}', dayBest: 'Desafio · {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', noRoom: 'Sem espaço!', record: 'Novo recorde!', bestIs: 'Melhor pontuação: {0}', gain: '+{0} moedas · total {1}', again: 'Jogar de novo', double: '▶ Vídeo: dobrar moedas (+{0})', contVid: '▶ Vídeo: continuar (1 linha + 1 coluna)', noThanks: 'Não, obrigado', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', newPieces: 'Peças novas', privacy: 'Privacidade', combo: 'Combo ×{0}', clean: 'Tabuleiro limpo!', resumed: 'Partida retomada', nice: 'Boa!', great: 'Ótimo!', amazing: 'Incrível!' },
+ de: { toGo: 'Nur {0} Punkte bis zu deinem Rekord!', play: 'Spielen', daily: 'Tagesaufgabe', best: 'Rekord: {0}', dayBest: 'Tagesaufgabe · {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', noRoom: 'Kein Platz mehr!', record: 'Neuer Rekord!', bestIs: 'Bestwert: {0}', gain: '+{0} Münzen · gesamt {1}', again: 'Nochmal spielen', double: '▶ Video: Münzen verdoppeln (+{0})', contVid: '▶ Video: weiter (1 Reihe + 1 Spalte)', noThanks: 'Nein danke', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', newPieces: 'Neue Teile', privacy: 'Datenschutz', combo: 'Kombo ×{0}', clean: 'Brett leer!', resumed: 'Spiel fortgesetzt', nice: 'Gut!', great: 'Super!', amazing: 'Unglaublich!' },
+ it: { toGo: 'Solo {0} punti dal tuo record!', play: 'Gioca', daily: 'Sfida del giorno', best: 'Record: {0}', dayBest: 'Sfida · {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', noRoom: 'Niente più spazio!', record: 'Nuovo record!', bestIs: 'Miglior punteggio: {0}', gain: '+{0} monete · totale {1}', again: 'Gioca ancora', double: '▶ Video: raddoppia le monete (+{0})', contVid: '▶ Video: continua (1 riga + 1 colonna)', noThanks: 'No, grazie', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', newPieces: 'Nuovi pezzi', privacy: 'Privacy', combo: 'Combo ×{0}', clean: 'Tavola pulita!', resumed: 'Partita ripresa', nice: 'Bene!', great: 'Ottimo!', amazing: 'Incredibile!' },
+ ja: { toGo: '自己ベストまであと{0}点！', play: 'プレイ', daily: 'デイリーチャレンジ', best: 'ベスト：{0}', dayBest: 'デイリー・{0}', settings: '設定', sound: '効果音と音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', noRoom: 'もう置けない！', record: '新記録！', bestIs: 'ベストスコア：{0}', gain: '+{0} コイン・合計 {1}', again: 'もう一度', double: '▶ 動画：コイン2倍 (+{0})', contVid: '▶ 動画：つづける（1行＋1列）', noThanks: 'やめておく', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', newPieces: '新しいピース', privacy: 'プライバシー', combo: 'コンボ ×{0}', clean: 'ぜんぶ消えた！', resumed: '続きから再開', nice: 'ナイス！', great: 'グレート！', amazing: 'すごい！' },
+ ko: { toGo: '최고 기록까지 {0}점 남았어요!', play: '플레이', daily: '오늘의 도전', best: '최고: {0}', dayBest: '오늘의 도전 · {0}', settings: '설정', sound: '효과음 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', noRoom: '자리가 없어요!', record: '신기록!', bestIs: '최고 점수: {0}', gain: '+{0} 코인 · 합계 {1}', again: '다시 하기', double: '▶ 영상: 코인 2배 (+{0})', contVid: '▶ 영상: 계속하기 (1줄 + 1열)', noThanks: '괜찮아요', pause: '일시정지', resume: '계속', restart: '다시 시작', home: '홈', newPieces: '새 조각', privacy: '개인정보', combo: '콤보 ×{0}', clean: '판이 깨끗해요!', resumed: '게임 이어하기', nice: '좋아요!', great: '훌륭해요!', amazing: '놀라워요!' },
+ tr: { toGo: 'Rekoruna sadece {0} puan kaldı!', play: 'Oyna', daily: 'Günün görevi', best: 'Rekor: {0}', dayBest: 'Günün görevi · {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', noRoom: 'Yer kalmadı!', record: 'Yeni rekor!', bestIs: 'En iyi skor: {0}', gain: '+{0} jeton · toplam {1}', again: 'Tekrar oyna', double: '▶ Video: jetonları ikiye katla (+{0})', contVid: '▶ Video: devam et (1 satır + 1 sütun)', noThanks: 'Hayır, teşekkürler', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başla', home: 'Ana sayfa', newPieces: 'Yeni parçalar', privacy: 'Gizlilik', combo: 'Kombo ×{0}', clean: 'Tahta temiz!', resumed: 'Oyun devam ediyor', nice: 'Güzel!', great: 'Harika!', amazing: 'İnanılmaz!' },
+ pl: { toGo: 'Tylko {0} pkt do rekordu!', play: 'Graj', daily: 'Wyzwanie dnia', best: 'Rekord: {0}', dayBest: 'Wyzwanie · {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', noRoom: 'Brak miejsca!', record: 'Nowy rekord!', bestIs: 'Najlepszy wynik: {0}', gain: '+{0} monet · razem {1}', again: 'Zagraj ponownie', double: '▶ Wideo: podwój monety (+{0})', contVid: '▶ Wideo: kontynuuj (1 rząd + 1 kolumna)', noThanks: 'Nie, dziękuję', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Start', newPieces: 'Nowe klocki', privacy: 'Prywatność', combo: 'Kombo ×{0}', clean: 'Czysta plansza!', resumed: 'Gra wznowiona', nice: 'Dobrze!', great: 'Świetnie!', amazing: 'Niesamowite!' }
 };
 </script>
 <script>/* icônes vectorielles (SVG en data URI, aucune image) appliquées au DOM avant le code du jeu */
@@ -1209,7 +1219,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   }
   function burst(b) {
     var x0 = GX + (b.x + 0.5) * S, y0 = GY + (b.y + 0.5) * S;
-    for (var i = 0; i < 4; i++) shards.push({ x: x0, y: y0, vx: (Math.random() - 0.5) * S * 9, vy: -S * (3 + Math.random() * 6), r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: S * (0.22 + Math.random() * 0.14), c: b.c, life: 0.55 + Math.random() * 0.35 });
+    for (var i = 0; i < 2; i++) shards.push({ x: x0, y: y0, vx: (Math.random() - 0.5) * S * 9, vy: -S * (3 + Math.random() * 6), r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: S * (0.22 + Math.random() * 0.14), c: b.c, life: 0.55 + Math.random() * 0.35 });
   }
   function float(txt, x, y, col, size, ms, delay) { floats.push({ txt: txt, x: Math.max(S * 2.5, Math.min(BW - S * 2.5, x)), y: y, col: col, size: size, ms: ms || 1000, t0: performance.now() + (delay || 0) }); }
   /* ---------- poser une pièce ---------- */
@@ -1230,8 +1240,8 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
       ZVK.juice.burst(br.left + mx, br.top + my, bc.concat(['#FFF4D6']), { count: 14 + r.lines * 10, power: 1 + Math.min(0.8, (jk - 1) * 0.2) });
       float('+' + r.pts, mx, my, '#FFC145', S * 1.05, 1100, 120);
       var lvlW = r.lines >= 4 || jk >= 5 ? 'amazing' : r.lines >= 3 || jk >= 4 ? 'great' : 'nice';
-      if (r.lines >= 2 || jk >= 2) ZVK.juice.combo(tr(lvlW), { x: br.left + BW / 2, y: br.top + GY + 4 * S, size: Math.min(96, S * (lvlW === 'amazing' ? 1.9 : lvlW === 'great' ? 1.65 : 1.4)), color: lvlW === 'amazing' ? '#FF5FA2' : lvlW === 'great' ? '#3DE2FF' : '#FFD23F', ms: 1300 });
-      if (r.combo >= 2) float(tr('combo', r.combo), BW / 2, GY + 5.3 * S, '#FFFFFF', S * 0.75, 1200, 200);
+      if (r.lines >= 2 || jk >= 2) ZVK.juice.combo(tr(lvlW), { x: br.left + BW / 2, y: br.top + GY + 1.25 * S, maxW: Math.min(window.innerWidth * 0.9, 8.2 * S), size: Math.min(96, S * (lvlW === 'amazing' ? 1.9 : lvlW === 'great' ? 1.65 : 1.4)), color: lvlW === 'amazing' ? '#FF5FA2' : lvlW === 'great' ? '#3DE2FF' : '#FFD23F', ms: 1300 });
+      if (r.combo >= 2) float(tr('combo', r.combo), BW / 2, GY + 2.6 * S, '#FFFFFF', S * 0.7, 1200, 200);
       if (jk >= 3 || r.lines >= 3) ZVK.juice.shake(Math.min(12, 3 + jk * 1.5), board);
       if (r.clean) { float(tr('clean'), GX + 4 * S, GY + 4 * S, '#9BC53D', S * 1.1, 1600, 500); ZVK.sfx('win_big'); ZVK.juice.flash('#FFFFFF', 0.3); ZVK.juice.shake(10, board); ZVK.confetti({ x: br.left + GX + 4 * S, y: br.top + GY + 3 * S, colors: COLS }); }
     } else float('+' + r.pts, ccx, ccy - S * 0.4, '#fffaf0', S * 0.6, 800);
@@ -1315,13 +1325,14 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
     else { lastRec = sc > SAVE.best && sc > 0; SAVE.best = Math.max(SAVE.best, sc); best = SAVE.best; delete SAVE.run; }
     var gain = 5 + Math.floor(sc / 50); SAVE.coins += gain; save();
     $('endT').textContent = tr('noRoom'); $('endRec').hidden = !lastRec; $('endRec').textContent = tr('record');
+    var gap = best - sc; $('endGo').hidden = lastRec || gap <= 0 || gap > Math.max(150, best * 0.5); $('endGo').textContent = tr('toGo', gap);
     $('endB').textContent = (mode === 'daily' ? tr('daily') + ' · ' : '') + tr('bestIs', best);
     $('endG').textContent = tr('gain', gain, SAVE.coins);
     var dbl = $('endDbl'); dbl.hidden = !ZVADS.ok(); dbl.textContent = tr('double', gain); dbl.dataset.g = gain;
     showOver('end'); fitTitle($('endT'));
     var el = $('endScore'), t0 = performance.now();
     (function up(now) { var k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(sc * (1 - Math.pow(1 - k, 3))); if (k < 1 && state === 'end') requestAnimationFrame(up); else { el.textContent = sc; ZVK.bounce(el); } })(t0);
-    if (lastRec) { ZVK.sfx('win'); setTimeout(function () { var b = $('endScore').getBoundingClientRect(); ZVK.confetti({ x: b.left + b.width / 2, y: b.top, colors: COLS }); }, 700); } else ZVK.sfx('star');
+    if (lastRec) { ZVK.sfx('win'); setTimeout(function () { var b = $('endScore').getBoundingClientRect(); ZVK.confetti({ x: b.left + b.width / 2, y: b.top, colors: COLS }); ZVK.juice.burst(b.left + b.width / 2, b.top + b.height / 2, COLS, { count: 30, power: 1.4 }); ZVK.sfx('win_big'); }, 950); } else ZVK.sfx('star');
   }
   $('endDbl').onclick = function () { if (ZVADS.occupe) return; var g = +this.dataset.g; ZVADS.video().then(function (ok) { if (ok) { SAVE.coins += g; save(); $('endDbl').hidden = true; $('endG').textContent = tr('gain', g * 2, SAVE.coins); ZVK.sfx('coin'); } }); };
   /* interstitielle seulement en fin de partie, jamais juste après un nouveau record */
@@ -1353,6 +1364,30 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   $('sCalm').onchange = function () { ZVK.juice.calm(this.checked); };
   $('sLang').onchange = function () { SAVE.lang = this.value; save(); location.reload(); };
   $('adch').onclick = function () { ZVADS.choix(); };
+  var dm = { c: $('tdemo'), spr: [], px: 0, t0: 0, last: 0 };
+  var DEMO = ['........', '.....4..', '....44..', '1...322.', '11..3.22', '000.302.', '001.1222', '4400.334'];
+  function demo(now) {
+    var c = dm.c; if (!c) return; if (state === 'title' && now - dm.last > 33) { dm.last = now;
+    var w = c.clientWidth, h = c.clientHeight, dp = Math.min(2, window.devicePixelRatio || 1); if (w < 40 || h < 40) return;
+    if (c.width !== Math.round(w * dp) || c.height !== Math.round(h * dp)) { c.width = Math.round(w * dp); c.height = Math.round(h * dp); }
+    var g = c.getContext('2d'), s = Math.floor(Math.min(w * 0.82, h * 0.92) / 8.4), ox = (w - 8 * s) / 2, oy = (h - 8 * s) / 2, px = Math.round(s * dp);
+    if (px !== dm.px) { dm.px = px; dm.spr = COLS.map(function (col) { var k = D.createElement('canvas'); k.width = k.height = px; blockArt(k.getContext('2d'), px, col); return k; }); }
+    g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h);
+    var f = s * 0.25; g.fillStyle = 'rgba(0,0,10,.35)'; rr(g, ox - f + s * 0.08, oy - f + s * 0.22, 8 * s + 2 * f, 8 * s + 2 * f, s * 0.42); g.fill();
+    var gr = g.createLinearGradient(0, oy, 0, oy + 8 * s); gr.addColorStop(0, '#2B3F86'); gr.addColorStop(1, '#1D2C66'); g.fillStyle = gr; rr(g, ox - f, oy - f, 8 * s + 2 * f, 8 * s + 2 * f, s * 0.42); g.fill(); g.strokeStyle = '#5C79D6'; g.lineWidth = Math.max(1.5, s * 0.06); g.stroke();
+    var T = ((now - dm.t0) % 3200) / 1000, row = 6, gx = 3, k, x, y;
+    for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) { g.fillStyle = '#16224F'; rr(g, ox + x * s + s * 0.05, oy + y * s + s * 0.05, s * 0.9, s * 0.9, s * 0.16); g.fill(); }
+    for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) { var ch = DEMO[y][x]; if (ch === '.') continue; var sc = 1, al = 1;
+      if (y === row && T > 1.25) { k = Math.min(1, (T - 1.25 - x * 0.045) / 0.25); if (k > 0) { sc = 1 + 0.3 * k; al = 1 - k; } if (T > 2.6) { sc = 1; al = Math.min(1, (T - 2.6) / 0.4); } }
+      if (al <= 0) continue; var q = s * sc; g.globalAlpha = al; g.drawImage(dm.spr[+ch], ox + x * s + (s - q) / 2, oy + y * s + (s - q) / 2, q, q); g.globalAlpha = 1; }
+    var e = Math.min(1, Math.max(0, (T - 0.35) / 0.7)), ee = 1 - Math.pow(1 - e, 3), dy = (1 - ee) * 3.2 * s, pc = 4;
+    if (T < 1.3) { g.globalAlpha = 0.5; g.drawImage(dm.spr[pc], ox + gx * s, oy + row * s, s, s); g.drawImage(dm.spr[pc], ox + gx * s, oy + (row - 1) * s, s, s); g.globalAlpha = 1;
+      g.drawImage(dm.spr[pc], ox + gx * s, oy + row * s - dy, s, s); g.drawImage(dm.spr[pc], ox + gx * s, oy + (row - 1) * s - dy, s, s); }
+    else if (T < 2.6) { g.drawImage(dm.spr[pc], ox + gx * s, oy + (row - 1) * s, s, s); if (T < 1.55) { g.fillStyle = 'rgba(255,255,230,' + (0.7 * (1 - (T - 1.25) / 0.3)) + ')'; rr(g, ox, oy + row * s, 8 * s, s, s * 0.2); g.fill(); } }
+    else g.drawImage(dm.spr[pc], ox + gx * s, oy + (row - 1) * s, s, s);
+    if (T > 0.45 && T < 1.3) { var hx = ox + (gx + 0.7) * s, hy = oy + (row + 0.6) * s - dy + s * 0.6; g.fillStyle = '#fff'; g.strokeStyle = '#0E1538'; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, s * 0.28, 0, 7); g.fill(); g.stroke(); }
+    }
+  }
   function fitTitle(el) { el.style.fontSize = ''; var f = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && f > 11) { f -= 2; el.style.fontSize = f + 'px'; } }
   /* ---------- tutoriel sans texte : la main glisse la 1re pièce sur la grille ---------- */
   function firstMove() {
@@ -1368,6 +1403,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:44px}
   }
   /* ---------- boucle ---------- */
   function loop(now) {
+    demo(now);
     var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     if ((state === 'play' || state === 'wait') && !ZVADS.occupe && !D.hidden) ZVADS.jouer(dt);
     if (G && shown !== G.score) { shown += Math.max(1, Math.ceil((G.score - shown) * Math.min(1, dt * 7))); if (shown > G.score) shown = G.score; $('score').textContent = shown; }

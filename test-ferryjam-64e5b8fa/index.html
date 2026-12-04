@@ -93,7 +93,8 @@ html.ban.tight #end h1{font-size:28px}
     } catch (e) { ctx = null; }
     return ctx;
   }
-  function unlock() {   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
+  function unlock() {
+    if (W.ZVADS && W.ZVADS.occupe) return;   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
     try { if (!W.webkit && navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* Safari previews: audible even with the silent switch on; in the app the shell sets .ambient (Expert 04/12) */
     var c = audio(); if (!c || c.state === 'running') return;
     c.resume();
@@ -257,7 +258,7 @@ html.ban.tight #end h1{font-size:28px}
   var lastPlay = {};
   function sfx(name, o) {
     name = ALIAS[name] || name; o = o || {};
-    if (muted) return;
+    if (muted || (W.ZVADS && W.ZVADS.occupe)) return;   /* tester 04/12: no sound (and no resume) while an ad is on screen */
     var c = audio(); if (!c) return;
     if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
     var t = c.currentTime;
@@ -294,7 +295,7 @@ html.ban.tight #end h1{font-size:28px}
     o.connect(g); g.connect(MU.g); o.start(t); o.stop(t + d + 0.05);
   }
   function mtick() {
-    var c = ctx; if (!c || !MU.on || c.state !== 'running') return;
+    var c = ctx; if (!c || !MU.on || c.state !== 'running' || (W.ZVADS && W.ZVADS.occupe)) return;
     var o = MU.o, beat = 60 / o.bpm / 2, prog = PROGS[o.prog] || o.prog || PROGS.cosy;
     if (MU.next < c.currentTime) MU.next = c.currentTime + 0.05;
     while (MU.next < c.currentTime + 0.3) {
@@ -776,7 +777,7 @@ html.ban.tight #end h1{font-size:28px}
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Parking vidé !', lose: 'Temps écoulé', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', left: '{0} voitures à embarquer', left1: '1 voiture à embarquer', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', crane: 'Grue : retirer une voiture', pick: 'Touche la voiture à retirer', privacy: 'Confidentialité' },
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Parking vidé !', lose: 'Temps écoulé', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', left: '{0} voitures à embarquer', left1: '1 voiture à embarquer', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', crane: 'Grue : retirer une voiture', pick: 'Touche la voiture à retirer', privacy: 'Confidentialité' },
  en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'Parking cleared!', lose: "Time's up", gain: '+{0} coins · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', timeUp: "Time's up!", cont30: '▶ Video: +30 seconds', noThanks: 'No thanks', left: '{0} cars to board', left1: '1 car to board', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', crane: 'Crane: remove a car', pick: 'Tap the car to lift', privacy: 'Privacy' },
  es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Parking vacío!', lose: 'Se acabó el tiempo', gain: '+{0} monedas · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', timeUp: '¡Se acabó el tiempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'No, gracias', left: '{0} coches por embarcar', left1: '1 coche por embarcar', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', crane: 'Grúa: quitar un coche', pick: 'Toca el coche a quitar', privacy: 'Privacidad' },
  pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Estacionamento vazio!', lose: 'Tempo esgotado', gain: '+{0} moedas · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', timeUp: 'Tempo esgotado!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'Não, obrigado', left: '{0} carros para embarcar', left1: '1 carro para embarcar', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', crane: 'Guindaste: tirar um carro', pick: 'Toque no carro a tirar', privacy: 'Privacidade' },

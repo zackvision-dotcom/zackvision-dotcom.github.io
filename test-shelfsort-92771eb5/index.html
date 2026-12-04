@@ -106,7 +106,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endS{font-size:32px}
     return ctx;
   }
   function unlock() {   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
-    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* iOS 04/12: plays even with the silent switch on */
+    try { if (!W.webkit && navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* Safari previews: audible even with the silent switch on; in the app the shell sets .ambient (Expert 04/12) */
     var c = audio(); if (!c || c.state === 'running') return;
     c.resume();
     var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); try { s.start(0); } catch (e) {}

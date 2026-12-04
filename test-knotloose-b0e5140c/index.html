@@ -8,11 +8,11 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc2;font-family:Georgia,'Times New Roman',serif;color:var(--ink);touch-action:none}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#efe3c8 var(--gamebg,none) center/cover}
 #hud{position:relative;z-index:2;width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
-.pill{display:flex;align-items:center;gap:6px;background:#f7efdcee;color:var(--ink);border:2px dashed var(--garance);border-radius:22px;padding:3px 12px 3px 4px;font-weight:700;font-size:18px;box-shadow:0 2px 0 #0002}
+.pill{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#f7efdcee;color:var(--ink);border:2px dashed var(--garance);border-radius:22px;padding:3px 12px 3px 4px;font-weight:700;font-size:18px;box-shadow:0 2px 0 #0002}
 .pill img{width:32px;height:32px;object-fit:contain}
 #timeP.low{background:#f3c4bc;animation:pulse .6s infinite alternate}@keyframes pulse{to{transform:scale(1.06)}}
-#lvl{flex:1;text-align:center;font-weight:900;font-size:19px;white-space:nowrap;overflow:hidden;color:var(--garance);text-shadow:0 1px 0 #fff8}
-.ib{width:48px;height:48px;border:0;padding:0;background:none center/contain no-repeat;cursor:pointer}
+#lvl{flex:1;min-width:0;text-align:center;font-weight:900;font-size:clamp(15px,4.6vw,19px);white-space:nowrap;overflow:hidden;color:var(--garance);text-shadow:0 1px 0 #fff8}
+.ib{flex-shrink:0;width:48px;height:48px;border:0;padding:0;background:none center/contain no-repeat;cursor:pointer}
 #board{position:relative;z-index:1;flex:1;width:100%;max-width:640px;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 #cross{position:relative;z-index:2;font:700 16px Georgia,serif;color:var(--garance);min-height:22px;text-align:center}
@@ -42,7 +42,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc2;font-family:Ge
 #toast.on{opacity:1;transform:translate(-50%,0)}
 html.ban #title,html.ban #end,html.ban #settings{bottom:var(--ban)!important;padding-bottom:44px!important}
 html.ban.tight #end h1{font-size:28px}
-@media (orientation:landscape) and (max-height:500px){#title #logo{width:min(46vw,360px);margin-top:0}#title .btn{margin-bottom:12px}#bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:14px}}
+@media (orientation:landscape) and (max-height:500px){#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#title #logo{width:auto;max-width:46vw;max-height:34vh;margin-top:0}#title .btn{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}#bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:14px}}
+@media (max-width:420px){#hud{gap:5px;padding-left:8px;padding-right:8px}.pill{font-size:15px;padding:2px 8px 2px 2px;gap:4px}.pill img{width:26px;height:26px}}
 </style></head><body>
 <div id="game">
  <div id="hud"><div class="pill" id="timeP"><img id="i_timer" alt=""><span id="time">0:00</span></div><div id="lvl"></div>
@@ -674,7 +675,10 @@ html.ban.tight #end h1{font-size:28px}
   Z.reglages = function () { return ADC; };
   Z.ok = function () { return Z.prets; };
   Z.jouer = function (dt) { PT += dt; if (Math.random() < 0.02) try { localStorage.setItem(CLE + '.pt', String(Math.round(PT))); } catch (e) {} };
-  function pause(on) { Z.occupe = on; try { C.pause(on); } catch (e) {} }
+  function pause(on) {   /* tester 04/12: the game music must stop during the ad (it mixed with the ad sound) */
+    Z.occupe = on; try { C.pause(on); } catch (e) {}
+    try { var c = W.ZVK && W.ZVK.audio && W.ZVK.audio(); if (c) { if (on) c.suspend(); else c.resume(); } } catch (e) {}
+  }
   Z.peutInter = function (n) {   // n = numéro de partie / niveau atteint
     if (!Z.prets || C.estNouveau() || PT < ADC.minPlay || Date.now() - Z.dernier < ADC.gap * 1000) return false;
     return (n || 0) >= ADC.premier;
@@ -786,7 +790,7 @@ html.ban.tight #end h1{font-size:28px}
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est démêlé !', lose: 'Temps écoulé', gain: '+{0} pelotes · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Plus de temps !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', cross: '{0} croisements', cross1: '1 croisement', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : placer un bouton', undo: 'Annuler', shuf: 'Mélanger', privacy: 'Confidentialité' },
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est démêlé !', lose: 'Temps écoulé', gain: '+{0} pelotes · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', cross: '{0} croisements', cross1: '1 croisement', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : placer un bouton', undo: 'Annuler', shuf: 'Mélanger', privacy: 'Confidentialité' },
  en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'All untangled!', lose: "Time's up", gain: '+{0} yarn balls · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', timeUp: 'Out of time!', cont30: '▶ Video: +30 seconds', noThanks: 'No thanks', cross: '{0} crossings', cross1: '1 crossing', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', hint: 'Hint: place one button', undo: 'Undo', shuf: 'Shuffle', privacy: 'Privacy' },
  es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Todo desenredado!', lose: 'Se acabó el tiempo', gain: '+{0} ovillos · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', timeUp: '¡Sin tiempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'No, gracias', cross: '{0} cruces', cross1: '1 cruce', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', hint: 'Pista: colocar un botón', undo: 'Deshacer', shuf: 'Mezclar', privacy: 'Privacidad' },
  pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Tudo desembaraçado!', lose: 'Tempo esgotado', gain: '+{0} novelos · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', timeUp: 'Acabou o tempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'Não, obrigado', cross: '{0} cruzamentos', cross1: '1 cruzamento', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', hint: 'Dica: posicionar um botão', undo: 'Desfazer', shuf: 'Embaralhar', privacy: 'Privacidade' },
@@ -886,7 +890,7 @@ html.ban.tight #end h1{font-size:28px}
     var c = $('cross'); c.textContent = state === 'play' && info.count ? (info.count === 1 ? tr('cross1') : tr('cross', info.count)) : '';
   }
   function hud() {
-    $('lvl').textContent = tr('level', L.n); $('coins').textContent = SAVE.coins;
+    var lv = $('lvl'); if (lv.dataset.n != L.n) { lv.dataset.n = L.n; lv.textContent = tr('level', L.n); fitTitle(lv); } $('coins').textContent = SAVE.coins;
     var s = Math.max(0, Math.ceil(timeLeft)); $('time').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
     $('time').parentNode.classList.toggle('low', s <= 10);
     var can = SAVE.coins >= HINT, vid = !can && ZVADS.ok(), b = $('b_hint');
@@ -918,6 +922,7 @@ html.ban.tight #end h1{font-size:28px}
   function endDrag(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     var d = drag; drag = null;
+    if (state !== 'play') { pos[d.i] = d.from; check(); return; }   /* tester 04/12: no move once the time is up */
     if (Math.hypot(pos[d.i][0] - d.from[0], pos[d.i][1] - d.from[1]) > 0.002) { hist.push({ i: d.i, p: d.from }); if (hist.length > 60) hist.shift(); }
     ZVK.sfx('pose'); check(); hud();
     if (!SAVE.tut && L.n === 1) { SAVE.tut = 1; save(); }
@@ -958,7 +963,7 @@ html.ban.tight #end h1{font-size:28px}
     check(); hud(); ZVK.sfx('shuffle');
   };
   /* ---------- fin de niveau ---------- */
-  function starsFor() { var f = timeLeft / L.secs; return f > 0.5 ? 3 : f > 0.2 ? 2 : 1; }
+  function starsFor() { var f = timeLeft / L.secs; return f > 0.3 ? 3 : f > 0.12 ? 2 : 1; }
   function win() {
     state = 'end'; winT = performance.now(); ZVK.sfx('win'); ZVK.haptic('success'); check();
     var s = starsFor(), gain = 10 + s * 5; SAVE.coins += gain; SAVE.stars[L.n] = Math.max(SAVE.stars[L.n] || 0, s); SAVE.lvl = Math.max(SAVE.lvl, L.n + 1); save();
@@ -966,7 +971,8 @@ html.ban.tight #end h1{font-size:28px}
     var lv = L; setTimeout(function () { if (L === lv && state === 'end') showEnd(true, s, gain); }, 900);
   }
   function timeUp() {
-    state = 'cont'; ZVK.sfx('back');
+    if (drag) { pos[drag.i] = drag.from; drag = null; check(); }
+    state = 'cont'; ZVK.sfx('undo', { pitch: 0.7 });
     if (!contUsed && ZVADS.ok()) { $('contT').textContent = tr('timeUp'); $('contY').textContent = tr('cont30'); $('contN').textContent = tr('noThanks'); showOver('cont'); return; }
     lose();
   }
@@ -1009,7 +1015,7 @@ html.ban.tight #end h1{font-size:28px}
   $('sVib').onchange = function () { SAVE.vib = this.checked ? 1 : 0; save(); };
   $('sLang').onchange = function () { SAVE.lang = this.value; save(); location.reload(); };
   $('adch').onclick = function () { ZVADS.choix(); };
-  function fitTitle(el) { el.style.fontSize = ''; var f = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && f > 16) { f -= 2; el.style.fontSize = f + 'px'; } }
+  function fitTitle(el) { el.style.fontSize = ''; var f = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && f > 11) { f -= 2; el.style.fontSize = f + 'px'; } }
   /* ---------- tutoriel sans texte : la main amène un bouton à sa place ---------- */
   function tutorial() {
     if (state !== 'play' || SAVE.tut) return;

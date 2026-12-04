@@ -100,7 +100,8 @@ html.ban.tight #end h1{font-size:28px}
     } catch (e) { ctx = null; }
     return ctx;
   }
-  function unlock() {   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
+  function unlock() {
+    if (W.ZVADS && W.ZVADS.occupe) return;   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
     try { if (!W.webkit && navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* Safari previews: audible even with the silent switch on; in the app the shell sets .ambient (Expert 04/12) */
     var c = audio(); if (!c || c.state === 'running') return;
     c.resume();
@@ -264,7 +265,7 @@ html.ban.tight #end h1{font-size:28px}
   var lastPlay = {};
   function sfx(name, o) {
     name = ALIAS[name] || name; o = o || {};
-    if (muted) return;
+    if (muted || (W.ZVADS && W.ZVADS.occupe)) return;   /* tester 04/12: no sound (and no resume) while an ad is on screen */
     var c = audio(); if (!c) return;
     if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
     var t = c.currentTime;
@@ -301,7 +302,7 @@ html.ban.tight #end h1{font-size:28px}
     o.connect(g); g.connect(MU.g); o.start(t); o.stop(t + d + 0.05);
   }
   function mtick() {
-    var c = ctx; if (!c || !MU.on || c.state !== 'running') return;
+    var c = ctx; if (!c || !MU.on || c.state !== 'running' || (W.ZVADS && W.ZVADS.occupe)) return;
     var o = MU.o, beat = 60 / o.bpm / 2, prog = PROGS[o.prog] || o.prog || PROGS.cosy;
     if (MU.next < c.currentTime) MU.next = c.currentTime + 0.05;
     while (MU.next < c.currentTime + 0.3) {

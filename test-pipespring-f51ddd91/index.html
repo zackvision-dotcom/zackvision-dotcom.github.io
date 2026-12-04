@@ -99,7 +99,8 @@ html.ban.tight #end h1{font-size:28px}
     } catch (e) { ctx = null; }
     return ctx;
   }
-  function unlock() {   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
+  function unlock() {
+    if (W.ZVADS && W.ZVADS.occupe) return;   /* the context is created at idle after load (tester 01/12: creating it inside the 1st touch blocked 160-610 ms) ; the gesture only resumes it */
     try { if (!W.webkit && navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}   /* Safari previews: audible even with the silent switch on; in the app the shell sets .ambient (Expert 04/12) */
     var c = audio(); if (!c || c.state === 'running') return;
     c.resume();
@@ -263,7 +264,7 @@ html.ban.tight #end h1{font-size:28px}
   var lastPlay = {};
   function sfx(name, o) {
     name = ALIAS[name] || name; o = o || {};
-    if (muted) return;
+    if (muted || (W.ZVADS && W.ZVADS.occupe)) return;   /* tester 04/12: no sound (and no resume) while an ad is on screen */
     var c = audio(); if (!c) return;
     if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
     var t = c.currentTime;
@@ -300,7 +301,7 @@ html.ban.tight #end h1{font-size:28px}
     o.connect(g); g.connect(MU.g); o.start(t); o.stop(t + d + 0.05);
   }
   function mtick() {
-    var c = ctx; if (!c || !MU.on || c.state !== 'running') return;
+    var c = ctx; if (!c || !MU.on || c.state !== 'running' || (W.ZVADS && W.ZVADS.occupe)) return;
     var o = MU.o, beat = 60 / o.bpm / 2, prog = PROGS[o.prog] || o.prog || PROGS.cosy;
     if (MU.next < c.currentTime) MU.next = c.currentTime + 0.05;
     while (MU.next < c.currentTime + 0.3) {
@@ -823,7 +824,7 @@ html.ban.tight #end h1{font-size:28px}
 })(typeof global !== "undefined" ? global : this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est arrosé !', lose: 'Temps écoulé', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', flowers: 'Fleurs arrosées : {0}/{1}', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : fixer 3 tuyaux', undo: 'Annuler', privacy: 'Confidentialité', locked: 'Ce tuyau est fixé', noHint: 'Tout est déjà bien placé' },
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est arrosé !', lose: 'Temps écoulé', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', flowers: 'Fleurs arrosées : {0}/{1}', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : fixer 3 tuyaux', undo: 'Annuler', privacy: 'Confidentialité', locked: 'Ce tuyau est fixé', noHint: 'Tout est déjà bien placé' },
  en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'All watered!', lose: "Time's up", gain: '+{0} coins · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', timeUp: 'Out of time!', cont30: '▶ Video: +30 seconds', noThanks: 'No thanks', flowers: 'Flowers watered: {0}/{1}', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', hint: 'Hint: fix 3 pipes', undo: 'Undo', privacy: 'Privacy', locked: 'This pipe is fixed', noHint: 'Everything is already in place' },
  es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Todo regado!', lose: 'Se acabó el tiempo', gain: '+{0} monedas · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', timeUp: '¡Sin tiempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'No, gracias', flowers: 'Flores regadas: {0}/{1}', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', hint: 'Pista: fijar 3 tubos', undo: 'Deshacer', privacy: 'Privacidad', locked: 'Este tubo está fijo', noHint: 'Todo está ya en su sitio' },
  pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Tudo regado!', lose: 'Tempo esgotado', gain: '+{0} moedas · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', timeUp: 'Acabou o tempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'Não, obrigado', flowers: 'Flores regadas: {0}/{1}', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', hint: 'Dica: fixar 3 canos', undo: 'Desfazer', privacy: 'Privacidade', locked: 'Este cano está fixo', noHint: 'Tudo já está no lugar' },
@@ -895,17 +896,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     if (n === 1 && !SAVE.tut) setTimeout(tutorial, 700);
   }
   /* ---------- géométrie écran ---------- */
-  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, CS = 60, OX = 0, OY = 0;
+  var board = $('board'), cv = $('cv'), cx0 = cv.getContext('2d'), cx = cx0, DPR = 1, BW = 0, BH = 0, CS = 60, OX = 0, OY = 0;
+  var BR = { left: 0, top: 0, width: 0, height: 0 };   /* board rect, cached in measure() (no layout read in input handlers) */
+  /* perf (tester 04/12): static layer = board + tiles, pre-rendered offscreen; pipes = cached sprites; redraw only when something moves */
+  var bg = D.createElement('canvas'), bx = bg.getContext('2d'), SPR = {}, SPRK = '', dirty = true;
   function measure() {
-    DPR = Math.min(2.5, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight;
-    cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
+    DPR = Math.min(2, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight;
+    var w = Math.round(BW * DPR), h = Math.round(BH * DPR);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var r = board.getBoundingClientRect(); BR = { left: r.left, top: r.top, width: r.width, height: r.height };
+    dirty = true;
     if (!L) return;
     CS = Math.floor(Math.min(96, (BW - 24) / (L.w + 0.3), (BH - 24) / (L.h + 0.3)));
     OX = Math.round((BW - CS * L.w) / 2); OY = Math.round((BH - CS * L.h) / 2);
+    if (SPRK !== CS + '|' + DPR) { SPR = {}; SPRK = CS + '|' + DPR; }
+    if (bg.width !== cv.width || bg.height !== cv.height) { bg.width = cv.width; bg.height = cv.height; }
+    paintStatic(-1);
   }
   function cellC(i) { return [OX + (i % L.w + 0.5) * CS, OY + (Math.floor(i / L.w) + 0.5) * CS]; }
   function cellAt(x, y) { var gx = Math.floor((x - OX) / CS), gy = Math.floor((y - OY) / CS); return (gx < 0 || gy < 0 || gx >= L.w || gy >= L.h) ? -1 : gy * L.w + gx; }
-  function screenXY(i) { var r = board.getBoundingClientRect(), c = cellC(i); return { x: r.left + c[0], y: r.top + c[1] }; }
+  function screenXY(i) { var c = cellC(i); return { x: BR.left + c[0], y: BR.top + c[1] }; }
   /* ---------- animation helpers ---------- */
   function easeBack(k) { var s = 2.2; k -= 1; return k * k * ((s + 1) * k + s) + 1; }
   function rotOffset(i, now) {   /* visual angle lag of a rotating cell (radians, 0 = settled) with a small overshoot */
@@ -915,7 +925,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   }
   /* ---------- rendu ---------- */
   function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-  function drawBoard(now) {
+  function paintBoard() {   /* static part of the board: shadow, frame, earth, grass and every tile (drawn into the offscreen layer) */
     var W = CS * L.w, H = CS * L.h, pad = Math.max(6, CS * 0.14);
     cx.fillStyle = 'rgba(31,58,86,.16)'; cx.beginPath(); cx.ellipse(OX + W / 2, OY + H + pad + 6, W * 0.52, pad * 0.9, 0, 0, 7); cx.fill();
     rr(OX - pad, OY - pad, W + pad * 2, H + pad * 2, pad * 1.4); cx.fillStyle = C_EARTHD; cx.fill();
@@ -932,66 +942,115 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
         rr(x, y, s, s, r); var gg = cx.createLinearGradient(0, y, 0, y + s); gg.addColorStop(0, '#C9A898'); gg.addColorStop(1, '#AE8B7B'); cx.fillStyle = gg; cx.fill();
         cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 2; rr(x + 2, y + 2, s - 4, s - 4, r * 0.8); cx.stroke();
       }
-      if (hintC[i]) { cx.strokeStyle = 'rgba(255,209,102,' + (0.55 + 0.25 * Math.sin(now / 200)) + ')'; cx.lineWidth = 3; rr(x + 1, y + 1, s - 2, s - 2, r); cx.stroke(); }
+    }
+  }
+  function paintStatic(ci) {   /* rebuild the offscreen layer: whole (ci < 0, level load / resize) or only the area of tile ci (pixel-aligned clip) */
+    if (!L || bg.width < 1 || bg.height < 1 || CS < 4) return;
+    var keep = cx; cx = bx;
+    bx.setTransform(1, 0, 0, 1, 0, 0);
+    if (ci >= 0) {
+      var c = cellC(ci), x0 = Math.floor((c[0] - CS / 2) * DPR), y0 = Math.floor((c[1] - CS / 2) * DPR), x1 = Math.ceil((c[0] + CS / 2) * DPR), y1 = Math.ceil((c[1] + CS / 2 + 3) * DPR);
+      bx.save(); bx.beginPath(); bx.rect(x0, y0, x1 - x0, y1 - y0); bx.clip(); bx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    } else bx.clearRect(0, 0, bg.width, bg.height);
+    bx.setTransform(DPR, 0, 0, DPR, 0, 0); paintBoard();
+    if (ci >= 0) bx.restore();
+    bx.setTransform(1, 0, 0, 1, 0, 0); cx = keep;
+  }
+  function drawHints(at) {
+    for (var i = 0; i < L.w * L.h; i++) if (hintC[i]) {
+      var c = cellC(i), s = CS * 0.92, x = c[0] - s / 2, y = c[1] - s / 2, r = CS * 0.16;
+      cx.strokeStyle = 'rgba(255,209,102,' + (0.55 + 0.25 * Math.sin(at / 200)) + ')'; cx.lineWidth = 3; rr(x + 1, y + 1, s - 2, s - 2, r); cx.stroke();
     }
   }
   function armEnd(d, h) { return [PIPE.DX[d] * h, PIPE.DY[d] * h]; }
-  function drawPipe(i, now, won) {
-    var m = rot[i], c = cellC(i), h = CS / 2, tw = CS * 0.3, a = rotOffset(i, now), wg = now - wig[i];
-    if (wg < 300) a += Math.sin(wg / 300 * Math.PI * 4) * 0.12 * (1 - wg / 300);
-    cx.save(); cx.translate(c[0], c[1]); cx.rotate(a);
-    var arms = []; for (var d = 0; d < 4; d++) if (m & (1 << d)) arms.push(d);
-    var stroke = function (w, col, cap) { cx.lineCap = cap || 'butt'; cx.lineWidth = w; cx.strokeStyle = col; cx.beginPath(); arms.forEach(function (d) { var e = armEnd(d, h); cx.moveTo(0, 0); cx.lineTo(e[0], e[1]); }); cx.stroke(); };
-    /* soft drawn shadow */
-    cx.save(); cx.translate(2, 3); stroke(tw + 4, 'rgba(40,25,20,.25)'); cx.fillStyle = 'rgba(40,25,20,.25)'; cx.beginPath(); cx.arc(0, 0, (tw + 4) / 2, 0, 7); cx.fill(); cx.restore();
-    stroke(tw + 5, C_PIPED); cx.fillStyle = C_PIPED; cx.beginPath(); cx.arc(0, 0, (tw + 5) / 2, 0, 7); cx.fill();
-    stroke(tw, C_PIPE); cx.fillStyle = C_PIPE; cx.beginPath(); cx.arc(0, 0, tw / 2, 0, 7); cx.fill();
-    /* flanges at each cell edge */
+  function armsOf(m) { var arms = []; for (var d = 0; d < 4; d++) if (m & (1 << d)) arms.push(d); return arms; }
+  function strokeArms(arms, h, w, col, cap) { cx.lineCap = cap || 'butt'; cx.lineWidth = w; cx.strokeStyle = col; cx.beginPath(); arms.forEach(function (d) { var e = armEnd(d, h); cx.moveTo(0, 0); cx.lineTo(e[0], e[1]); }); cx.stroke(); }
+  function paintPipeBase(m) {   /* piece at the origin: soft shadow, body, flanges, dry inner channel */
+    var arms = armsOf(m), h = CS / 2, tw = CS * 0.3;
+    cx.save(); cx.translate(2, 3); strokeArms(arms, h, tw + 4, 'rgba(40,25,20,.25)'); cx.fillStyle = 'rgba(40,25,20,.25)'; cx.beginPath(); cx.arc(0, 0, (tw + 4) / 2, 0, 7); cx.fill(); cx.restore();
+    strokeArms(arms, h, tw + 5, C_PIPED); cx.fillStyle = C_PIPED; cx.beginPath(); cx.arc(0, 0, (tw + 5) / 2, 0, 7); cx.fill();
+    strokeArms(arms, h, tw, C_PIPE); cx.fillStyle = C_PIPE; cx.beginPath(); cx.arc(0, 0, tw / 2, 0, 7); cx.fill();
     arms.forEach(function (d) { var e = armEnd(d, h - CS * 0.07), px = PIPE.DY[d] !== 0, fw = tw + 9, fd = CS * 0.1;
       cx.fillStyle = C_PIPED; rr(e[0] - (px ? fw : fd) / 2, e[1] - (px ? fd : fw) / 2, px ? fw : fd, px ? fd : fw, 3); cx.fill();
       cx.fillStyle = C_PIPEL; rr(e[0] - (px ? fw - 4 : fd - 4) / 2, e[1] - (px ? fd - 4 : fw - 4) / 2, px ? fw - 4 : fd - 4, px ? fd - 4 : fw - 4, 2); cx.fill(); });
-    /* inner channel: dry, then water filling from the entry side */
-    var cw = tw * 0.46; stroke(cw, C_DRY, 'round');
-    var f = fill[i];
-    if (f > 0 && F.wet[i] && !ranim[i]) {
-      var ent = F.par[i], col = won ? 'hsl(' + (190 + 10 * Math.sin(now / 150)) + ',90%,60%)' : C_WATER;
+    strokeArms(arms, h, tw * 0.46, C_DRY, 'round');
+  }
+  function paintPipeHi(m) {   /* white highlight, always on top of the water */
+    var arms = armsOf(m), h = CS / 2, tw = CS * 0.3;
+    cx.globalAlpha = 0.45; cx.lineCap = 'round'; cx.lineWidth = Math.max(2, tw * 0.12); cx.strokeStyle = '#fff'; cx.beginPath();
+    arms.forEach(function (d) { var e = armEnd(d, h * 0.82), o = tw * 0.32, ox = PIPE.DY[d] !== 0 ? -o : 0, oy = PIPE.DX[d] !== 0 ? -o : 0; cx.moveTo(e[0] * 0.45 + ox, e[1] * 0.45 + oy); cx.lineTo(e[0] + ox, e[1] + oy); });
+    cx.stroke(); cx.globalAlpha = 1;
+  }
+  /* sprite kinds: D = dry piece + highlight, W = full of water + highlight, A = piece only, H = highlight only (A/H frame live water) */
+  function sprite(m, kind, qx, qy) {
+    var key = m + kind + qx + ',' + qy, s = SPR[key]; if (s) return s;
+    var half = CS / 2 + Math.ceil(CS * 0.08) + 4, o = Math.ceil(half * DPR), c = D.createElement('canvas'); c.width = c.height = 2 * o;
+    var keep = cx; cx = c.getContext('2d'); cx.setTransform(DPR, 0, 0, DPR, o + qx, o + qy);
+    if (kind !== 'H') paintPipeBase(m);
+    if (kind === 'W') strokeArms(armsOf(m), CS / 2, CS * 0.3 * 0.46, C_WATER, 'round');
+    if (kind !== 'A') paintPipeHi(m);
+    cx = keep;
+    return (SPR[key] = { c: c, o: o });
+  }
+  var PL = { a: 0, X: 0, Y: 0, ix: 0, iy: 0, qx: 0, qy: 0, co: 1, si: 0 };   /* placement of the cell being drawn */
+  function place(c, a) {
+    var X = c[0] * DPR, Y = c[1] * DPR; PL.a = a; PL.X = X; PL.Y = Y; PL.qx = PL.qy = 0;
+    if (a === 0) {   /* snap to device pixels; the sprite carries the sub-pixel part (quarter pixels) so lines stay crisp */
+      PL.ix = Math.floor(X); PL.iy = Math.floor(Y); PL.qx = Math.round((X - PL.ix) * 4) / 4; PL.qy = Math.round((Y - PL.iy) * 4) / 4;
+      if (PL.qx === 1) { PL.ix++; PL.qx = 0; } if (PL.qy === 1) { PL.iy++; PL.qy = 0; }
+    } else { PL.co = Math.cos(a) * DPR; PL.si = Math.sin(a) * DPR; }
+  }
+  function blit(s) {
+    if (PL.a === 0) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(s.c, PL.ix - s.o, PL.iy - s.o); }
+    else { cx.setTransform(PL.co, PL.si, -PL.si, PL.co, PL.X, PL.Y); cx.drawImage(s.c, -s.o / DPR, -s.o / DPR, s.c.width / DPR, s.c.height / DPR); }
+  }
+  function drawPipe(i, now, at, won, rip) {
+    var m = rot[i], c = cellC(i), h = CS / 2, tw = CS * 0.3, a = rotOffset(i, now), wg = now - wig[i];
+    if (wg < 300) a += Math.sin(wg / 300 * Math.PI * 4) * 0.12 * (1 - wg / 300);
+    var f = fill[i], wet = f > 0 && F.wet[i] && !ranim[i], full = wet && f >= 1, kind = !wet ? 'D' : (full && !won) ? 'W' : 'A';
+    place(c, a); blit(sprite(m, kind, PL.qx, PL.qy));
+    if (kind === 'A') {   /* water filling from the entry side (or shimmering after a win) */
+      if (a === 0) cx.setTransform(DPR, 0, 0, DPR, PL.X, PL.Y); else cx.setTransform(PL.co, PL.si, -PL.si, PL.co, PL.X, PL.Y);
+      var arms = armsOf(m), cw = tw * 0.46, ent = F.par[i], col = won ? 'hsl(' + (190 + 10 * Math.sin(at / 150)) + ',90%,60%)' : C_WATER;
       cx.lineCap = 'round'; cx.lineWidth = cw; cx.strokeStyle = col; cx.beginPath();
       var p1 = ent < 0 ? 1 : Math.min(1, f * 2), p2 = ent < 0 ? f : Math.max(0, f * 2 - 1);
       if (ent >= 0) { var ee = armEnd(ent, h); cx.moveTo(ee[0], ee[1]); cx.lineTo(ee[0] * (1 - p1), ee[1] * (1 - p1)); }
       if (p2 > 0) arms.forEach(function (d) { if (d === ent) return; var e = armEnd(d, h); cx.moveTo(0, 0); cx.lineTo(e[0] * p2, e[1] * p2); });
       cx.stroke();
-      if (f >= 1) {   /* moving ripples on full pipes */
-        cx.setLineDash([cw * 0.5, cw * 1.6]); cx.lineDashOffset = -now / 40; cx.lineWidth = cw * 0.38; cx.strokeStyle = C_WATERL; cx.beginPath();
-        if (ent >= 0) { var e0 = armEnd(ent, h); cx.moveTo(e0[0], e0[1]); cx.lineTo(0, 0); }
-        arms.forEach(function (d) { if (d === ent) return; var e = armEnd(d, h); cx.moveTo(0, 0); cx.lineTo(e[0], e[1]); });
-        cx.stroke(); cx.setLineDash([]);
-      }
+      blit(sprite(m, 'H', PL.qx, PL.qy));
     }
-    /* highlight */
-    cx.globalAlpha = 0.45; cx.lineCap = 'round'; cx.lineWidth = Math.max(2, tw * 0.12); cx.strokeStyle = '#fff'; cx.beginPath();
-    arms.forEach(function (d) { var e = armEnd(d, h * 0.82), o = tw * 0.32, ox = PIPE.DY[d] !== 0 ? -o : 0, oy = PIPE.DX[d] !== 0 ? -o : 0; cx.moveTo(e[0] * 0.45 + ox, e[1] * 0.45 + oy); cx.lineTo(e[0] + ox, e[1] + oy); });
-    cx.stroke(); cx.globalAlpha = 1;
-    cx.restore();
+    if (full) rip.push(i, a);
   }
-  function drawSpring(now) {
+  function drawRipples(rip, at) {   /* moving ripples of every full pipe, in one dashed path */
+    if (!rip.length) return;
+    var h = CS / 2, cw = CS * 0.3 * 0.46;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.setLineDash([cw * 0.5, cw * 1.6]); cx.lineDashOffset = -at / 40; cx.lineWidth = cw * 0.38; cx.strokeStyle = C_WATERL; cx.lineCap = 'round'; cx.beginPath();
+    for (var k = 0; k < rip.length; k += 2) {
+      var i = rip[k], a = rip[k + 1], c = cellC(i), co = Math.cos(a), si = Math.sin(a), ent = F.par[i], arms = armsOf(rot[i]);
+      if (ent >= 0) { var e0 = armEnd(ent, h); cx.moveTo(c[0] + e0[0] * co - e0[1] * si, c[1] + e0[0] * si + e0[1] * co); cx.lineTo(c[0], c[1]); }
+      for (var j = 0; j < arms.length; j++) { var d = arms[j]; if (d === ent) continue; var e = armEnd(d, h); cx.moveTo(c[0], c[1]); cx.lineTo(c[0] + e[0] * co - e[1] * si, c[1] + e[0] * si + e[1] * co); }
+    }
+    cx.stroke(); cx.setLineDash([]);
+  }
+  function drawSpring(at) {
     var c = cellC(L.src), r = CS * 0.3;
     cx.fillStyle = 'rgba(40,25,20,.25)'; cx.beginPath(); cx.ellipse(c[0] + 2, c[1] + 4, r * 1.05, r, 0, 0, 7); cx.fill();
     cx.fillStyle = '#B0BEC5'; cx.strokeStyle = C_INK; cx.lineWidth = 3; cx.beginPath(); cx.arc(c[0], c[1], r, 0, 7); cx.fill(); cx.stroke();
     cx.fillStyle = '#8FA3AD'; cx.beginPath(); cx.arc(c[0], c[1], r * 0.72, 0, 7); cx.fill();
     cx.fillStyle = C_WATER; cx.beginPath(); cx.arc(c[0], c[1], r * 0.62, 0, 7); cx.fill();
-    var k = (now / 1100) % 1; cx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(c[0], c[1], r * 0.62 * k, 0, 7); cx.stroke();
-    var by = c[1] - r * 0.25 - Math.abs(Math.sin(now / 260)) * CS * 0.12, dr = CS * 0.09;
+    var k = (at / 1100) % 1; cx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - k)) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(c[0], c[1], r * 0.62 * k, 0, 7); cx.stroke();
+    var by = c[1] - r * 0.25 - Math.abs(Math.sin(at / 260)) * CS * 0.12, dr = CS * 0.09;
     cx.fillStyle = C_WATER; cx.strokeStyle = C_INK; cx.lineWidth = 2; cx.beginPath();
     cx.moveTo(c[0], by - dr * 2.1); cx.bezierCurveTo(c[0] + dr * 1.2, by - dr * 0.6, c[0] + dr, by + dr, c[0], by + dr); cx.bezierCurveTo(c[0] - dr, by + dr, c[0] - dr * 1.2, by - dr * 0.6, c[0], by - dr * 2.1); cx.fill(); cx.stroke();
   }
-  function drawFlower(i, k, now) {
+  function drawFlower(i, k, now, at) {
     var c = cellC(i), b = bloom[i], bt = now - bounce[i], s = 1;
     if (bt < 600) s = 1 + 0.3 * Math.sin(bt / 600 * Math.PI * 3) * (1 - bt / 600);
     var x = c[0], y = c[1] - CS * 0.04 - (bt < 600 ? Math.sin(bt / 600 * Math.PI) * CS * 0.08 : 0), R = CS * 0.2 * s, pc = k % 2 ? C_GOLD : C_PINK, cc = k % 2 ? C_PINK : C_GOLD;
     cx.fillStyle = 'rgba(40,25,20,.22)'; cx.beginPath(); cx.ellipse(c[0] + 2, c[1] + CS * 0.26, CS * 0.22, CS * 0.06, 0, 0, 7); cx.fill();
     cx.fillStyle = C_LEAF; cx.strokeStyle = C_INK; cx.lineWidth = 1.6;
     [-1, 1].forEach(function (sd) { cx.beginPath(); cx.ellipse(x + sd * CS * 0.17, c[1] + CS * 0.17, CS * 0.12, CS * 0.05, sd * 0.5, 0, 7); cx.fill(); cx.stroke(); });
-    var open = 0.25 + 0.75 * b, sway = Math.sin(now / 700 + i) * 0.06;
+    var open = 0.25 + 0.75 * b, sway = Math.sin(at / 700 + i) * 0.06;
     cx.save(); cx.translate(x, y); cx.rotate(sway + b * 0.4);
     for (var p = 0; p < 6; p++) {
       cx.save(); cx.rotate(p * Math.PI / 3); cx.translate(0, -R * 0.55 * open);
@@ -1003,42 +1062,51 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     if (b > 0.6) { cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(-R * 0.1, -R * 0.1, R * 0.09, 0, 7); cx.fill(); }
     cx.restore();
   }
+  var AT = 0;   /* ambient clock (ms): ripples, spring, sway, glows; it only runs while the board is animating, so the idle pose is frozen */
   function draw(now) {
-    if (!L) return;
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, BW, BH);
-    var won = state === 'end' && winT > 0;
-    drawBoard(now);
-    if (won) { var gl = 0.25 + 0.15 * Math.sin(now / 160); cx.fillStyle = 'rgba(168,236,255,' + gl + ')'; for (var j = 0; j < F.order.length; j++) { var cc = cellC(F.order[j]); cx.beginPath(); cx.arc(cc[0], cc[1], CS * 0.5, 0, 7); cx.fill(); } }
-    for (var i = 0; i < L.w * L.h; i++) drawPipe(i, now, won);
-    drawSpring(now);
-    L.flowers.forEach(function (fi, k) { drawFlower(fi, k, now); });
+    if (!L || cv.width < 1 || cv.height < 1 || bg.width !== cv.width || bg.height !== cv.height || CS < 4) return;
+    var won = state === 'end' && winT > 0, at = AT, rip = [];
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'copy'; cx.drawImage(bg, 0, 0); cx.globalCompositeOperation = 'source-over';
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); drawHints(at);
+    if (won) { var gl = 0.25 + 0.15 * Math.sin(at / 160); cx.fillStyle = 'rgba(168,236,255,' + gl + ')'; for (var j = 0; j < F.order.length; j++) { var cc = cellC(F.order[j]); cx.beginPath(); cx.arc(cc[0], cc[1], CS * 0.5, 0, 7); cx.fill(); } }
+    for (var i = 0; i < L.w * L.h; i++) drawPipe(i, now, at, won, rip);
+    drawRipples(rip, at);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawSpring(at);
+    L.flowers.forEach(function (fi, k) { drawFlower(fi, k, now, at); });
   }
   /* ---------- eau : remplissage progressif depuis la source ---------- */
   var SPD = 7;
-  function updWater(dt, now) {
-    var N = L.w * L.h, newly = 0;
-    for (var i = 0; i < N; i++) if (!F.wet[i] || ranim[i]) fill[i] = Math.max(0, fill[i] - dt * 8);
+  function updWater(dt, now) {   /* returns true when a fill or bloom value changed (the board must be redrawn) */
+    var N = L.w * L.h, newly = 0, moved = false, v;
+    for (var i = 0; i < N; i++) if ((!F.wet[i] || ranim[i]) && fill[i] > 0) { fill[i] = Math.max(0, fill[i] - dt * 8); moved = true; }
     for (var k = 0; k < F.order.length; k++) {
-      var c = F.order[k]; if (ranim[c]) continue;
-      if (c === L.src) { fill[c] = Math.min(1, fill[c] + dt * SPD); continue; }
+      var c = F.order[k]; if (ranim[c] || fill[c] >= 1) continue;
+      if (c === L.src) { fill[c] = Math.min(1, fill[c] + dt * SPD); moved = true; continue; }
       var e = F.par[c], pc = c + PIPE.DX[e] + PIPE.DY[e] * L.w;
-      if (fill[pc] >= 1) fill[c] = Math.min(1, fill[c] + dt * SPD);
+      if (fill[pc] >= 1) { fill[c] = Math.min(1, fill[c] + dt * SPD); moved = true; }
     }
     L.flowers.forEach(function (fi) {
       var tgt = F.wet[fi] && fill[fi] >= 1 ? 1 : 0, was = bloom[fi];
-      bloom[fi] = tgt ? Math.min(1, was + dt * 4) : Math.max(0, was - dt * 3);
+      bloom[fi] = tgt ? Math.min(1, was + dt * 4) : Math.max(0, was - dt * 3); if (bloom[fi] !== was) moved = true;
       if (tgt && was === 0) { bounce[fi] = now; newly++; var p = screenXY(fi); ZVK.sparkle(p.x, p.y, { color: '#FFF3B0', count: 8 }); }
     });
     if (newly) { ZVK.sfx('pop', { pitch: 1 + 0.08 * Math.min(8, F.fw) }); ZVK.haptic('light'); }
+    return moved;
+  }
+  function busy(now) {   /* a short animation is running: rotation, wiggle of a locked pipe, flower bounce */
+    for (var i = 0; i < rot.length; i++) if (ranim[i] || now - wig[i] < 300) return true;
+    for (var k = 0; k < L.flowers.length; k++) if (now - bounce[L.flowers[k]] < 600) return true;
+    return false;
   }
   function allBloomed() { for (var k = 0; k < L.flowers.length; k++) if (bloom[L.flowers[k]] < 1) return false; return true; }
   /* ---------- taper un tuyau ---------- */
   function rotate(i, dir, quiet) {   /* dir 1 = clockwise (tap), -1 = undo */
     if (!L || i < 0 || i >= rot.length) return false;
-    if (lock[i]) { wig[i] = performance.now(); if (!quiet) { ZVK.sfx('error', { vol: 0.4 }); if (i !== L.src) toast(tr('locked')); } return false; }
+    if (lock[i]) { wig[i] = performance.now(); dirty = true; if (!quiet) { ZVK.sfx('error', { vol: 0.4 }); if (i !== L.src) toast(tr('locked')); } return false; }
     var now = performance.now(), cur = rotOffset(i, now);
     rot[i] = PIPE.rot(rot[i], dir > 0 ? 1 : 3); ranim[i] = { from: cur - dir * Math.PI / 2, t0: now };
-    var reach = F.order.length; F = PIPE.flow(L, rot);
+    var reach = F.order.length; F = PIPE.flow(L, rot); dirty = true;
     if (!quiet) { ZVK.sfx('card_flip', { vol: 0.6, pitch: 1.1 + Math.random() * 0.2 }); ZVK.haptic('light'); if (F.order.length > reach) setTimeout(function () { ZVK.sfx('pose', { vol: 0.5 }); }, 90); }
     hud();
     return true;
@@ -1051,7 +1119,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     if (F.done) win();
     return true;
   }
-  function local(ev) { var r = board.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+  function local(ev) { return [ev.clientX - BR.left, ev.clientY - BR.top]; }
   board.addEventListener('pointerdown', function (ev) {
     if (state !== 'play' || ZVADS.occupe || ptr !== null) return;   /* one finger at a time */
     var m = local(ev), i = cellAt(m[0], m[1]); if (i < 0) return;
@@ -1059,7 +1127,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   });
   function up(ev) { if (ev.pointerId === ptr) ptr = null; }
   board.addEventListener('pointerup', up); board.addEventListener('pointercancel', up); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  function tapXY(x, y) { var r = board.getBoundingClientRect(), i = cellAt(x - r.left, y - r.top); return i < 0 ? false : tapCell(i); }
+  function tapXY(x, y) { var i = cellAt(x - BR.left, y - BR.top); return i < 0 ? false : tapCell(i); }
   /* ---------- HUD ---------- */
   function hud() {
     if (!L) return;
@@ -1082,6 +1150,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
         if (!L || state !== 'play') return;
         var turns = 0; while (rot[c] !== L.sol[c] && turns < 4) { rot[c] = PIPE.rot(rot[c], 1); turns++; }
         ranim[c] = { from: -turns * Math.PI / 2, t0: performance.now() }; lock[c] = true; hintC[c] = 1;
+        paintStatic(c); dirty = true;
         F = PIPE.flow(L, rot); var p = screenXY(c); ZVK.sparkle(p.x, p.y, { color: '#FFD166', count: 12 }); ZVK.sfx('unlock', { pitch: 1 + k * 0.1 });
         hud(); if (F.done) win();
       }, k * 180);
@@ -1105,14 +1174,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   var pending = null;
   function win() {
     if (state !== 'play') return;
-    state = 'end'; winT = performance.now(); endShown = false; ZVK.sfx('valid'); ZVK.haptic('success'); ZVK.hand.hide();
+    state = 'end'; winT = performance.now(); endShown = false; dirty = true; ZVK.sfx('valid'); ZVK.haptic('success'); ZVK.hand.hide();
     var s = starsFor(), gain = 10 + s * 5; SAVE.coins += gain; SAVE.stars[L.n] = Math.max(SAVE.stars[L.n] || 0, s); SAVE.lvl = Math.max(SAVE.lvl, L.n + 1);
     if (L.n === 1) SAVE.tut = 1; save();
     pending = { s: s, gain: gain, lv: L }; hud();
   }
   function finishWin() {   /* called by the loop once the water reached every flower */
     var p = pending; pending = null; if (!p || p.lv !== L) return;
-    ZVK.sfx('win'); var b = board.getBoundingClientRect();
+    ZVK.sfx('win'); var b = BR;
     ZVK.confetti({ x: b.left + b.width / 2, y: b.top + b.height / 3, colors: [C_PINK, C_GOLD, C_WATER, '#FFFFFF', C_PIPE] });
     L.flowers.forEach(function (fi, k) { setTimeout(function () { var q = screenXY(fi); ZVK.stars(q.x, q.y, { color: k % 2 ? C_PINK : C_GOLD, count: 8 }); }, k * 60); });
     var lv = L; setTimeout(function () { if (L === lv && state === 'end') showEnd(true, p.s, p.gain); }, 1100);
@@ -1124,7 +1193,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   }
   $('contY').onclick = function () { if (ZVADS.occupe || state !== 'cont') return; ZVADS.video().then(function (ok) { if (ok) { contUsed = true; timeLeft += 30; state = 'play'; showOnly('game'); last = performance.now(); hud(); } else lose(); }); };
   $('contN').onclick = function () { if (ZVADS.occupe || state !== 'cont') return; lose(); };
-  function lose() { state = 'end'; winT = 0; showEnd(false, 0, 0); }
+  function lose() { state = 'end'; winT = 0; dirty = true; showEnd(false, 0, 0); }
   var lastWon = false;
   function showEnd(won, s, gain) {
     lastWon = won; endShown = true; $('endT').textContent = won ? tr('win') : tr('lose');
@@ -1175,17 +1244,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     ZVK.hand.tap(screenXY(c));
   }
   /* ---------- boucle ---------- */
+  var AMB = 3000, ambUntil = 0, lastDraw = -1e9;
   function loop(now) {
     var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     if (state === 'play' && !ZVADS.occupe && !D.hidden) { timeLeft -= dt; ZVADS.jouer(dt); if (timeLeft <= 0) { timeLeft = 0; hud(); timeUp(); } else if (Math.floor(timeLeft + dt) !== Math.floor(timeLeft)) hud(); }
     if (L && !$('game').hidden) {
-      updWater(dt, now);
+      var moved = updWater(dt, now);
       if (pending && state === 'end' && (allBloomed() || now - winT > 3000)) finishWin();
-      draw(now);
+      if (moved || dirty || busy(now)) { dirty = true; ambUntil = now + AMB; }
+      var amb = now < ambUntil; if (amb) AT += dt * 1000;
+      /* moving: every frame; ambient only (ripples, spring, sway): ~30 Hz for AMB ms; idle: no drawing at all */
+      if (dirty || (amb && now - lastDraw >= 30)) { draw(now); lastDraw = now; dirty = false; }
     }
     requestAnimationFrame(loop);
   }
   addEventListener('resize', function () { if (L) measure(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (L) measure(); }).observe(board);
   /* ---------- démarrage ---------- */
   D.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = tr(e.dataset.t); });
   ['hint', 'undo'].forEach(function (k) { $('b_' + k).setAttribute('aria-label', tr(k)); });

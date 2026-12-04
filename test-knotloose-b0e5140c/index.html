@@ -790,7 +790,7 @@ html.ban.tight #end h1{font-size:28px}
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est démêlé !', lose: 'Temps écoulé', gain: '+{0} pelotes · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', cross: '{0} croisements', cross1: '1 croisement', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : placer un bouton', undo: 'Annuler', shuf: 'Mélanger', privacy: 'Confidentialité' },
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Tout est démêlé !', lose: 'Temps écoulé', gain: '+{0} pelotes · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', timeUp: 'Temps écoulé !', cont30: '▶ Vidéo : +30 secondes', noThanks: 'Non merci', cross: '{0} croisements', cross1: '1 croisement', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', hint: 'Indice : placer un bouton', undo: 'Annuler', shuf: 'Mélanger', privacy: 'Confidentialité' },
  en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'All untangled!', lose: "Time's up", gain: '+{0} yarn balls · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', timeUp: 'Out of time!', cont30: '▶ Video: +30 seconds', noThanks: 'No thanks', cross: '{0} crossings', cross1: '1 crossing', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', hint: 'Hint: place one button', undo: 'Undo', shuf: 'Shuffle', privacy: 'Privacy' },
  es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Todo desenredado!', lose: 'Se acabó el tiempo', gain: '+{0} ovillos · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', timeUp: '¡Sin tiempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'No, gracias', cross: '{0} cruces', cross1: '1 cruce', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', hint: 'Pista: colocar un botón', undo: 'Deshacer', shuf: 'Mezclar', privacy: 'Privacidad' },
  pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Tudo desembaraçado!', lose: 'Tempo esgotado', gain: '+{0} novelos · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', timeUp: 'Acabou o tempo!', cont30: '▶ Vídeo: +30 segundos', noThanks: 'Não, obrigado', cross: '{0} cruzamentos', cross1: '1 cruzamento', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', hint: 'Dica: posicionar um botão', undo: 'Desfazer', shuf: 'Embaralhar', privacy: 'Privacidade' },
@@ -838,9 +838,9 @@ html.ban.tight #end h1{font-size:28px}
     if (n === 1 && !SAVE.tut) setTimeout(tutorial, 700);
   }
   /* ---------- géométrie écran ---------- */
-  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, R = 26, PAD = 30;
+  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, R = 26, PAD = 30, dirty = true, moved = false, RECT = null, SPR = {};
   function measure() {
-    DPR = Math.min(2.5, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight; SPR = {}; dirty = true;   /* tester 04/12: DPR capped at 2 */
     cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
     var n = L ? L.start.length : 8; R = Math.max(22, Math.min(40, Math.min(BW, BH) / (n > 12 ? 13 : n > 8 ? 11 : 9)));
     PAD = R + 8;
@@ -848,8 +848,9 @@ html.ban.tight #end h1{font-size:28px}
   function toPx(p) { return [PAD + p[0] * (BW - 2 * PAD), PAD + p[1] * (BH - 2 * PAD)]; }
   function toU(x, y) { return [Math.max(0, Math.min(1, (x - PAD) / (BW - 2 * PAD))), Math.max(0, Math.min(1, (y - PAD) / (BH - 2 * PAD)))]; }
   /* ---------- rendu ---------- */
-  function yarn(a, b, col, w, hot, t) {
+  function yarn(a, b, col, w, hot, t, light) {
     cx.lineCap = 'round';
+    if (light) { cx.strokeStyle = 'rgba(60,35,20,.28)'; cx.lineWidth = w + 3; cx.beginPath(); cx.moveTo(a[0] + 2, a[1] + 3); cx.lineTo(b[0] + 2, b[1] + 3); cx.stroke(); cx.strokeStyle = hot ? '#b3262d' : col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); return; }
     cx.strokeStyle = 'rgba(60,35,20,.28)'; cx.lineWidth = w + 3; cx.beginPath(); cx.moveTo(a[0] + 2, a[1] + 3); cx.lineTo(b[0] + 2, b[1] + 3); cx.stroke();
     if (hot) { cx.strokeStyle = 'rgba(179,38,45,' + (0.35 + 0.2 * Math.sin(t * 6)) + ')'; cx.lineWidth = w + 9; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); }
     cx.strokeStyle = hot ? '#b3262d' : col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
@@ -861,16 +862,40 @@ html.ban.tight #end h1{font-size:28px}
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, BW, BH);
     var P = pos.map(toPx), w = Math.max(5, R * 0.3), solved = state === 'end' && winT > 0;
     var dn = drag ? drag.i : -1;
-    L.edges.forEach(function (e, i) { var hot = !solved && info.bad.has(i) && (e[0] === dn || e[1] === dn); yarn(P[e[0]], P[e[1]], solved ? '#c9a03a' : YARN[i % YARN.length], w, hot, t); });
+    if (dn >= 0) {   /* tester 04/12: while dragging, the threads and buttons that do not move come from a cached layer */
+      if (!STAT || STAT.i !== dn) STAT = staticLayer(dn, P, w, t);
+      cx.drawImage(STAT.c, 0, 0, BW, BH);
+      L.edges.forEach(function (e, i) { if (e[0] !== dn && e[1] !== dn) return; yarn(P[e[0]], P[e[1]], YARN[i % YARN.length], w, info.bad.has(i), t, true); });
+      crossMarks(P, w, t);
+      drawNode(P, dn, t); return;
+    }
+    STAT = null;
+    L.edges.forEach(function (e, i) { yarn(P[e[0]], P[e[1]], solved ? '#c9a03a' : YARN[i % YARN.length], w, false, t); });
     if (!solved) crossMarks(P, w, t);
-    P.forEach(function (p, i) {
+    P.forEach(function (p, i) { drawNode(P, i, t); });
+  }
+  var STAT = null;
+  function staticLayer(dn, P, w, t) {
+    var c = D.createElement('canvas'); c.width = cv.width; c.height = cv.height; var keep = cx; cx = c.getContext('2d'); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    L.edges.forEach(function (e, i) { if (e[0] === dn || e[1] === dn) return; yarn(P[e[0]], P[e[1]], YARN[i % YARN.length], w, false, t); });
+    P.forEach(function (p, i) { if (i !== dn) drawNode(P, i, t); });
+    cx = keep; return { c: c, i: dn };
+  }
+  function drawNode(P, i, t) {
+    var p = P[i];
+    {
       var big = drag && drag.i === i, r = R * (big ? 1.18 : 1) * (hintI === i ? 1 + 0.12 * Math.sin(t * 10) : 1);
-      cx.save(); cx.shadowColor = 'rgba(40,20,10,.45)'; cx.shadowBlur = big ? 14 : 6; cx.shadowOffsetY = big ? 8 : 3;
-      var im = IMG[i % (IMG.length || 1)];
-      if (im && im.complete && im.naturalWidth) cx.drawImage(im, p[0] - r, p[1] - r, r * 2, r * 2);
-      else { cx.fillStyle = YARN[i % YARN.length]; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill(); }
-      cx.restore();
-    });
+      var sp = sprite(i % (IMG.length || 8), big), k = r / (R * (big ? 1.18 : 1));
+      cx.drawImage(sp, p[0] - sp.cw * k / 2, p[1] - sp.ch * k / 2 + (big ? 5 : 2) * k, sp.cw * k, sp.ch * k);
+    }
+  }
+  function sprite(i, big) {   /* button image + its soft shadow, drawn once per size (tester 04/12: no shadowBlur per frame) */
+    var key = i + (big ? 'b' : 's'); if (SPR[key]) return SPR[key];
+    var r = R * (big ? 1.18 : 1), pad = big ? 18 : 10, sz = Math.ceil((r * 2 + pad * 2) * DPR), c = D.createElement('canvas'); c.width = c.height = sz;
+    var g = c.getContext('2d'); g.scale(DPR, DPR); g.shadowColor = 'rgba(40,20,10,.45)'; g.shadowBlur = big ? 14 : 6; g.shadowOffsetY = big ? 8 : 3;
+    var im = IMG[i];
+    if (im && im.complete && im.naturalWidth) g.drawImage(im, pad, pad, r * 2, r * 2); else { g.fillStyle = YARN[i % YARN.length]; g.beginPath(); g.arc(pad + r, pad + r, r, 0, 7); g.fill(); }
+    c.cw = sz / DPR; c.ch = sz / DPR; if (im && im.complete && im.naturalWidth) SPR[key] = c; return c;
   }
   function crossMarks(P, w, t) {   // a red cross-stitch X on every crossing point (the threads keep their own colour)
     var E = L.edges, k = Math.max(6, w * 1.25) * (1 + 0.08 * Math.sin(t * 5));
@@ -886,7 +911,7 @@ html.ban.tight #end h1{font-size:28px}
     }
   }
   function check() {
-    info = KNOT.crossings(pos, L.edges);
+    info = KNOT.crossings(pos, L.edges); dirty = true;
     var c = $('cross'); c.textContent = state === 'play' && info.count ? (info.count === 1 ? tr('cross1') : tr('cross', info.count)) : '';
   }
   function hud() {
@@ -904,11 +929,11 @@ html.ban.tight #end h1{font-size:28px}
     pos.forEach(function (p, i) { var q = toPx(p), d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = i; } });
     return best;
   }
-  function local(ev) { var r = board.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+  function local(ev) { var r = (drag && RECT) || board.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
   board.addEventListener('pointerdown', function (ev) {
     if (state !== 'play' || ZVADS.occupe || drag) return;
-    var m = local(ev), i = nodeAt(m[0], m[1]); if (i < 0) return;
-    ev.preventDefault(); var p = toPx(pos[i]);
+    RECT = board.getBoundingClientRect(); var m = local(ev), i = nodeAt(m[0], m[1]); if (i < 0) return;
+    ev.preventDefault(); var p = toPx(pos[i]); dirty = true;
     drag = { i: i, id: ev.pointerId, dx: p[0] - m[0], dy: p[1] - m[1], from: pos[i].slice() };
     hintI = -1; ZVK.sfx('pickup'); ZVK.haptic('light');
     try { board.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -916,12 +941,11 @@ html.ban.tight #end h1{font-size:28px}
   });
   board.addEventListener('pointermove', function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    var m = local(ev); pos[drag.i] = toU(m[0] + drag.dx, m[1] + drag.dy);
-    var before = info.count; check(); if (info.count < before) ZVK.sfx('tap', { vol: 0.35, pitch: 1.4 });
+    var m = local(ev); pos[drag.i] = toU(m[0] + drag.dx, m[1] + drag.dy); moved = true;   /* crossings counted once per frame in loop() */
   });
   function endDrag(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    var d = drag; drag = null;
+    var d = drag; drag = null; moved = false; dirty = true;
     if (state !== 'play') { pos[d.i] = d.from; check(); return; }   /* tester 04/12: no move once the time is up */
     if (Math.hypot(pos[d.i][0] - d.from[0], pos[d.i][1] - d.from[1]) > 0.002) { hist.push({ i: d.i, p: d.from }); if (hist.length > 60) hist.shift(); }
     ZVK.sfx('pose'); check(); hud();
@@ -971,7 +995,7 @@ html.ban.tight #end h1{font-size:28px}
     var lv = L; setTimeout(function () { if (L === lv && state === 'end') showEnd(true, s, gain); }, 900);
   }
   function timeUp() {
-    if (drag) { pos[drag.i] = drag.from; drag = null; check(); }
+    if (drag) { check(); if (info.count === 0) { drag = null; return win(); } pos[drag.i] = drag.from; drag = null; check(); }   /* Expert 04/12: last crossing undone in the last second = win */
     state = 'cont'; ZVK.sfx('undo', { pitch: 0.7 });
     if (!contUsed && ZVADS.ok()) { $('contT').textContent = tr('timeUp'); $('contY').textContent = tr('cont30'); $('contN').textContent = tr('noThanks'); showOver('cont'); return; }
     lose();
@@ -1026,7 +1050,8 @@ html.ban.tight #end h1{font-size:28px}
   function loop(now) {
     var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     if (state === 'play' && !ZVADS.occupe && !D.hidden) { timeLeft -= dt; ZVADS.jouer(dt); if (timeLeft <= 0) { timeLeft = 0; hud(); timeUp(); } else if (Math.floor(timeLeft + dt) !== Math.floor(timeLeft)) hud(); }
-    if (!$('game').hidden) draw(now / 1000);
+    if (moved && drag) { moved = false; var before = info.count; check(); if (info.count < before) ZVK.sfx('tap', { vol: 0.35, pitch: 1.4 }); dirty = true; }
+    if (!$('game').hidden && (dirty || drag || hintI >= 0 || (state === 'end' && winT))) { draw(now / 1000); dirty = false; }
     requestAnimationFrame(loop);
   }
   addEventListener('resize', function () { if (L) { measure(); } });

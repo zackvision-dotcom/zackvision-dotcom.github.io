@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2c4a36;font-family:Ge
 #timeP.low{background:#8e1f12;animation:pulse .6s infinite alternate}@keyframes pulse{to{transform:scale(1.06)}}
 #lvl{flex:1;text-align:center;font-weight:900;font-size:20px;color:#fbe9b7;text-shadow:0 2px 0 #000a}
 .ib{width:48px;height:48px;border:0;padding:0;background:none center/contain no-repeat;cursor:pointer}
-#board{position:relative;z-index:1;flex:1;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(var(--cols,2),1fr);align-content:center;gap:10px 10px;padding:4px 10px}
+#board{position:relative;z-index:1;flex:1;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(var(--cols,2),1fr);align-content:space-evenly;gap:10px 10px;padding:4px 10px}
 .shelf{position:relative;height:var(--sh,108px);border-radius:8px;transition:background .15s}
 .shelf.hot{background:#fff4}
 .back,.front{position:absolute;left:1%;right:1%;display:flex;justify-content:space-between;align-items:flex-end}
@@ -829,11 +829,11 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endS{font-size:32px}
   }
   /* ---------- rendu ---------- */
   var board = $('board');
-  function cols() { return st.length > 10 ? 3 : 2; }
+  function cols() { return st.length > 10 ? 3 : st.length > 5 ? 2 : 1; }
   function render() {
     board.innerHTML = ''; board.style.setProperty('--cols', cols());
     var land = innerWidth > innerHeight && innerHeight < 500, c = cols() + (land ? 1 : 0), rows = Math.ceil(st.length / c);
-    var hb = board.clientHeight || (innerHeight - 200), sh = Math.max(64, Math.min(170, (hb - 12 - (rows - 1) * 10) / rows, (Math.min(560, innerWidth) - 30) / c * .8));
+    var hb = board.clientHeight || (innerHeight - 200), sh = Math.max(64, Math.min(200, (hb - 12 - (rows - 1) * 10) / rows, (Math.min(560, innerWidth) - 30) / c * .95));
     board.style.setProperty('--sh', Math.round(sh) + 'px');
     st.forEach(function (sh, si) {
       var e = D.createElement('div'); e.className = 'shelf'; e.dataset.s = si;

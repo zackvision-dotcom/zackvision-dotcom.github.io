@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9e3ea;font-family:'A
 html.ban #title,html.ban #end,html.ban #settings{bottom:var(--ban)!important;padding-bottom:44px!important}
 html.ban.tight #end h1{font-size:28px}
 @media (max-width:420px){#hud{gap:5px;padding-left:8px;padding-right:8px}.pill{font-size:15px;padding:2px 8px 2px 2px;gap:4px}.pill img{width:26px;height:26px}}
-@media (orientation:landscape) and (max-height:500px){#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{margin-top:0;font-size:48px}#title .btn{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}#bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:14px}}
+@media (orientation:landscape) and (max-height:500px){#hud{padding:3px 10px 0}#left{position:absolute;left:8px;bottom:6px;font-size:13px}#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{margin-top:0;font-size:48px}#title .btn{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}#bar{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:14px}}
 </style></head><body>
 <div id="game">
  <div id="hud"><div class="pill" id="timeP"><span id="time">0:00</span></div><div id="lvl"></div>
@@ -724,40 +724,43 @@ html.ban.tight #end h1{font-size:28px}
   var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
   function cells(c) { var out = [[c.x, c.y]]; if (c.len === 2) out.push([c.x + (c.d % 2 ? 1 : 0), c.y + (c.d % 2 ? 0 : 1)]); return out; }
-  function occ(W, H, cars, skip) { var g = new Int16Array(W * H).fill(-1); cars.forEach(function (c, i) { if (c.out || i === skip) return; cells(c).forEach(function (p) { g[p[1] * W + p[0]] = i; }); }); return g; }
+  function occ(W, H, cars, skip, rocks) { var g = new Int16Array(W * H).fill(-1); (rocks || []).forEach(function (q) { g[q[1] * W + q[0]] = -2; }); cars.forEach(function (c, i) { if (c.out || i === skip) return; cells(c).forEach(function (p) { g[p[1] * W + p[0]] = i; }); }); return g; }
   function lane(W, H, c) {   // cells from the car's front edge to the border, in its direction
     var cs = cells(c), front = c.d === 0 || c.d === 3 ? cs[0] : cs[cs.length - 1], out = [], x = front[0] + DX[c.d], y = front[1] + DY[c.d];
     while (x >= 0 && y >= 0 && x < W && y < H) { out.push([x, y]); x += DX[c.d]; y += DY[c.d]; }
     return out;
   }
   function blocker(L, cars, i) {   // index of the first car in the lane, or -1 if the car can leave
-    var g = occ(L.W, L.H, cars, i), ln = lane(L.W, L.H, cars[i]);
-    for (var k = 0; k < ln.length; k++) { var o = g[ln[k][1] * L.W + ln[k][0]]; if (o >= 0) return { car: o, at: k }; }
+    var g = occ(L.W, L.H, cars, i, L.rocks), ln = lane(L.W, L.H, cars[i]);
+    for (var k = 0; k < ln.length; k++) { var o = g[ln[k][1] * L.W + ln[k][0]]; if (o >= 0 || o === -2) return { car: o, at: k }; }
     return null;
   }
-  function params(n) {
-    var W = n <= 3 ? 4 : n <= 10 ? 5 : 6, H = n <= 3 ? 5 : n <= 10 ? 6 : 7;
-    var fill = n <= 3 ? 0.45 : n <= 10 ? 0.6 : Math.min(0.82, 0.66 + n / 600);
-    return { W: W, H: H, fill: fill, secs: Math.round(45 + W * H * 1.6) };
+  function params(n) {   /* Expert 04/12: rising tiers 5x5 -> 6x6 (20) -> 7x7 (50) -> 8x8 (100), fuller within each tier, fixed obstacles from 30 */
+    var S, t;
+    if (n < 20) { S = 5; t = (n - 1) / 19; } else if (n < 50) { S = 6; t = (n - 20) / 30; } else if (n < 100) { S = 7; t = (n - 50) / 50; } else { S = 8; t = Math.min(1, (n - 100) / 100); }
+    var fill = n <= 3 ? 0.36 : 0.45 + 0.3 * t;
+    return { W: S, H: S, fill: fill, rocks: n >= 30 ? 1 + Math.floor(t * 3) : 0 };
   }
+  function secsFor(L) { return Math.round(20 + 3.5 * L.cars.length); }   /* at least 3 s per tap of the solution (one tap per car) */
   function generate(n, seed) {
     var p = params(n), r = rng(seed || (n * 7919 + 33));
     var best = null, bestR = 9;
     for (var tries = 0; tries < 80; tries++) {
-      var L = { n: n, W: p.W, H: p.H }, cars = [], target = Math.round(p.W * p.H * p.fill), fails = 0;
+      var L = { n: n, W: p.W, H: p.H, rocks: [] }, cars = [], target = Math.round(p.W * p.H * p.fill), fails = 0;
       var g = new Int16Array(p.W * p.H).fill(-1);
+      for (var k = 0; k < p.rocks; k++) { var rx = 1 + Math.floor(r() * (p.W - 2)), ry = 1 + Math.floor(r() * (p.H - 2)); if (g[ry * p.W + rx] === -1) { g[ry * p.W + rx] = -2; L.rocks.push([rx, ry]); } }
       while (fails < 400) {
         var used = cars.reduce(function (s, c) { return s + c.len; }, 0); if (used >= target) break;
         var c = { x: Math.floor(r() * p.W), y: Math.floor(r() * p.H), d: Math.floor(r() * 4), len: r() < 0.45 ? 2 : 1, col: Math.floor(r() * 8) };
         var cs = cells(c);
-        if (cs.some(function (q) { return q[0] >= p.W || q[1] >= p.H || g[q[1] * p.W + q[0]] >= 0; })) { fails++; continue; }
-        if (lane(p.W, p.H, c).some(function (q) { return g[q[1] * p.W + q[0]] >= 0; })) { fails++; continue; }
+        if (cs.some(function (q) { return q[0] >= p.W || q[1] >= p.H || g[q[1] * p.W + q[0]] !== -1; })) { fails++; continue; }
+        if (lane(p.W, p.H, c).some(function (q) { return g[q[1] * p.W + q[0]] !== -1; })) { fails++; continue; }
         cars.push(c); cs.forEach(function (q) { g[q[1] * p.W + q[0]] = cars.length - 1; });
       }
       L.cars = cars;
       var free = cars.filter(function (_, i) { return !blocker(L, cars, i); }).length;   // not too easy: most cars start blocked
       if (cars.length < 3) continue;
-      L.order = cars.map(function (_, i) { return i; }).reverse(); L.secs = p.secs;
+      L.order = cars.map(function (_, i) { return i; }).reverse(); L.secs = secsFor(L);
       if (free <= Math.max(2, cars.length * 0.4)) return L;
       if (free / cars.length < bestR) { bestR = free / cars.length; best = L; }   // fallback: the hardest deal found
     }
@@ -768,7 +771,7 @@ html.ban.tight #end h1{font-size:28px}
     for (var k = 0; k < cars.length; k++) { var i = cars.findIndex(function (c, j) { return !c.out && !blocker(L, cars, j); }); if (i < 0) return null; cars[i].out = true; seq.push(i); }
     return seq;
   }
-  var API = { rng: rng, cells: cells, lane: lane, blocker: blocker, params: params, generate: generate, solve: solve, DX: DX, DY: DY };
+  var API = { secsFor: secsFor, rng: rng, cells: cells, lane: lane, blocker: blocker, params: params, generate: generate, solve: solve, DX: DX, DY: DY };
   if (typeof module !== 'undefined') module.exports = API; else root.FERRY = API;
 })(this);
 </script>
@@ -818,17 +821,18 @@ html.ban.tight #end h1{font-size:28px}
   function startLevel(n) {
     L = FERRY.generate(n) || FERRY.generate(n, n * 31 + 7);
     cars = L.cars.map(function (c) { return { x: c.x, y: c.y, d: c.d, len: c.len, col: c.col, out: false, ox: 0, oy: 0, shake: 0 }; });
-    timeLeft = L.secs; contUsed = false; anims = []; picking = false;
-    state = 'play'; showOnly('game'); measure(); hud(); ZVADS.banniere();
+    if (picking && paidCrane) { SAVE.coins += CRANE; save(); }
+    timeLeft = L.secs; contUsed = false; anims = []; picking = false; paidCrane = false;
+    state = 'play'; showOnly('game'); measure(); hud(); ZVADS.banniere(); dirty = true;
     if (n === 1 && !SAVE.tut) setTimeout(tutorial, 700);
   }
   /* ---------- géométrie ---------- */
-  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, CS = 40, GX = 0, GY = 0, TOP = 0;
+  var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, CS = 40, GX = 0, GY = 0, TOP = 0, LAND = false, dirty = true;
   function measure() {
     DPR = Math.min(2.5, window.devicePixelRatio || 1); BW = board.clientWidth; BH = board.clientHeight;
     cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
-    var W = L ? L.W : 5, H = L ? L.H : 6; TOP = Math.min(BH * 0.2, 120);
-    CS = Math.floor(Math.min((BW - 24) / W, (BH - TOP - 16) / H)); GX = (BW - CS * W) / 2; GY = TOP + (BH - TOP - CS * H) / 2;
+    var W = L ? L.W : 5, H = L ? L.H : 6; LAND = BW > BH * 1.15; TOP = LAND ? 0 : Math.min(BH * 0.2, 120);   /* tester 04/12: landscape uses the full height */
+    CS = Math.floor(Math.min((BW - 24) / W, (BH - TOP - 16) / H)); GX = (BW - CS * W) / 2; GY = TOP + (BH - TOP - CS * H) / 2; dirty = true;
   }
   function cellPx(x, y) { return [GX + x * CS, GY + y * CS]; }
   /* ---------- rendu ---------- */
@@ -852,10 +856,22 @@ html.ban.tight #end h1{font-size:28px}
   function draw(t) {
     if (!L) return;
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, BW, BH);
-    if (FERRY_IMG.complete && FERRY_IMG.naturalWidth) { var fw = Math.min(BW * 0.62, TOP * 2.1), fh = fw * FERRY_IMG.naturalHeight / FERRY_IMG.naturalWidth; cx.drawImage(FERRY_IMG, (BW - fw) / 2, Math.max(2, TOP - fh - 4), fw, fh); }
+    if (FERRY_IMG.complete && FERRY_IMG.naturalWidth) {
+      var fr = FERRY_IMG.naturalHeight / FERRY_IMG.naturalWidth;
+      if (!LAND) { var fw = Math.min(BW * 0.62, TOP * 2.1), fh = fw * fr; cx.drawImage(FERRY_IMG, (BW - fw) / 2, Math.max(2, TOP - fh - 4), fw, fh); }
+      else if (GX > 70) { var lw = Math.min(GX - 20, 220); cx.drawImage(FERRY_IMG, (GX - lw) / 2, BH / 2 - lw * fr / 2, lw, lw * fr); }
+    }
     cx.fillStyle = 'rgba(255,255,255,.55)'; rr(GX - 8, GY - 8, CS * L.W + 16, CS * L.H + 16, 18); cx.fill();
     cx.strokeStyle = 'rgba(29,43,74,.12)'; cx.lineWidth = 2;
     for (var x = 0; x < L.W; x++) for (var y = 0; y < L.H; y++) { var p = cellPx(x, y); rr(p[0] + 3, p[1] + 3, CS - 6, CS - 6, 8); cx.stroke(); }
+    (L.rocks || []).forEach(function (q) {   /* fixed obstacle: a striped concrete block */
+      var p = cellPx(q[0], q[1]), m = CS * 0.12, w = CS - 2 * m;
+      cx.fillStyle = 'rgba(29,43,74,.18)'; rr(p[0] + m + 2, p[1] + m + 5, w, w, CS * 0.18); cx.fill();
+      cx.fillStyle = '#8a97a6'; rr(p[0] + m, p[1] + m, w, w, CS * 0.18); cx.fill();
+      cx.save(); rr(p[0] + m, p[1] + m, w, w, CS * 0.18); cx.clip(); cx.fillStyle = '#ffc92e';
+      for (var k = -2; k < 5; k++) { cx.beginPath(); cx.moveTo(p[0] + m + k * w / 3, p[1] + m + w); cx.lineTo(p[0] + m + k * w / 3 + w / 6, p[1] + m + w); cx.lineTo(p[0] + m + k * w / 3 + w / 6 + w, p[1] + m); cx.lineTo(p[0] + m + k * w / 3 + w, p[1] + m); cx.fill(); }
+      cx.restore(); cx.strokeStyle = 'rgba(29,43,74,.35)'; cx.lineWidth = 2; rr(p[0] + m, p[1] + m, w, w, CS * 0.18); cx.stroke();
+    });
     cars.forEach(function (c) { if (!c.out || c.leaving) drawCar(c, t); });
   }
   function hud() {
@@ -872,10 +888,11 @@ html.ban.tight #end h1{font-size:28px}
     return -1;
   }
   board.addEventListener('pointerdown', function (ev) {
+    dirty = true;
     if (state !== 'play' || ZVADS.occupe) return;
     var r = board.getBoundingClientRect(), i = carAt(ev.clientX - r.left, ev.clientY - r.top); if (i < 0) return;
     ev.preventDefault(); if (!SAVE.tut) { SAVE.tut = 1; save(); ZVK.hand.hide(); }
-    if (picking) { picking = false; lift(i); return; }
+    if (picking) { picking = false; paidCrane = false; lift(i); return; }
     tapCar(i);
   });
   function tapCar(i) {
@@ -883,25 +900,26 @@ html.ban.tight #end h1{font-size:28px}
     if (!b) { leave(i); return; }
     var dist = Math.max(0, b.at) * CS + CS * 0.18;   // drives up to the blocking car, bumps, comes back
     anims.push({ c: c, t0: performance.now(), dur: 320, f: function (k) { var e = k < 0.5 ? k * 2 : 2 - k * 2; c.ox = FERRY.DX[c.d] * dist * e; c.oy = FERRY.DY[c.d] * dist * e; if (k >= 1) { c.ox = c.oy = 0; } } });
-    setTimeout(function () { var o = cars[b.car]; if (o) { o.shake = 1; setTimeout(function () { o.shake = 0; }, 260); } ZVK.sfx('error'); ZVK.haptic('light'); }, 160);
+    setTimeout(function () { var o = b.car >= 0 ? cars[b.car] : null; if (o) { o.shake = 1; setTimeout(function () { o.shake = 0; dirty = true; }, 260); } ZVK.sfx('error'); ZVK.haptic('light'); }, 160);
   }
   function leave(i) {
     var c = cars[i]; c.out = true; c.leaving = true; ZVK.sfx('whoosh'); ZVK.haptic('light');
     var far = (L.W + L.H + 2) * CS;
     anims.push({ c: c, t0: performance.now(), dur: 520, f: function (k) { var e = k * k; c.ox = FERRY.DX[c.d] * far * e; c.oy = FERRY.DY[c.d] * far * e; if (k >= 1) c.leaving = false; } });
-    hud(); if (cars.every(function (x) { return x.out; })) setTimeout(win, 450);
+    hud(); if (cars.every(function (x) { return x.out; })) { state = 'finishing'; setTimeout(win, 450); }   /* tester 04/12: no « time's up » with an empty parking */
   }
   function lift(i) {
     var c = cars[i]; c.out = true; c.leaving = true; ZVK.sfx('unlock');
     anims.push({ c: c, t0: performance.now(), dur: 600, f: function (k) { c.oy = -k * k * BH; if (k >= 1) c.leaving = false; } });
-    hud(); if (cars.every(function (x) { return x.out; })) setTimeout(win, 500);
+    hud(); if (cars.every(function (x) { return x.out; })) { state = 'finishing'; setTimeout(win, 500); }
   }
   /* ---------- boutons ---------- */
-  var CRANE = 60;
+  var CRANE = 60, paidCrane = false;
   $('b_crane').onclick = function () {
-    if (state !== 'play' || ZVADS.occupe || picking) return;
+    if (state !== 'play' || ZVADS.occupe) return;
+    if (picking) { picking = false; if (paidCrane) { SAVE.coins += CRANE; save(); } paidCrane = false; hud(); ZVK.sfx('back'); return; }   /* tester 04/12: the crane can be cancelled, coins refunded */
     var go = function () { picking = true; hud(); ZVK.sfx('select'); };
-    if (SAVE.coins >= CRANE) { SAVE.coins -= CRANE; save(); go(); return; }
+    if (SAVE.coins >= CRANE) { SAVE.coins -= CRANE; save(); paidCrane = true; go(); return; }
     if (!ZVADS.ok()) { ZVK.shake($('b_crane')); return; }
     ZVADS.video().then(function (ok) { if (ok) go(); });
   };
@@ -909,7 +927,7 @@ html.ban.tight #end h1{font-size:28px}
   /* ---------- fin ---------- */
   function starsFor() { var f = timeLeft / L.secs; return f > 0.3 ? 3 : f > 0.12 ? 2 : 1; }
   function win() {
-    if (state !== 'play') return;
+    if (state !== 'play' && state !== 'finishing') return;
     state = 'end'; ZVK.sfx('win'); ZVK.haptic('success');
     var s = starsFor(), gain = 10 + s * 5; SAVE.coins += gain; SAVE.stars[L.n] = Math.max(SAVE.stars[L.n] || 0, s); SAVE.lvl = Math.max(SAVE.lvl, L.n + 1); save();
     var b = board.getBoundingClientRect(); ZVK.confetti({ x: b.left + b.width / 2, y: b.top + b.height / 3 });
@@ -969,8 +987,10 @@ html.ban.tight #end h1{font-size:28px}
   function loop(now) {
     var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     if (state === 'play' && !ZVADS.occupe && !D.hidden) { timeLeft -= dt; ZVADS.jouer(dt); if (timeLeft <= 0) { timeLeft = 0; hud(); timeUp(); } else if (Math.floor(timeLeft + dt) !== Math.floor(timeLeft)) hud(); }
+    if (anims.length) dirty = true;
     anims = anims.filter(function (a) { var k = Math.min(1, (now - a.t0) / a.dur); a.f(k); return k < 1; });
-    if (!$('game').hidden) draw(now / 1000);
+    var moving = anims.length || cars.some(function (c) { return c.shake; }) || (ZVK.hand && D.querySelector('.zvk-hand'));
+    if (!$('game').hidden && (dirty || moving)) { draw(now / 1000); dirty = false; }   /* tester 04/12: no full redraw when nothing moves */
     requestAnimationFrame(loop);
   }
   addEventListener('resize', function () { if (L) measure(); });

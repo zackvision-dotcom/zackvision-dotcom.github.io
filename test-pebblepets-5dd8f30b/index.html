@@ -1296,7 +1296,7 @@ html.ban.tight #end h1{font-size:28px}
       if (!o) o = QX[ai] = { x: day.t < 0.4 ? tx : Q.door - k * Q.sp * 0.3, m: 0 };
       var d = tx - o.x; if (Math.abs(d) <= v) { o.x = tx; o.m = 0; } else { o.x += d > 0 ? v : -v; o.m = 1; }
       /* keep a minimum gap behind the guest ahead while the line moves up */
-      var ah = QX[ai - 1]; if (k > 0 && ah && o.x > ah.x - Q.sp * 0.86) { o.x = ah.x - Q.sp * 0.86; o.m = 1; } }
+      var ah = QX[ai - 1], gap = Math.max(Q.sp * 0.86, Math.min(Q.sp, 2.2 * G.pr * Q.sc + 7)); if (k > 0 && ah && o.x > ah.x - gap) { o.x = ah.x - gap; o.m = 1; } }
   }
   function onScreen() {
     if (!day) return 0; var n = 0; day.guests.forEach(function (g) { if (g.st === 'in' || g.st === 'wait' || g.st === 'go' || g.st === 'svc') n++; });
@@ -1727,6 +1727,17 @@ html.ban.tight #end h1{font-size:28px}
   /* ---------- drawing (moving layer only) ---------- */
   var DIRTY = [], full = true, PROF = { n: 0, ms: 0, px: 0 };
   function mk() {}
+  /* combo meter: a pill in the HUD over the day title (DOM, updated only when it changes) */
+  var CP = null, cpKey = '';
+  function comboHud(n, f) {
+    var k = n ? n + '|' + f : ''; if (k === cpKey) return; cpKey = k;
+    if (!CP) { CP = D.createElement('div'); CP.id = 'comboP'; CP.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:2px 14px 6px;border:3px solid ' + INK + ';border-radius:999px;color:#fff;font-weight:900;font-size:clamp(14px,4.2vw,19px);white-space:nowrap;-webkit-text-stroke:1px ' + INK + ';box-shadow:0 3px 0 rgba(61,64,91,.3);pointer-events:none;overflow:hidden';
+      CP.t = CP.appendChild(D.createElement('span')); CP.b = CP.appendChild(D.createElement('i')); CP.b.style.cssText = 'position:absolute;left:10px;bottom:3px;height:4px;border-radius:2px;background:' + CREAM; }
+    if (!CP.parentNode || CP.parentNode !== $('lvl')) { var lv = $('lvl'); lv.style.position = 'relative'; lv.style.overflow = 'visible'; lv.appendChild(CP); }
+    var lv2 = $('lvl'); if (!n) { CP.style.display = 'none'; lv2.style.color = ''; lv2.style.textShadow = ''; return; }
+    CP.style.display = ''; CP.style.left = G.land ? '8px' : '50%'; CP.style.transform = G.land ? 'translateY(-50%)' : 'translate(-50%,-50%)'; CP.style.background = n >= 4 ? TERRA : '#F2A93B'; lv2.style.color = 'transparent'; lv2.style.textShadow = n ? 'none' : '';
+    CP.t.textContent = tr('combo', n); CP.b.style.width = 'calc((100% - 20px) * ' + f + ')';
+  }
   /* small vector overlays are rendered once into bitmaps: a bitmap gives the same pixels clipped or not (exact partial redraw) */
   function vecSprite(key, w, h, fn) { if (SPR[key]) return SPR[key]; var o = off(w, h); o.g.lineJoin = 'round'; fn(o.g); SPR[key] = o.c; return o.c; }
   function patCol(k) { return k > 0.6 ? GREEN : k > 0.3 ? YEL : RED; }
@@ -1802,7 +1813,7 @@ html.ban.tight #end h1{font-size:28px}
     for (i = fx.length - 1; i >= 0; i--) {
       var f = fx[i], a = (t - f.t0) / f.d; if (a >= 1) { fx.splice(i, 1); continue; } if (a < 0) continue;
       (function (f, a, al2) {
-        if (f.k === 'heart') { var hs = r * (0.8 + 0.35 * Math.sin(Math.min(1, a * 3) * Math.PI)), hy = f.y - a * r * 2.6, hx = f.x + (f.sx || 0) * (1 - (1 - a) * (1 - a)) + Math.sin(a * 7 + f.x) * r * 0.12;
+        if (f.k === 'heart') { var hs = r * (0.8 + 0.35 * Math.sin(Math.min(1, a * 3) * Math.PI)), hy = f.y - a * r * (f.sx ? 1.3 : 2.6), hx = f.x + (f.sx || 0) * (1 - (1 - a) * (1 - a)) + Math.sin(a * 7 + f.x) * r * 0.12;
           add('fx' + i, null, hx - hs / 2, hy - hs / 2, hs, hs, function () { cx.globalAlpha = al2; cx.drawImage(heartSprite(TERRA, r), hx - hs / 2, hy - hs / 2, hs, hs); cx.globalAlpha = 1; }); }
         else if (f.k === 'txt') { var ts = textSprite(f.s, Math.round(r * (f.big ? 0.95 : 0.7)), f.c || '#FFD45C'), tk = a < 0.15 ? 0.6 + a / 0.15 * 0.5 : 1.1 - Math.min(0.1, a - 0.15), tw2 = ts.cw * tk, th2 = ts.ch * tk, ty = f.y - a * r * 1.6;
           add('fx' + i, null, f.x - tw2 / 2, ty - th2 / 2, tw2, th2, function () { cx.globalAlpha = al2; cx.drawImage(ts, f.x - tw2 / 2, ty - th2 / 2, tw2, th2); cx.globalAlpha = 1; }); }
@@ -1813,13 +1824,7 @@ html.ban.tight #end h1{font-size:28px}
     }
     /* combo meter: pill + draining bar while the chain is alive */
     var left = COMBO_WIN - (day.t - combo.t);
-    if (combo.n >= 2 && left > 0) { var pw2 = Math.min(G.land ? 160 : 190, BW * 0.42), ph2 = G.land ? 34 : 40, px2 = BW / 2 - pw2 / 2, py2 = 4, bump = Math.round(Math.max(0, 1 - (day.t - combo.t) * 4) * 10) / 10 * 0.15;
-      left = Math.ceil(left / COMBO_WIN * 24) / 24 * COMBO_WIN;
-      add('combo', combo.n + '|' + left + '|' + bump, px2 - pw2 * 0.12, py2 - 8, pw2 * 1.24, ph2 + 18, function () {
-        cx.save(); cx.translate(BW / 2, py2 + ph2 / 2); cx.scale(1 + bump, 1 + bump); cx.translate(-BW / 2, -(py2 + ph2 / 2));
-        cx.drawImage(pillSprite(combo.n, pw2, ph2), px2, py2, pw2 + 0, ph2 + 3);
-        cx.fillStyle = CREAM; cx.fillRect(al(px2 + 10), al(py2 + ph2 - 10), al((pw2 - 20) * left / COMBO_WIN), al(5));
-        cx.restore(); }); }
+    comboHud(combo.n >= 2 && left > 0 ? combo.n : 0, Math.ceil(left / COMBO_WIN * 24) / 24);
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     composite();
   }
@@ -1988,7 +1993,8 @@ html.ban.tight #end h1{font-size:28px}
         var bonus = Math.min(5, n - 1), t = performance.now() / 1000; day.coins += bonus;
         fx.push({ k: 'txt', s: '+' + bonus, x: a[0], y: a[1] - G.pr * 1.4, t0: t, d: 0.9, c: '#FFD45C', big: true });
         var sp = pagePt([BW / 2, G.land ? G.floorY * 0.55 : G.floorY - G.sw * 0.2]);
-        if (n >= 3) J.combo((n >= 4 ? J.word(n) + ' ' : '') + tr('combo', n), { x: sp.x, y: sp.y, color: n >= 4 ? '#FF8A65' : '#FFD45C', stroke: 5, strokeColor: INK, size: Math.min(54, 30 + n * 4), ms: 900 });
+        if (n >= 3) { var gr = $('goalW').getBoundingClientRect(), small = BW < 400;   /* over the goal bar: never on a station or a pet */
+          J.combo((n >= 4 ? J.word(n) + ' ' : '') + tr('combo', n), { x: gr.left + gr.width / 2, y: gr.top + gr.height / 2, color: n >= 4 ? '#FF8A65' : '#FFD45C', stroke: small ? 4 : 5, strokeColor: INK, size: Math.round(Math.min(54, 30 + n * 4) * (small ? 0.7 : 0.85)), ms: 900 }); }
         if (n >= 5) J.shake(Math.min(10, 2 + n));
       }
     } else if (res === 'full') { ZVK.sfx('error', { vol: 0.5 }); toast(tr('twoSlots') + ' ?'); }
@@ -2003,11 +2009,11 @@ html.ban.tight #end h1{font-size:28px}
       else if (e.k === 'done') {
         var p = slotXY(g), pp = pagePt([p[0], p[1]]);
         J.sound('star', 2); g.sq = performance.now();
-        [-1.3, -0.45, 0.45, 1.3].forEach(function (d, n) { fx.push({ k: 'heart', x: p[0] + d * G.pr * 0.25, y: p[1] - G.pr * 0.7, sx: d * G.pr * 0.75, t0: t + n * 0.06, d: 1.05 + (n % 2) * 0.15 }); });
-        fx.push({ k: 'txt', s: '+' + g.reward, x: p[0], y: p[1] - G.pr * 1.6, t0: t, d: 1.1, c: '#FFD45C', big: true });
+        [-1.6, -1, 1, 1.6].forEach(function (d, n) { fx.push({ k: 'heart', x: p[0] + d * G.pr * 0.45, y: p[1] - G.pr * (0.5 - Math.abs(d) * 0.1), sx: d * G.pr * 1.05, t0: t + n * 0.06, d: 1.05 + (n % 2) * 0.15 }); });
+        fx.push({ k: 'txt', s: '+' + g.reward, x: p[0], y: p[1] - G.pr * 1.6 - 40, t0: t, d: 1.1, c: '#FFD45C', big: true });
         sparks(p[0], p[1] - G.pr * 0.4, [TERRA, '#F59BB0', '#FFD45C', '#FFFFFF'], 12, 0.9);
         if (!firstDone) J.burst(pp.x, pp.y - G.pr * 0.4, [TERRA, '#F59BB0', '#FFD45C', '#FFFFFF'], { count: 22, power: 1.1, ring: true });
-        if (!firstDone) { firstDone = true; if (DY.n <= 2) J.combo(J.word(3), { x: pp.x, y: pp.y - G.pr * 2, color: '#FFD45C', stroke: 5, strokeColor: INK, size: 44, ms: 900 }); }
+        if (!firstDone) { firstDone = true; if (DY.n <= 2) J.combo(J.word(3), { x: pp.x, y: pp.y - G.pr * 2 - 40, color: '#FFD45C', stroke: 5, strokeColor: INK, size: 44, ms: 900 }); }
         if (!goalHit && day.coins >= DY.goal) { goalHit = true; ZVK.sfx('star'); var gp = $('goalW').getBoundingClientRect(); J.combo(tr('goalOk'), { x: gp.left + gp.width / 2, y: gp.bottom + 34, color: '#8EE08F', stroke: 5, strokeColor: INK, size: 34, ms: 1300 }); ZVK.stars(gp.left + gp.width * 0.8, gp.top + gp.height / 2, { count: 10 }); }
       }
       else if (e.k === 'mad') { var s = seatXY(g); if (sel === g.id) sel = -1; if (drag && drag.id === g.id) drag = null; ZVK.sfx('error', { vol: 0.6, pitch: 0.8 }); ZVK.haptic('medium'); fx.push({ k: 'puff', x: s[0], y: s[1], t0: t, d: 0.9 }); }

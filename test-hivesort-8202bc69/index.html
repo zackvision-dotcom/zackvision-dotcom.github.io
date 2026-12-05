@@ -22,8 +22,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2A1244;font-family:'T
 #sub{position:relative;z-index:2;width:100%;max-width:560px;padding:0 12px 2px;text-align:center}
 #cross{font:900 17px 'Trebuchet MS',sans-serif;color:#FFD25A;min-height:20px;white-space:nowrap;overflow:hidden;text-shadow:0 2px 0 #1A0A2A;font-variant-numeric:tabular-nums}
 #cross.goal{display:inline-block;max-width:100%;color:#3D2A12;background:#FFD25A;border-radius:14px;padding:1px 14px;text-shadow:none;box-shadow:0 3px 0 #B97F00}
-#bar{position:relative;z-index:2;display:flex;gap:34px;justify-content:center;padding:2px 0 12px}
-#game.land #bar{position:absolute;left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);flex-direction:column;gap:22px;padding:0}
+#bar{position:absolute;z-index:3;left:0;right:0;display:flex;justify-content:space-between;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left));pointer-events:none}
+#bar .bb{pointer-events:auto}
+#game:not(.land) .bb{width:52px;height:52px}#game:not(.land) .bb small{font-size:12px;bottom:-8px}
+#game:not(.land) #board{margin-top:-58px}#sub{pointer-events:none}
+#game:not(.land) #sub{height:58px;display:flex;align-items:center;justify-content:center;padding:0 70px}
+#game.land #bar{left:calc(10px + env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:22px;padding:0}
 .bb{position:relative;width:68px;height:68px;border:0;background:none center/contain no-repeat;cursor:pointer}
 .bb small{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--pipeD);border-radius:10px;padding:0 7px;font:700 13px 'Trebuchet MS',sans-serif;white-space:nowrap}
 .bb.off{opacity:.45}
@@ -912,16 +916,14 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
   var DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   function rot60(c) { return [-c[1], -(-c[0] - c[1])]; }
   function orbit(c) { var o = [c]; for (var k = 1; k < 6; k++) o.push(rot60(o[k - 1])); return o; }
+  /* board shapes (Expert 05/12 : a portrait hive, taller than wide, so the cells are bigger) : staggered rectangles of 5 rows,
+     4 columns (20 cells, levels 1-70), 5 columns (25), 6 columns (30) ; then every other cell of the radius-4 hexagon, for « +1 cell » */
   var ALL = (function () {
-    var out = [], seen = {}, add = function (c) { var k = c[0] + ',' + c[1]; if (!seen[k]) { seen[k] = 1; out.push(c); } };
-    for (var R = 0; R <= MAXR; R++) {
-      if (R === 0) { add([0, 0]); continue; }
-      var reps = [];
-      for (var j = 1; j < R; j++) reps.push([R, -j]);
-      reps.sort(function (a, b) { return Math.abs(a[1] * 2 + R) - Math.abs(b[1] * 2 + R); });
-      reps.push([R, 0]);
-      reps.forEach(function (rp) { orbit(rp).forEach(add); });
-    }
+    var out = [], seen = {}, add = function (c) { var k = c[0] + ',' + c[1]; if (!seen[k] && Math.max(Math.abs(c[0]), Math.abs(c[1]), Math.abs(c[0] + c[1])) <= MAXR) { seen[k] = 1; out.push(c); } };
+    function col(qs) { var o = []; qs.forEach(function (q) { for (var r = -6; r <= 6; r++) { var y = r + q / 2; if (y >= -2 && y <= 2.5) o.push([q, r]); } });
+      o.sort(function (a, b) { var ya = a[1] + a[0] / 2 - 0.25, yb = b[1] + b[0] / 2 - 0.25, xa = a[0] + 0.5, xb = b[0] + 0.5; return (xa * xa * 2.25 + ya * ya * 3) - (xb * xb * 2.25 + yb * yb * 3); }); o.forEach(add); }
+    add([0, 0]); col([-2, -1, 0, 1]); col([2]); col([-3]);
+    for (var R = 1; R <= MAXR; R++) { var c = [R, 0]; for (var d = 0; d < 6; d++) for (var j = 0; j < R; j++) { add(c.slice()); c = [c[0] + DIRS[(d + 2) % 6][0], c[1] + DIRS[(d + 2) % 6][1]]; } }
     return out;
   })();
   var NB = ALL.map(function (c) {
@@ -930,7 +932,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
   /* ---------- level parameters ---------- */
   function params(n) {
     var d = Math.min(1, Math.max(0, (n - 10) / 110));   /* 0 at level 10 -> 1 at level 120 */
-    var cells = n <= 70 ? 19 : n <= 220 ? 25 : 31;
+    var cells = n <= 70 ? 20 : n <= 220 ? 25 : 30;
     var colors = n <= 2 ? 3 : n <= 9 ? 4 : n <= 25 ? 5 : n <= 50 ? 6 : 7;
     var goal = n <= 10 ? [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7][n] : Math.min(26, 7 + Math.floor((n - 10) / 7));
     var smax = n <= 5 ? 4 : n <= 30 ? 5 : n <= 60 ? 6 : 7, runs = n <= 4 ? 1 : n <= 20 ? 2 : 3;
@@ -1193,8 +1195,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   }
   /* level 1 : the very first placement clears a stack of 10 (first « wow » before 10 s) */
   function seedFirst() {
-    var B = G.board; B[0] = []; B[1] = [1, 1, 0, 0, 0, 0, 0];
-    E.NB[0].forEach(function (m) { if (m !== 1 && B[m].length && E.top(B[m]) === 0) B[m] = B[m].map(function (c) { return c === 0 ? 2 : c; }); });
+    var B = G.board, A = E.NB[0][0]; B[0] = []; B[A] = [1, 1, 0, 0, 0, 0, 0];
+    E.NB[0].forEach(function (m) { if (m !== A && B[m].length && E.top(B[m]) === 0) B[m] = B[m].map(function (c) { return c === 0 ? 2 : c; }); });
     G.offers[0] = [0, 0, 0, 0, 0];
   }
   /* ---------- géométrie : hexagones à plat vus en perspective (K) ---------- */
@@ -1205,22 +1207,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   function measure() {
     DPR = Math.min(1.5, window.devicePixelRatio || 1);   /* 1.5 : the canvas bitmap is copied to the compositor every frame (Commit), cost grows with pixels */
     var gm = $('game'); LAND = (window.innerWidth || 0) > (window.innerHeight || 1) * 1.15; if (gm.classList) gm.classList.toggle('land', LAND);
-    K = LAND ? 0.8 : 0.9; BW = board.clientWidth; BH = board.clientHeight; BR = board.getBoundingClientRect();
+    K = LAND ? 0.8 : 0.98; BW = board.clientWidth; BH = board.clientHeight; BR = board.getBoundingClientRect();
     cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR); if (cvs) { cvs.width = cv.width; cvs.height = cv.height; } sKey = ''; prevBox = null;
     baseOk = false; paintBg();
     if (!G) return;
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, i, k;
     for (i = 0; i < NC; i++) if (G.on[i]) { var p = hx(i); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    var wU = x1 - x0 + 2.3, UP = 1.5, hU = y1 - y0 + 2.3 * K + UP + 0.25;
+    var wU = x1 - x0 + 2.26, UP = 1.4, hU = y1 - y0 + 1.2 * K + UP + 0.3;
     if (!LAND) {
-      var Sw = (BW - 8) / wU, tr0 = Math.min(Sw * 0.95, BW * 0.125) * 2.9 + 26;
-      S = Math.max(14, Math.min(84, Sw, (BH - tr0 - 10) / hU));
-      OS = Math.min(S * 0.95, BW * 0.125); var TR = OS * 2.9 + 26;
+      var sub0 = $('sub'), TP = sub0 && sub0.offsetHeight ? sub0.offsetHeight : 0, H2 = BH - TP, Sw = (BW - 4) / wU, tr0 = Math.min(Sw * 0.95, BW * 0.13, H2 * 0.085) * 2.9 + 24;
+      S = Math.max(14, Math.min(84, Sw, (H2 - tr0 - 6) / hU));
+      OS = Math.min(S * 0.95, BW * 0.13, H2 * 0.085); var TR = OS * 2.9 + 24;
       OX = BW / 2 - (x0 + x1) / 2 * S;
-      OY = Math.max(4, (BH - TR - hU * S) / 2) + UP * S - y0 * S;
-      var tw = Math.min(BW - 10, OS * 10); TRAY = { x: (BW - tw) / 2, y: BH - TR + 6, w: tw, h: TR - 14 };
+      OY = TP + Math.max(2, (H2 - TR - hU * S) / 2) + UP * S - y0 * S;
+      var tw = Math.min(BW - 8, OS * 10); TRAY = { x: (BW - tw) / 2, y: BH - TR + 4, w: tw, h: TR - 10 };
       for (k = 0; k < 3; k++) OFF[k] = [BW / 2 + (k - 1) * Math.min(BW * 0.31, OS * 3.15), TRAY.y + TRAY.h * 0.5 + OS * 0.72];
+      /* aid buttons sit left and right of the score / goal line, under the top bar (never on the hive, no bottom row) */
+      var bar = $('bar'), sub = $('sub'); if (bar && bar.style && sub) bar.style.top = (sub.offsetTop || 0) + 'px';
     } else {
+      var bar2 = $('bar'); if (bar2 && bar2.style) bar2.style.top = '';
       var left = 92, aw = BW - left - 8, Sh = (BH - 10) / hU;
       OS = Math.min(Sh * 0.92, BH * 0.1); var tw2 = OS * 3 + 22;
       S = Math.max(14, Math.min(84, Sh, (aw - tw2 - 18) / wU));
@@ -1298,8 +1303,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     c.width = Math.ceil(w * DPR); c.height = Math.ceil(hh * DPR);
     var g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
     for (var j = 0; j < n; j++) { var t = tileSpr(stk[j], s, h); g.drawImage(t.c, s + 2 - t.ox, oy - j * h - h - t.oy, t.w, t.h); }
+    var ty0 = oy - n * h; g.save(); hexPath(g, s + 2, ty0, s, K); g.clip(); var sh = g.createLinearGradient(0, ty0 - s * K, 0, ty0 + s * K * 0.1); sh.addColorStop(0, 'rgba(255,255,255,.6)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sh; g.beginPath(); g.ellipse(s + 2 - s * 0.1, ty0 - s * K * 0.5, s * 0.95, s * K * 0.55, -0.1, 0, 7); g.fill(); g.restore();
     if (badge) { var rl = E.runLen(stk), ns = numSpr(rl, s * (rl >= 10 ? 0.62 : 0.7), rl >= 8); g.drawImage(ns.c, s + 2 - ns.w / 2, oy - n * h - ns.h / 2, ns.w, ns.h); }
     nSTK++; return (STK[key] = { c: c, w: w, h: hh, ox: s + 2, oy: oy });
+  }
+  function plusSpr(n) {
+    var key = 'p' + n + '|' + Math.round(S), sp = NUM[key]; if (sp) return sp;
+    var fs = Math.max(26, S * 0.95), w = fs * 2.6, h = fs * 1.4, c = D.createElement('canvas'); c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+    var g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = '900 ' + Math.round(fs) + 'px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    var gg = g.createLinearGradient(0, h * 0.2, 0, h * 0.8); gg.addColorStop(0, '#FFF6B0'); gg.addColorStop(0.5, '#FFD23F'); gg.addColorStop(1, '#F29B00');
+    g.lineWidth = fs * 0.2; g.strokeStyle = '#4A1F00'; g.strokeText('+' + n, w / 2, h / 2); g.fillStyle = gg; g.fillText('+' + n, w / 2, h / 2);
+    return (NUM[key] = { c: c, w: w, h: h });
   }
   function drawStack(stk, x, y, s, o) {
     var n = stk.length; if (!n) return; o = o || {};
@@ -1390,7 +1405,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
       for (i in d) { if (!disp[i].length && !inflight[i]) continue; c = CC[i]; var nn = disp[i].length + inflight[i] + 1; grow(B, c[0] - s * 1.35, c[1] - nn * tileH(s, nn) - s * K - 8, c[0] + s * 1.35, c[1] + s * K * 1.4 + 4); }
       for (i = 0; i < flying.length; i++) { var fl = flying[i]; if (!fl.on) continue; var q1 = slotPos(fl.to, fl.slot, fl.n); grow(B, Math.min(fl.x0, q1[0]) - s * 1.4, Math.min(fl.y0, q1[1]) - fl.arc - s * 1.4, Math.max(fl.x0, q1[0]) + s * 1.4, Math.max(fl.y0, q1[1]) + s * 1.4); }
       for (i = 0; i < shards.length; i++) grow(B, shards[i].x - shards[i].s - 2, shards[i].y - shards[i].s - 2, shards[i].x + shards[i].s + 2, shards[i].y + shards[i].s + 2);
-      for (i = 0; i < glows.length; i++) grow(B, glows[i].x - S * 2.2, glows[i].y - S * 2.2, glows[i].x + S * 2.2, glows[i].y + S * 2.2);
+      for (i = 0; i < glows.length; i++) grow(B, glows[i].x - S * 2.2, glows[i].y - S * 3.6, glows[i].x + S * 2.2, glows[i].y + S * 2.2);
       for (i = 0; i < ghosts.length; i++) { var gh = ghosts[i]; grow(B, gh.x - s * 1.6, gh.y - S * 1.1 - s * 1.4, gh.x + s * 1.6, gh.y + s * 1.4); }
       var tall = 0; for (k = 0; k < 3; k++) if (G.offers[k]) tall = Math.max(tall, G.offers[k].length);
       grow(B, TRAY.x - 6, Math.min.apply(null, OFF.map(function (o) { return o[1]; })) - tall * tileH(OS, tall) - OS * K - OS * 0.6 - 60, TRAY.x + TRAY.w + 6, TRAY.y + TRAY.h + 10);
@@ -1423,7 +1438,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
       flipTile(x, y + f.h / 2, s, f.h, f.c, Math.PI * e, f.ux, f.uy);
     }
     for (i = 0; i < glows.length; i++) {
-      var gw = glows[i], wk = (GT - gw.t0) / 520; if (wk < 0 || wk > 1) continue;
+      var gw = glows[i], gt = (GT - gw.t0) / 900; if (gw.n && gt >= 0 && gt <= 1) { var ps = plusSpr(gw.n), sc2 = gt < 0.15 ? easeBack(gt / 0.15) : 1; cx.globalAlpha = gt > 0.7 ? (1 - gt) / 0.3 : 1;
+        cx.drawImage(ps.c, gw.x - ps.w * sc2 / 2, gw.y - S * 1.2 - gt * S * 1.1 - ps.h * sc2 / 2, ps.w * sc2, ps.h * sc2); cx.globalAlpha = 1; }
+      var wk = (GT - gw.t0) / 520; if (wk < 0 || wk > 1) continue;
       var rad = S * (0.9 + wk * 1.2), wg = cx.createRadialGradient(gw.x, gw.y, 0, gw.x, gw.y, rad); wg.addColorStop(0, 'rgba(255,255,255,' + (0.85 * (1 - wk)) + ')'); wg.addColorStop(0.4, 'rgba(255,220,120,' + (0.6 * (1 - wk)) + ')'); wg.addColorStop(1, 'rgba(255,200,80,0)');
       cx.fillStyle = wg; cx.beginPath(); cx.arc(gw.x, gw.y, rad, 0, 7); cx.fill();
     }
@@ -1475,10 +1492,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   function clearBurst(ev, quiet) {
     var c = CC[ev.cell], col = TC[ev.color], p = scr([c[0], c[1] - S * 0.6]), k = chainClears;
     shardBurst(c[0], c[1] - S * 0.6, [col, shade(col, 0.45), '#FFF3B0', '#FFFFFF'], quiet ? 10 : 16 + Math.min(14, k * 4), quiet ? 0.8 : 1 + Math.min(0.6, k * 0.15));
-    glows.push({ x: c[0], y: c[1] - S * 0.4, t0: GT, c: col }); anim(600);
+    glows.push({ x: c[0], y: c[1] - S * 0.4, t0: GT, c: col, n: quiet ? 0 : ev.count }); anim(900);
     if (quiet) { ZVK.sfx('pop'); return; }
     shownScore += ev.pts; shownClears++; hud();
-    J.sound('line', k); J.score(p.x, p.y - S * 0.6, '+' + ev.pts, HONEY); ZVK.haptic(k >= 2 ? 'medium' : 'light');
+    J.sound('line', k); ZVK.haptic(k >= 2 ? 'medium' : 'light');
     if (J.pop) J.pop($('goalP'), 1.2);
     if (shownClears >= L.goal && !winFx) { winFx = true; J.burst(p.x, p.y, [col, '#FFF3B0', '#FFFFFF'], { count: 30, power: 1.5 }); combo(tr('win'), true); J.flash('#FFF6D0', 0.4); J.slowmo(450, 0.35); J.shake(10); ZVK.sfx('win'); }
     else if (k >= 2) { combo(tr('combo', k), true); if (k >= 3) J.shake(Math.min(12, 2 + k * 2)); }
@@ -1498,7 +1515,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     for (var si = shards.length - 1; si >= 0; si--) { var q = shards[si]; q.x += q.vx * gd; q.y += q.vy * gd; q.vy += 0.35 * gd; q.vx *= 0.985; q.r += q.vr * gd; q.life -= gd / 60 * 1.4; if (q.life <= 0) shards.splice(si, 1); }
     for (var i = flying.length - 1; i >= 0; i--) { var f = flying[i]; if (!f.on && GT >= f.t0) launch(f); if (f.on && GT >= f.t0 + f.dur) { land(f); flying.splice(i, 1); } }
     for (i = ghosts.length - 1; i >= 0; i--) if (GT - ghosts[i].t0 > 340) ghosts.splice(i, 1);
-    for (i = glows.length - 1; i >= 0; i--) if (GT - glows[i].t0 > 520) glows.splice(i, 1);
+    for (i = glows.length - 1; i >= 0; i--) if (GT - glows[i].t0 > 900) glows.splice(i, 1);
     if (!busy) return;
     if (!cur) { nextEvent(); return; }
     if (cur.t === 'move') { if (cur.left <= 0) nextEvent(); return; }
@@ -1719,7 +1736,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     startLevel: startLevel, place: place, bestMove: bestMove,
     cellXY: function (i) { return scr(CC[i]); }, offerXY: function (k) { return scr(OFF[k]); },
     cells: function () { var o = []; for (var i = 0; i < NC; i++) if (G.on[i]) { var p = scr(CC[i]); o.push({ i: i, x: p.x, y: p.y, empty: !G.board[i].length, n: G.board[i].length }); } return o; },
-    shuffle: doShuffle, addCell: doCell, win: win, get GT() { return GT; }, get rebuilds() { return nRebuild; },
+    shuffle: doShuffle, addCell: doCell, win: win, get GT() { return GT; }, get rebuilds() { return nRebuild; }, get layout() { return { S: S, OS: OS, BW: BW, BH: BH, OY: OY, BTOP: BTOP, TRAY: TRAY, K: K, top: BR.top }; },
     setup: function (b, offers) { b.forEach(function (s, i) { G.board[i] = s.slice(); }); if (offers) G.offers = offers.map(function (o) { return o && o.slice(); }); syncDisp(); anim(300); }
   };
 })();

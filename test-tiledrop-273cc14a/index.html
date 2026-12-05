@@ -1587,6 +1587,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     var dbl = $('endDbl'); dbl.hidden = !(gain && ZVADS.ok()); dbl.textContent = tr('double', gain); dbl.dataset.g = gain;
     showOver('end'); fitTitle($('endT'));
     var el = $('endScore'), sc = G.score, t0 = performance.now();
+    el.hidden = false; $('topV').hidden = !lvl && lastRec;   /* Expert 05/12: one display only on a record: the big score under the crown */
     (function upd(now) { var k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(sc * (1 - Math.pow(1 - k, 3))); if (k < 1 && state === 'end') requestAnimationFrame(upd); else { el.textContent = sc; ZVK.bounce(el); } })(t0);
     if (lastRec) { ZVK.sfx('win'); setTimeout(function () { var b = $('endScore').getBoundingClientRect(); ZVK.confetti({ x: b.left + b.width / 2, y: b.top, colors: PAL }); }, 700); } else if (!won) ZVK.sfx('star');
   }

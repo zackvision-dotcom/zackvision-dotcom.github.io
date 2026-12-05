@@ -1134,13 +1134,18 @@ html.ban.tight #end h1{font-size:28px}
     L = DAILY ? genDaily() : (KNOT.generate(n) || KNOT.generate(n, n * 31 + 7));
     pos = L.start.map(function (p) { return p.slice(); }); hist = []; timeLeft = L.secs; contUsed = false; winT = 0; winC = 0;
     prevX = {}; popped = {}; lastPop = null; undone = 0; relT = {}; locked = {}; busy = false; hintI = -1; J.chain.reset();
-    state = 'play'; showOnly('game'); measure(); spread(); check(); hud(); ZVADS.banniere();
+    state = 'play'; showOnly('game'); measure();
+    for (var rs = 1; !spread() && rs <= 6; rs++) {   /* Expert 05/12: spreading untangled the level -> reshuffle with another seed */
+      var L2 = DAILY ? null : KNOT.generate(n, n * 31 + 7 + rs * 1009); if (!L2) break;
+      L = L2; pos = L.start.map(function (p) { return p.slice(); }); timeLeft = L.secs; measure();
+    }
+    check(); hud(); ZVADS.banniere();
     if (n === 1 && !DAILY && !SAVE.tut) setTimeout(tutorial, 700);
   }
   /* Expert 05/12: at the real screen size, two start buttons stay >= 1.15 diameter apart (diameter >= 44 px): gentle repulsion,
      kept only if the level is still tangled */
   function spread() {
-    var W2 = BW - 2 * PAD, H2 = BH - 2 * PAD; if (W2 < 10 || H2 < 10) return;
+    var W2 = BW - 2 * PAD, H2 = BH - 2 * PAD; if (W2 < 10 || H2 < 10) return true;
     var mind = 2 * R * 1.15, P = pos.map(function (p) { return [p[0] * W2, p[1] * H2]; }), moved_ = false;
     for (var it = 0; it < 80; it++) {
       var any = false;
@@ -1152,9 +1157,9 @@ html.ban.tight #end h1{font-size:28px}
       P.forEach(function (q) { q[0] = Math.max(0, Math.min(W2, q[0])); q[1] = Math.max(0, Math.min(H2, q[1])); });
       if (!any) break; moved_ = true;
     }
-    if (!moved_) return;
-    var old = pos; pos = P.map(function (q) { return [q[0] / W2, q[1] / H2]; }); check();
-    if (info.count === 0) { pos = old; check(); }
+    if (!moved_) return true;
+    pos = P.map(function (q) { return [q[0] / W2, q[1] / H2]; }); check();
+    return info.count > 0;
   }
   /* ---------- géométrie écran ---------- */
   var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, R = 26, PAD = 30, dirty = true, moved = false, RECT = null, SPR = {}, LOCKSPR = null, XS = {}, BASE = null, DARK = false;

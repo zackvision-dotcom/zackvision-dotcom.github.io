@@ -910,7 +910,9 @@ html.ban.tight #end h1{font-size:28px}
   var REQ = ['eat', 'play', 'sleep', 'wash'], KINDS = 6, SEATS = 5, DUR = 90;
   var SVC = [6.0, 4.8, 3.8, 3.0];          /* service time (s) by speed level */
   var COST_SPEED = [40, 100, 180], COST_SLOT = 120;
-  var WALK_IN = 0.9, WALK_GO = 0.35, LEAVE = 1.0;
+  var WALK_IN = 0.9, WALK_GO = 0.35, LEAVE = 1.0, ENTRY = 0.35;
+  /* active sofa seats: the queue head walks in as soon as one is free, so this sets how many patiences run at once */
+  function seatsFor(n) { return n <= 5 ? 3 : n <= 14 ? 4 : 5; }
   function rng(seed) {
     var s = (seed >>> 0) || 1;
     return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -929,17 +931,18 @@ html.ban.tight #end h1{font-size:28px}
     n = Math.max(1, n | 0);
     var key = n + ':' + seed; if (CACHE[key]) return CACHE[key];
     var R = rng(seed != null ? seed : n * 7919 + 13), c = curve(n), types = reqTypes(n), arr = [], t = 0.6, last = -1, b = burst(n), g0 = n <= 2 ? 2 : 3;
-    while (t < DUR + 50) {
+    while (arr.length < 160) {
       var r = types[(R() * types.length) | 0];
       if (n <= 3 && r === last) r = types[(types.indexOf(r) + 1) % types.length];   /* first days alternate the requests */
       arr.push({ t: +t.toFixed(2), a: (R() * KINDS) | 0, r: r, p: +(c.pat * (0.85 + R() * 0.3)).toFixed(2) });
       last = r; t += arr.length < g0 ? 0.7 : (n > 3 && R() < b) ? 0.5 + R() * 0.5 : c.gap * (0.6 + R() * 0.8);   /* opening group, then sometimes a small group arrives together */
     }
-    var D = { n: n, dur: DUR, types: types, arrivals: arr, goal: 0, seats: SEATS, gap: +c.gap.toFixed(2), pat: +c.pat.toFixed(2) };
+    var D = { n: n, dur: DUR, types: types, arrivals: arr, goal: 0, seats: seatsFor(n), served: 0, gap: +c.gap.toFixed(2), pat: +c.pat.toFixed(2) };
     /* goal = a low quantile of what the average player earns on this exact day (12 simulated runs), so it is always reachable */
-    var runs = [], up = expectedUp(n);
-    for (var k = 0; k < 12; k++) runs.push(playDay(D, up, n * 31 + k * 977 + 5).coins);
-    runs.sort(function (x, y) { return x - y; });
+    var runs = [], hs = [], up = expectedUp(n);
+    for (var k = 0; k < 12; k++) { var pd = playDay(D, up, n * 31 + k * 977 + 5); runs.push(pd.coins); hs.push(pd.hearts); }
+    runs.sort(function (x, y) { return x - y; }); hs.sort(function (x, y) { return x - y; });
+    D.served = hs[2];
     var q = n <= 10 ? 0.1 : Math.min(0.5, 0.1 + (n - 10) * 0.012), m = n <= 3 ? 0.65 : n <= 10 ? 0.8 : n <= 20 ? 0.9 : 1;
     D.goal = Math.max(20, Math.floor(runs[Math.floor(q * 11)] * m / 5) * 5);
     CACHE[key] = D; return D;
@@ -960,7 +963,7 @@ html.ban.tight #end h1{font-size:28px}
   function Day(D, up, opt) {
     opt = opt || {}; up = up || freshUp();
     this.D = D; this.t = 0; this.dur = D.dur; this.coins = 0; this.hearts = 0; this.mad = 0; this.slow = opt.slow ? 0.6 : 1;
-    this.guests = []; this.next = 0; this.uid = 0; this.ev = []; this.seats = []; for (var i = 0; i < D.seats; i++) this.seats.push(0);
+    this.guests = []; this.next = 0; this.uid = 0; this.cd = 0; this.ev = []; this.seats = []; for (var i = 0; i < D.seats; i++) this.seats.push(0);
     this.stations = D.types.map(function (r) { return { r: r, lvl: up.lvl[r] || 0, slots: up.slots[r] || 1, occ: [0, 0] }; });
     this.over = false;
   }
@@ -969,8 +972,10 @@ html.ban.tight #end h1{font-size:28px}
     if (this.over) return;
     this.t += dt;
     var A = this.D.arrivals;
-    while (this.next < A.length && A[this.next].t <= this.t && this.t < this.dur) {
-      var seat = this.seats.indexOf(0); if (seat < 0) break;   /* hall full: the guest keeps waiting in the entrance queue, patience not started */
+    this.cd -= dt;
+    while (this.next < A.length && this.cd <= 0 && this.t < this.dur) {
+      var seat = this.seats.indexOf(0); if (seat < 0) break;   /* every active seat taken: the guest keeps waiting in the entrance queue, patience not started */
+      this.cd = ENTRY;
       var a = A[this.next++];
       var g = { id: ++this.uid, a: a.a, r: a.r, pmax: a.p, p: a.p, st: 'in', tt: 0, seat: seat, j: -1, slot: -1, reward: 0 };
       this.seats[seat] = g.id; this.guests.push(g); this.ev.push({ k: 'arrive', g: g });
@@ -1032,7 +1037,7 @@ html.ban.tight #end h1{font-size:28px}
     var D = makeDay(n), day = playDay(D, up, seed, bot, opt);
     return { coins: day.coins, stars: day.stars(), won: day.coins >= D.goal, served: day.hearts, mad: day.mad, goal: D.goal };
   }
-  var PP = { REQ: REQ, KINDS: KINDS, SVC: SVC, COST_SPEED: COST_SPEED, COST_SLOT: COST_SLOT, ORDER: ORDER, WALK_IN: WALK_IN, WALK_GO: WALK_GO, LEAVE: LEAVE,
+  var PP = { REQ: REQ, KINDS: KINDS, SVC: SVC, COST_SPEED: COST_SPEED, COST_SLOT: COST_SLOT, ORDER: ORDER, WALK_IN: WALK_IN, WALK_GO: WALK_GO, LEAVE: LEAVE, seatsFor: seatsFor,
     rng: rng, curve: curve, reqTypes: reqTypes, makeDay: makeDay, freshUp: freshUp, expectedUp: expectedUp, stepCost: stepCost, applyStep: applyStep, Day: Day, Bot: Bot, playDay: playDay, simulate: simulate };
   if (typeof module !== 'undefined' && module.exports) module.exports = PP; else root.PP = PP;
 })(this);
@@ -1062,34 +1067,34 @@ html.ban.tight #end h1{font-size:28px}
 /* quality pass 05/12: combos, day challenges, hotel decor, near-miss end screen */
 (function () {
   var X = {
-    fr: { combo: 'Combo ×{0}', close: 'Objectif raté de peu !', missing: 'Il manquait seulement {0} pièces', goalOk: 'Objectif atteint !', chH: 'Défis du jour', ch_combo: 'Faire un combo ×{0}', ch_calm: 'Aucun animal fâché', ch_served: 'Servir {0} animaux',
+    fr: { nextUp: 'Prochains', combo: 'Combo ×{0}', close: 'Objectif raté de peu !', missing: 'Il manquait seulement {0} pièces', goalOk: 'Objectif atteint !', chH: 'Défis du jour', ch_combo: 'Faire un combo ×{0}', ch_calm: 'Aucun animal fâché', ch_served: 'Servir {0} animaux',
       bestCombo: 'Meilleur combo ×{0}', record: 'Record : {0}', newRec: 'Nouveau record !', total: 'total {0}', decorH: 'Décor de l’hôtel', decorTip: 'Les animaux patientent plus longtemps', stationsH: 'Postes de soins',
       d0: 'Plantes vertes', d1: 'Tableaux', d2: 'Appliques', d3: 'Grand tapis', d4: 'Guirlande', d5: 'Lustre', d6: 'Rideaux', d7: 'Sol en marbre' },
-    en: { combo: 'Combo ×{0}', close: 'So close!', missing: 'Only {0} coins short', goalOk: 'Goal reached!', chH: 'Today’s challenges', ch_combo: 'Make a ×{0} combo', ch_calm: 'No angry pets', ch_served: 'Serve {0} pets',
+    en: { nextUp: 'Next up', combo: 'Combo ×{0}', close: 'So close!', missing: 'Only {0} coins short', goalOk: 'Goal reached!', chH: 'Today’s challenges', ch_combo: 'Make a ×{0} combo', ch_calm: 'No angry pets', ch_served: 'Serve {0} pets',
       bestCombo: 'Best combo ×{0}', record: 'Best: {0}', newRec: 'New record!', total: 'total {0}', decorH: 'Hotel decor', decorTip: 'Pets wait a little longer', stationsH: 'Care stations',
       d0: 'Green plants', d1: 'Paintings', d2: 'Wall lamps', d3: 'Big rug', d4: 'Bunting', d5: 'Chandelier', d6: 'Curtains', d7: 'Marble floor' },
-    es: { combo: 'Combo ×{0}', close: '¡Por muy poco!', missing: 'Faltaron solo {0} monedas', goalOk: '¡Objetivo logrado!', chH: 'Retos del día', ch_combo: 'Haz un combo ×{0}', ch_calm: 'Ninguna mascota enfadada', ch_served: 'Atiende a {0} mascotas',
+    es: { nextUp: 'Siguientes', combo: 'Combo ×{0}', close: '¡Por muy poco!', missing: 'Faltaron solo {0} monedas', goalOk: '¡Objetivo logrado!', chH: 'Retos del día', ch_combo: 'Haz un combo ×{0}', ch_calm: 'Ninguna mascota enfadada', ch_served: 'Atiende a {0} mascotas',
       bestCombo: 'Mejor combo ×{0}', record: 'Récord: {0}', newRec: '¡Nuevo récord!', total: 'total {0}', decorH: 'Decoración del hotel', decorTip: 'Las mascotas esperan un poco más', stationsH: 'Puestos de cuidado',
       d0: 'Plantas', d1: 'Cuadros', d2: 'Apliques', d3: 'Alfombra grande', d4: 'Banderines', d5: 'Lámpara de araña', d6: 'Cortinas', d7: 'Suelo de mármol' },
-    pt: { combo: 'Combo ×{0}', close: 'Faltou pouco!', missing: 'Faltaram só {0} moedas', goalOk: 'Meta atingida!', chH: 'Desafios do dia', ch_combo: 'Faça um combo ×{0}', ch_calm: 'Nenhum bichinho bravo', ch_served: 'Atenda {0} bichinhos',
+    pt: { nextUp: 'Próximos', combo: 'Combo ×{0}', close: 'Faltou pouco!', missing: 'Faltaram só {0} moedas', goalOk: 'Meta atingida!', chH: 'Desafios do dia', ch_combo: 'Faça um combo ×{0}', ch_calm: 'Nenhum bichinho bravo', ch_served: 'Atenda {0} bichinhos',
       bestCombo: 'Melhor combo ×{0}', record: 'Recorde: {0}', newRec: 'Novo recorde!', total: 'total {0}', decorH: 'Decoração do hotel', decorTip: 'Os bichinhos esperam um pouco mais', stationsH: 'Postos de cuidado',
       d0: 'Plantas', d1: 'Quadros', d2: 'Arandelas', d3: 'Tapete grande', d4: 'Bandeirolas', d5: 'Lustre', d6: 'Cortinas', d7: 'Piso de mármore' },
-    de: { combo: 'Combo ×{0}', close: 'Knapp verpasst!', missing: 'Nur {0} Münzen gefehlt', goalOk: 'Ziel erreicht!', chH: 'Tagesaufgaben', ch_combo: 'Schaffe eine ×{0}-Combo', ch_calm: 'Kein verärgertes Tier', ch_served: '{0} Tiere bedienen',
+    de: { nextUp: 'Als Nächstes', combo: 'Combo ×{0}', close: 'Knapp verpasst!', missing: 'Nur {0} Münzen gefehlt', goalOk: 'Ziel erreicht!', chH: 'Tagesaufgaben', ch_combo: 'Schaffe eine ×{0}-Combo', ch_calm: 'Kein verärgertes Tier', ch_served: '{0} Tiere bedienen',
       bestCombo: 'Beste Combo ×{0}', record: 'Rekord: {0}', newRec: 'Neuer Rekord!', total: 'gesamt {0}', decorH: 'Hotel-Deko', decorTip: 'Tiere warten etwas länger', stationsH: 'Pflegestationen',
       d0: 'Grünpflanzen', d1: 'Gemälde', d2: 'Wandlampen', d3: 'Großer Teppich', d4: 'Wimpelkette', d5: 'Kronleuchter', d6: 'Vorhänge', d7: 'Marmorboden' },
-    it: { combo: 'Combo ×{0}', close: 'Per un soffio!', missing: 'Mancavano solo {0} monete', goalOk: 'Obiettivo raggiunto!', chH: 'Sfide del giorno', ch_combo: 'Fai una combo ×{0}', ch_calm: 'Nessun animale arrabbiato', ch_served: 'Servi {0} animali',
+    it: { nextUp: 'Prossimi', combo: 'Combo ×{0}', close: 'Per un soffio!', missing: 'Mancavano solo {0} monete', goalOk: 'Obiettivo raggiunto!', chH: 'Sfide del giorno', ch_combo: 'Fai una combo ×{0}', ch_calm: 'Nessun animale arrabbiato', ch_served: 'Servi {0} animali',
       bestCombo: 'Combo migliore ×{0}', record: 'Record: {0}', newRec: 'Nuovo record!', total: 'totale {0}', decorH: 'Arredo dell’hotel', decorTip: 'Gli animali aspettano un po’ di più', stationsH: 'Postazioni',
       d0: 'Piante', d1: 'Quadri', d2: 'Applique', d3: 'Tappeto grande', d4: 'Festone', d5: 'Lampadario', d6: 'Tende', d7: 'Pavimento in marmo' },
-    ja: { combo: 'コンボ ×{0}', close: 'あと少し！', missing: 'あと {0} コインだった', goalOk: '目標達成！', chH: '今日のチャレンジ', ch_combo: '×{0} コンボを出す', ch_calm: '怒ったどうぶつゼロ', ch_served: 'どうぶつを {0} 匹お世話',
+    ja: { nextUp: '次のお客さま', combo: 'コンボ ×{0}', close: 'あと少し！', missing: 'あと {0} コインだった', goalOk: '目標達成！', chH: '今日のチャレンジ', ch_combo: '×{0} コンボを出す', ch_calm: '怒ったどうぶつゼロ', ch_served: 'どうぶつを {0} 匹お世話',
       bestCombo: '最高コンボ ×{0}', record: 'ベスト：{0}', newRec: '新記録！', total: '合計 {0}', decorH: 'ホテルの内装', decorTip: 'どうぶつが少し長く待ってくれる', stationsH: 'お世話コーナー',
       d0: '観葉植物', d1: '絵画', d2: '壁ランプ', d3: '大きなじゅうたん', d4: 'ガーランド', d5: 'シャンデリア', d6: 'カーテン', d7: '大理石の床' },
-    ko: { combo: '콤보 ×{0}', close: '아깝다!', missing: '{0} 코인 부족했어요', goalOk: '목표 달성!', chH: '오늘의 도전', ch_combo: '×{0} 콤보 달성', ch_calm: '화난 동물 없음', ch_served: '동물 {0}마리 돌보기',
+    ko: { nextUp: '다음 손님', combo: '콤보 ×{0}', close: '아깝다!', missing: '{0} 코인 부족했어요', goalOk: '목표 달성!', chH: '오늘의 도전', ch_combo: '×{0} 콤보 달성', ch_calm: '화난 동물 없음', ch_served: '동물 {0}마리 돌보기',
       bestCombo: '최고 콤보 ×{0}', record: '최고 기록: {0}', newRec: '신기록!', total: '합계 {0}', decorH: '호텔 꾸미기', decorTip: '동물들이 조금 더 기다려요', stationsH: '돌봄 코너',
       d0: '화분', d1: '그림', d2: '벽등', d3: '큰 카펫', d4: '가랜드', d5: '샹들리에', d6: '커튼', d7: '대리석 바닥' },
-    tr: { combo: 'Kombo ×{0}', close: 'Az kalsın!', missing: 'Sadece {0} altın eksik', goalOk: 'Hedefe ulaşıldı!', chH: 'Günün görevleri', ch_combo: '×{0} kombo yap', ch_calm: 'Hiç kızgın hayvan yok', ch_served: '{0} hayvana hizmet et',
+    tr: { nextUp: 'Sıradakiler', combo: 'Kombo ×{0}', close: 'Az kalsın!', missing: 'Sadece {0} altın eksik', goalOk: 'Hedefe ulaşıldı!', chH: 'Günün görevleri', ch_combo: '×{0} kombo yap', ch_calm: 'Hiç kızgın hayvan yok', ch_served: '{0} hayvana hizmet et',
       bestCombo: 'En iyi kombo ×{0}', record: 'Rekor: {0}', newRec: 'Yeni rekor!', total: 'toplam {0}', decorH: 'Otel dekoru', decorTip: 'Hayvanlar biraz daha uzun bekler', stationsH: 'Bakım köşeleri',
       d0: 'Bitkiler', d1: 'Tablolar', d2: 'Aplikler', d3: 'Büyük halı', d4: 'Flama', d5: 'Avize', d6: 'Perdeler', d7: 'Mermer zemin' },
-    pl: { combo: 'Kombo ×{0}', close: 'Było blisko!', missing: 'Zabrakło tylko {0} monet', goalOk: 'Cel osiągnięty!', chH: 'Wyzwania dnia', ch_combo: 'Zrób kombo ×{0}', ch_calm: 'Żadnego złego zwierzaka', ch_served: 'Obsłuż {0} zwierzaków',
+    pl: { nextUp: 'Następni', combo: 'Kombo ×{0}', close: 'Było blisko!', missing: 'Zabrakło tylko {0} monet', goalOk: 'Cel osiągnięty!', chH: 'Wyzwania dnia', ch_combo: 'Zrób kombo ×{0}', ch_calm: 'Żadnego złego zwierzaka', ch_served: 'Obsłuż {0} zwierzaków',
       bestCombo: 'Najlepsze kombo ×{0}', record: 'Rekord: {0}', newRec: 'Nowy rekord!', total: 'razem {0}', decorH: 'Wystrój hotelu', decorTip: 'Zwierzaki czekają trochę dłużej', stationsH: 'Stanowiska',
       d0: 'Rośliny', d1: 'Obrazy', d2: 'Kinkiety', d3: 'Duży dywan', d4: 'Girlanda', d5: 'Żyrandol', d6: 'Zasłony', d7: 'Marmurowa podłoga' }
   };
@@ -1177,7 +1182,7 @@ html.ban.tight #end h1{font-size:28px}
   var DY = null, day = null, state = 'title', last = 0, contUsed = false, slowUsed = false, slowNext = false, sel = -1, auto = null, fx = [], dayGain = 0, lastWon = false, prevTypes = 0;
   var combo = { n: 0, t: -99, best: 0 }, goalHit = false, CH = [], firstDone = false;
   function challenges(n) {
-    var served = Math.max(4, Math.floor(PP.makeDay(n).arrivals.filter(function (a) { return a.t < 88; }).length * 0.62));
+    var served = Math.max(4, Math.floor(PP.makeDay(n).served * 0.85));
     return [{ k: 'combo', v: n <= 2 ? 2 : Math.min(5, 2 + Math.floor(n / 6)) }, (n % 2 === 1 && n < 40) ? { k: 'calm', v: 0 } : { k: 'served', v: served }];
   }
   function chText(c) { return c.k === 'combo' ? tr('ch_combo', c.v) : c.k === 'calm' ? tr('ch_calm') : tr('ch_served', c.v); }
@@ -1228,7 +1233,7 @@ html.ban.tight #end h1{font-size:28px}
       G.seats = [[BW / 2, y1], [BW / 3, y2], [BW * 2 / 3, y2], [BW / 6, y1], [BW * 5 / 6, y1]];
       G.sofas = [{ x0: BW / 6 - 1.12 * r, x1: BW * 5 / 6 + 1.12 * r, y: y1, n: 3 }, { x0: BW / 3 - 1.12 * r, x1: BW * 2 / 3 + 1.12 * r, y: y2, n: 2 }];
       G.lobby = { x0: 0, x1: BW, y0: LY0, wb: y1 + 0.6 * r, y1: BH };
-      QN = 5; G.q = { y: yq, sc: 0.62, head: Math.min(BW * 0.74, BW - 2.35 * r), sp: 0, door: -1.2 * r }; G.q.sp = Math.min(1.45 * r, (G.q.head - 1.7 * r) / (QN - 1));
+      QN = 4; G.q = { y: yq, sc: 0.62, head: Math.min(BW * 0.7, BW - 96 - 0.8 * r), sp: 0, door: -1.2 * r }; G.q.sp = Math.min(1.6 * r, (G.q.head - 1.75 * r) / (QN - 1));
       G.stairX = 0.36 * r; G.floorY = LY0;
     } else {
       var LW = Math.round(BW * 0.5), sp;
@@ -1238,7 +1243,7 @@ html.ban.tight #end h1{font-size:28px}
       G.seats = []; [2, 1, 3, 0, 4].forEach(function (k) { G.seats.push([sp * (k + 0.5), y1]); });
       G.sofas = [{ x0: Math.max(4, sp * 0.5 - 1.12 * r), x1: Math.min(LW - 4, sp * 4.5 + 1.12 * r), y: y1, n: 5 }];
       G.lobby = { x0: 0, x1: LW, y0: 0, wb: y1 + 0.6 * r, y1: BH };
-      QN = 5; G.q = { y: yq, sc: 0.62, head: LW * 0.86, sp: Math.min(1.6 * r, LW * 0.72 / (QN - 1)), door: -1.2 * r };
+      QN = 5; G.q = { y: yq, sc: 0.62, head: LW * 0.7, sp: Math.min(1.6 * r, LW * 0.72 / (QN - 1)), door: -1.2 * r };
       G.stairX = LW + 0.36 * r; G.floorY = BH * 0.5;
     }
     G.cx0 = cx0; G.cx1 = cx1;
@@ -1491,7 +1496,7 @@ html.ban.tight #end h1{font-size:28px}
     g.beginPath(); g.arc(dw * 1.27, (dt + db) / 2 + 0.2 * r, Math.max(2, 0.06 * r), 0, 7); g.fillStyle = WOOD; g.fill(); g.stroke();
     var aw = dw * 1.5, ay0 = dt - 0.42 * r; rr(g, -4, ay0, aw + 4, 0.3 * r, 4); g.fillStyle = TERRA; g.fill(); g.lineWidth = L * 0.7; g.stroke();
     for (i = 0; i < 4; i++) { var sx = -4 + (aw + 4) * i / 4, sw3 = (aw + 4) / 4; g.beginPath(); g.moveTo(sx, ay0 + 0.3 * r); g.quadraticCurveTo(sx + sw3 / 2, ay0 + 0.58 * r, sx + sw3, ay0 + 0.3 * r); g.closePath(); g.fillStyle = i % 2 ? TERRA : CREAM; g.fill(); g.stroke(); }
-    if (!G.land && Lb.y0 < dt - 1.4 * r) plaque(g, aw * 0.55, ay0 - 0.6 * r, Math.min(1.3 * r, aw * 0.8), L);
+    if (G.land) nextSign(g, Q.head + 0.75 * r, Q.y - 0.72 * r, r, L, Lb.x1 - Q.head - 0.75 * r - 6); else nextSign(g, 4, ay0 - 0.08 * r, r, L, BW / 3 - 1.05 * r - 8);
   }
   function floorFill(g, x0, y0, x1, y1, r, lux) {
     var fg = g.createLinearGradient(0, y0, 0, y1), x, y, i;
@@ -1514,6 +1519,18 @@ html.ban.tight #end h1{font-size:28px}
     if (lux) { g.fillStyle = 'rgba(242,193,78,.6)'; for (x = x0 + r * 0.9; x < x1 - r * 0.6; x += r * 0.9) { var yc = (y0 + y1) / 2, d = Math.min(r * 0.22, (y1 - y0) * 0.2); g.beginPath(); g.moveTo(x, yc - d); g.lineTo(x + d, yc); g.lineTo(x, yc + d); g.lineTo(x - d, yc); g.fill(); } }
     else { g.strokeStyle = 'rgba(255,253,245,.45)'; g.lineWidth = 2; for (x = x0 + m * 2.2; x < x1 - m * 2; x += r * 0.42) { g.beginPath(); g.moveTo(x, y0 + m * 1.6); g.lineTo(x, y1 - m * 1.6); g.stroke(); } }
   }
+  /* "Next up" board over the entrance and the red rope (static decor, translated) */
+  function nextSign(g, x0, yb, r, L, mw) {
+    var txt = tr('nextUp'), fs = Math.max(11, Math.round(r * 0.36)), f = function (k) { return '800 ' + k + 'px "Trebuchet MS","Segoe UI",Verdana,sans-serif'; };
+    g.font = f(fs); var tw = g.measureText(txt).width; while (tw + fs * 1.8 > mw && fs > 9) { fs--; g.font = f(fs); tw = g.measureText(txt).width; }
+    var w = tw + fs * 1.8, h = fs * 1.75, y0 = yb - h - fs * 0.5;
+    g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 + w * 0.2, y0 + 2); g.lineTo(x0 + w * 0.5, y0 - fs * 0.55); g.lineTo(x0 + w * 0.8, y0 + 2); g.stroke();
+    rr(g, x0, y0 + 3, w, h, h * 0.3); g.fillStyle = 'rgba(61,64,91,.25)'; g.fill();
+    rr(g, x0, y0, w, h, h * 0.3); g.fillStyle = '#C9894F'; g.fill(); g.lineWidth = L * 0.8; g.stroke();
+    rr(g, x0 + 3, y0 + 3, w - 6, h - 6, h * 0.24); g.fillStyle = CREAM; g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(txt, x0 + (w - fs * 0.7) / 2, y0 + h / 2 + 1);
+    g.beginPath(); g.moveTo(x0 + w - fs * 0.78, y0 + h / 2 - fs * 0.28); g.lineTo(x0 + w - fs * 0.44, y0 + h / 2); g.lineTo(x0 + w - fs * 0.78, y0 + h / 2 + fs * 0.28); g.strokeStyle = TERRA; g.lineWidth = 2.5; g.stroke();
+  }
   function sofa(g, so, r, L) {
     var x0 = so.x0, x1 = so.x1, y = so.y, w = x1 - x0, xs = [];
     G.seats.forEach(function (s) { if (Math.abs(s[1] - y) < 1) xs.push(s[0]); });
@@ -1524,6 +1541,12 @@ html.ban.tight #end h1{font-size:28px}
     rr(g, x0 + 0.1 * r, y + 0.42 * r, w - 0.2 * r, 0.78 * r, 0.3 * r); g.fillStyle = '#4E8584'; g.fill(); g.strokeStyle = INK; g.lineWidth = L; g.stroke();
     xs.forEach(function (sx) { rr(g, sx - 0.98 * r, y + 0.34 * r, 1.96 * r, 0.52 * r, 0.25 * r); g.fillStyle = '#8CC7C1'; g.fill(); g.strokeStyle = INK; g.lineWidth = L * 0.8; g.stroke();
       g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx - 0.7 * r, y + 0.45 * r); g.lineTo(sx + 0.5 * r, y + 0.45 * r); g.stroke(); });
+    var act = DY ? DY.seats : 5; G.seats.forEach(function (s, k) { if (k < act || Math.abs(s[1] - y) > 1) return; var sx = s[0];
+      rr(g, sx - 0.42 * r, y - 0.62 * r, 0.84 * r, 0.62 * r, 0.22 * r); g.fillStyle = SAND; g.fill(); g.strokeStyle = INK; g.lineWidth = L * 0.7; g.stroke();
+      g.beginPath(); g.arc(sx, y - 0.31 * r, 0.07 * r, 0, 7); g.fillStyle = '#C9894F'; g.fill();
+      rr(g, sx - 0.78 * r, y + 0.08 * r, 1.56 * r, 0.5 * r, 0.14 * r); g.fillStyle = '#D9604E'; g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,253,245,.75)'; [-0.5, -0.17, 0.17, 0.5].forEach(function (d) { g.fillRect(sx + d * r - 0.05 * r, y + 0.1 * r, 0.1 * r, 0.46 * r); });
+      g.strokeStyle = 'rgba(61,64,91,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx - 0.74 * r, y + 0.33 * r); g.lineTo(sx + 0.74 * r, y + 0.33 * r); g.stroke(); });
     [x0, x1 - 0.55 * r].forEach(function (ax) { rr(g, ax, y - 0.3 * r, 0.55 * r, 1.5 * r, 0.27 * r); g.fillStyle = '#6FB0AD'; g.fill(); g.strokeStyle = INK; g.lineWidth = L; g.stroke(); });
     [x0 + 0.35 * r, x1 - 0.45 * r].forEach(function (lx) { rr(g, lx, y + 1.18 * r, 0.1 * r + 4, 0.16 * r, 2); g.fillStyle = '#8A5A33'; g.fill(); });
   }
@@ -1687,10 +1710,12 @@ html.ban.tight #end h1{font-size:28px}
       PROF.px += CW * CH; return;
     }
     if (!D.length) return;
-    /* overlapping dirty rectangles are merged; each one is restored, then everything that touches it is redrawn clipped to it */
+    /* overlapping dirty rectangles are merged when their union stays compact (a later rectangle redraws the overlap anyway); each one is restored, then everything that touches it is redrawn clipped to it */
     for (var more = true; more;) { more = false;
       for (i = 0; i < D.length && !more; i++) for (var k = i + 1; k < D.length; k++) { var a = D[i], b = D[k];
-        if (a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]) { D[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; D.splice(k, 1); more = true; break; } } }
+        if (a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]) { var u = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+          if ((u[2] - u[0]) * (u[3] - u[1]) > 1.25 * ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]))) continue;
+          D[i] = u; D.splice(k, 1); more = true; break; } } }
     for (i = 0; i < D.length; i++) { var d = D[i], dw = d[2] - d[0], dh = d[3] - d[1]; PROF.px += dw * dh;
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bgc, d[0], d[1], dw, dh, d[0], d[1], dw, dh);
       cx.save(); cx.beginPath(); cx.rect(d[0], d[1], dw, dh); cx.clip(); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1811,10 +1836,10 @@ html.ban.tight #end h1{font-size:28px}
     add(id || 'b' + g.id, (sc === 1 && gy === 1 && !id) ? 'b' + g.r + '|' + kq + '|' + bx + ',' + by : null, bx, by, bw, bh, function () {
       if (sc === 1 && gy === 1) cx.drawImage(bs, bx, by, bs.width / DPR, bs.height / DPR); else cx.drawImage(bs, bx, by, bw, bh);
       if (gy < 0.6) return;
-      var ix = bx + bw / 2, top = by + bs.m * sc, isz = r * 0.98 * sc, ic = iconSprite(g.r, r * 0.98);
-      if (sc === 1) cx.drawImage(ic, al(ix - isz / 2), al(top + r * 0.08), ic.width / DPR, ic.height / DPR); else cx.drawImage(ic, ix - isz / 2, top + r * 0.08 * sc, isz, isz);
-      var hz = r * 0.46 * sc, hy = top + (bs.bh - r * 0.6) * sc, col = patCol(kq), emp = heartSprite('#E4DFCC', r * 0.46), full2 = heartSprite(col, r * 0.46);
-      for (var i = 0; i < 3; i++) { var hx = ix + (i - 1) * r * 0.54 * sc - hz / 2, f = clamp(kq * 3 - i, 0, 1); if (sc === 1) { hx = al(hx); hy = al(hy); }
+      var s2 = sc * gy, ix = bx + bw / 2, top = by + bs.m * s2, isz = r * 0.98 * s2, ic = iconSprite(g.r, r * 0.98);
+      if (s2 === 1) cx.drawImage(ic, al(ix - isz / 2), al(top + r * 0.08), ic.width / DPR, ic.height / DPR); else cx.drawImage(ic, ix - isz / 2, top + r * 0.08 * s2, isz, isz);
+      var hz = r * 0.46 * s2, hy = top + (bs.bh - r * 0.6) * s2, col = patCol(kq), emp = heartSprite('#E4DFCC', r * 0.46), full2 = heartSprite(col, r * 0.46);
+      for (var i = 0; i < 3; i++) { var hx = ix + (i - 1) * r * 0.54 * s2 - hz / 2, f = clamp(kq * 3 - i, 0, 1); if (s2 === 1) { hx = al(hx); hy = al(hy); }
         cx.drawImage(emp, hx, hy, hz, hz); if (f > 0) cx.drawImage(full2, 0, 0, full2.width * f, full2.height, hx, hy, hz * f, hz); }
     });
   }
@@ -1852,27 +1877,27 @@ html.ban.tight #end h1{font-size:28px}
     add('kp', f + (K.face < 0 ? 'L' : 'R') + x + ',' + y, x, y, sp.cw, sp.ch + 2, function () { cx.drawImage(sp, x, y, sp.width / DPR, sp.height / DPR); });
   }
   /* queue guest bubble: same card, greyed icon and empty hearts (not called yet, patience not running) */
-  function greyBub(req) {
-    var key = 'gb' + req; if (SPR[key]) return SPR[key];
-    var bs = bubbleSprite(), q = G.q.sc, r = G.pr, w = bs.cw * q, h = bs.ch * q, o = off(w, h), g = o.g;
-    g.globalAlpha = 0.9; g.drawImage(bs, 0, 0, w, h); g.globalAlpha = 1;
-    var isz = r * 0.98 * q, ic = iconSprite(req, r * 0.98), t2 = off(isz, isz), tg = t2.g;
-    tg.drawImage(ic, 0, 0, isz, isz); tg.globalCompositeOperation = 'saturation'; tg.fillStyle = '#808080'; tg.fillRect(0, 0, isz, isz); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(ic, 0, 0, isz, isz);
-    g.globalAlpha = 0.6; g.drawImage(t2.c, w / 2 - isz / 2, bs.m * q + r * 0.08 * q, isz, isz); g.globalAlpha = 1;
-    var hz = r * 0.46 * q, hy = bs.m * q + (bs.bh - r * 0.6) * q, emp = heartSprite('#E4DFCC', r * 0.46);
-    for (var i = 0; i < 3; i++) g.drawImage(emp, w / 2 + (i - 1) * r * 0.54 * q - hz / 2, hy, hz, hz);
-    SPR[key] = o.c; return o.c;
+  /* queue guest bubble: a small "..." card (not called yet, no request shown, patience not running) */
+  function dotsBub() {
+    if (SPR.dots) return SPR.dots;
+    var r = G.pr, w = Math.max(30, r * 1.0), h = Math.max(19, r * 0.6), t = Math.max(5, r * 0.16), m = 4, o = off(w + m * 2, h + t + m * 2), g = o.g;
+    g.translate(m, m); g.lineJoin = 'round';
+    rr(g, 0, 2, w, h, h * 0.45); g.fillStyle = 'rgba(61,64,91,.2)'; g.fill();
+    rr(g, 0, 0, w, h, h * 0.45); g.fillStyle = CREAM; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke();
+    g.beginPath(); g.moveTo(w * 0.42, h - 1); g.lineTo(w * 0.5, h + t); g.lineTo(w * 0.6, h - 1); g.fillStyle = CREAM; g.fill(); g.stroke(); g.fillRect(w * 0.42 + 1.5, h - 3.2, w * 0.18 - 3, 3);
+    g.fillStyle = INK; [-1, 0, 1].forEach(function (k) { g.beginPath(); g.arc(w / 2 + k * w * 0.24, h / 2, Math.max(2.4, r * 0.085), 0, 7); g.fill(); });
+    o.c.tip = m + h + t; SPR.dots = o.c; return o.c;
   }
   function drawQueue(t) {
-    if (!G.q) return; var Q = G.q, A = DY.arrivals, r = G.pr, rs = r * Q.sc, bs = bubbleSprite();
+    if (!G.q) return; var Q = G.q, A = DY.arrivals, r = G.pr, rs = r * Q.sc;
     for (var k = QN - 1; k >= 0; k--) { var ai = day.next + k, o = QX[ai]; if (ai >= A.length || !o) continue;
       (function (a, ai, o) {
         var mood = 0, sp = petScaled(a.a, mood, Q.sc), x = al(o.x), y = al(Q.y - (o.m ? Math.abs(Math.sin(t * 12 + ai)) * r * 0.22 : 0));
         var sh = shadowSprite(rs * 0.9, rs * 0.22, 0.22), dx = al(x - sp.ox), dy = al(y - sp.oy);
         add('q' + ai, o.m ? null : 'q' + mood + x, dx, dy, sp.cw, Math.max(sp.ch, Q.y + rs * 1.3 - dy), function () {
           cx.drawImage(sh, al(x - sh.cw / 2), al(Q.y + rs * 1.02 - sh.ch / 2), sh.width / DPR, sh.height / DPR); cx.drawImage(sp, dx, dy, sp.width / DPR, sp.height / DPR); });
-        var gb = greyBub(a.r), bx = al(x - gb.cw / 2), by = al(y - rs * 1.16 - (bs.bh + bs.m) * Q.sc);
-        add('qb' + ai, o.m ? null : 'qb' + a.r + bx, bx, by, gb.cw, gb.ch, function () { cx.drawImage(gb, bx, by, gb.width / DPR, gb.height / DPR); });
+        var gb = dotsBub(), bx = al(x - gb.cw / 2), by = al(y - rs * 1.12 - gb.tip);
+        add('qb' + ai, o.m ? null : 'qb' + bx, bx, by, gb.cw, gb.ch, function () { cx.drawImage(gb, bx, by, gb.width / DPR, gb.height / DPR); });
       })(A[ai], ai, o); }
   }
   /* ---------- HUD ---------- */

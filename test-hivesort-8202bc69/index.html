@@ -5,9 +5,9 @@
 <style>
 :root{--ink:#3D2A12;--sky:#FFF3D6;--pipe:#E09A00;--pipeD:#A86A00;--water:#FFB703;--pink:#E63946;--gold:#FFB703;--ban:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;color:var(--ink);touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2A1244;font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;color:var(--ink);touch-action:none}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
- background:#FFE9B8}
+ background:#3A1856}
 #bgc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;will-change:transform}
 #cv,#cvs{will-change:transform}
 #hud{position:relative;z-index:2;width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
@@ -15,11 +15,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);font-family
 .pill img{width:30px;height:30px;object-fit:contain}
 #goalP.done{background:#d8f3ec;border-color:#2A9D8F}
 #mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-#lvl{max-width:100%;text-align:center;font-weight:900;font-size:clamp(15px,4.6vw,20px);white-space:nowrap;overflow:hidden;color:var(--ink);text-shadow:0 2px 0 #fff}
+#lvl{max-width:100%;text-align:center;font-weight:900;font-size:clamp(15px,4.6vw,20px);white-space:nowrap;overflow:hidden;color:#fff;text-shadow:0 2px 0 #1A0A2A}
 .ib{flex-shrink:0;width:48px;height:48px;border:0;padding:0;background:none center/contain no-repeat;cursor:pointer}
 #board{position:relative;z-index:1;flex:1;width:100%;max-width:640px;touch-action:none}
 #cv,#cvs{position:absolute;inset:0;width:100%;height:100%}
-#cross{font:900 16px 'Trebuchet MS',sans-serif;color:#8A4300;min-height:18px;text-align:center;text-shadow:0 1px 0 #fff;font-variant-numeric:tabular-nums}
+#sub{position:relative;z-index:2;width:100%;max-width:560px;padding:0 12px 2px;text-align:center}
+#cross{font:900 17px 'Trebuchet MS',sans-serif;color:#FFD25A;min-height:20px;white-space:nowrap;overflow:hidden;text-shadow:0 2px 0 #1A0A2A;font-variant-numeric:tabular-nums}
+#cross.goal{display:inline-block;max-width:100%;color:#3D2A12;background:#FFD25A;border-radius:14px;padding:1px 14px;text-shadow:none;box-shadow:0 3px 0 #B97F00}
 #bar{position:relative;z-index:2;display:flex;gap:34px;justify-content:center;padding:2px 0 12px}
 #game.land #bar{position:absolute;left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);flex-direction:column;gap:22px;padding:0}
 .bb{position:relative;width:68px;height:68px;border:0;background:none center/contain no-repeat;cursor:pointer}
@@ -73,8 +75,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
 @media (max-width:420px){#hud{gap:5px;padding-left:8px;padding-right:8px}.pill{font-size:15px;padding:2px 8px 2px 2px;gap:4px}.pill img{width:26px;height:26px}.ib{width:42px;height:42px}}
 </style></head><body>
 <div id="game"><canvas id="bgc"></canvas>
- <div id="hud"><div class="pill" id="goalP"><img id="i_goal" alt=""><span id="goal">0/0</span></div><div id="mid"><div id="lvl"></div><div id="cross"></div></div>
+ <div id="hud"><div class="pill" id="goalP"><img id="i_goal" alt=""><span id="goal">0/0</span></div><div id="mid"><div id="lvl"></div></div>
   <div class="pill"><img id="i_coin" alt=""><span id="coins">0</span></div><button class="ib" id="b_pause" aria-label="Pause"></button></div>
+ <div id="sub"><div id="cross"></div></div>
  <div id="board"><canvas id="cvs"></canvas><canvas id="cv"></canvas></div>
  <div id="bar"><button class="bb" id="b_shuf"><small>40</small></button><button class="bb" id="b_cell"><small>60</small></button></div>
 </div>
@@ -931,7 +934,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
     var colors = n <= 2 ? 3 : n <= 9 ? 4 : n <= 25 ? 5 : n <= 50 ? 6 : 7;
     var goal = n <= 10 ? [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7][n] : Math.min(26, 7 + Math.floor((n - 10) / 7));
     var smax = n <= 5 ? 4 : n <= 30 ? 5 : n <= 60 ? 6 : 7, runs = n <= 4 ? 1 : n <= 20 ? 2 : 3;
-    var pre = n <= 10 ? Math.min(4, 2 + (n >> 2)) : Math.min(8, 3 + Math.floor(n / 25));
+    var pre = Math.round(cells * (n <= 10 ? 0.42 : Math.min(0.55, 0.45 + n / 2000)));   /* dense hive from level 1 (Expert 05/12 : 40-60 % of the cells occupied) */
     var help = n <= 10 ? 0.7 : HELP0 - HELPD * d;
     var mix = n <= 10 ? 0.3 : 0.4 + MIXD * d;   /* chance that an offer has 2+ colours */
     return { cells: cells, colors: colors, goal: goal, smin: 2, smax: smax, runs: runs, pre: pre, help: help, mix: mix };
@@ -943,7 +946,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
     var cells = []; for (i = 0; i < P.cells; i++) cells.push(i);
     /* pre-placed stacks: short, never two same tops side by side, never on the centre */
     var placed = 0, guard = 0;
-    while (placed < P.pre && guard++ < 200) {
+    while (placed < P.pre && guard++ < 3000) {
       var c = cells[ri(r, 1, P.cells - 1)]; if (board[c].length) continue;
       var st = randStack(r, P, null, 2, 3);
       if (NB[c].some(function (m) { return board[m].length && top(board[m]) === top(st); })) continue;
@@ -1074,16 +1077,16 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:32px}ht
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Ruche triée !', lose: 'Plateau plein', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', full: 'Plateau plein !', contFree: '▶ Vidéo : libérer 4 cases', noThanks: 'Non merci', score: 'Score {0}', goal: 'Fais disparaître {0} piles de 10', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', shuf: 'Mélanger les piles proposées', cell: '+1 case', privacy: 'Confidentialité', noCell: 'Le plateau est déjà au maximum', combo: 'Combo x{0} !', newColor: 'Nouvelle couleur débloquée !', nextColor: 'Prochaine couleur : niveau {0}', near1: 'À 1 pile près !', nearN: 'Plus que {0} piles !', record: 'Nouveau record !', best: 'Record {0}', chain: 'Chaîne x{0} !', consol: 'Prime d’effort : +{0} pièces', prog: 'Piles {0}/{1}' },
- en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'Hive sorted!', lose: 'Board full', gain: '+{0} coins · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', full: 'Board full!', contFree: '▶ Video: free 4 cells', noThanks: 'No thanks', score: 'Score {0}', goal: 'Clear {0} stacks of 10', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', shuf: 'Shuffle the offered stacks', cell: '+1 cell', privacy: 'Privacy', noCell: 'The board is already at its maximum', combo: 'Combo x{0}!', newColor: 'New colour unlocked!', nextColor: 'Next colour: level {0}', near1: 'Just 1 stack away!', nearN: 'Only {0} stacks to go!', record: 'New record!', best: 'Best {0}', chain: 'Chain x{0}!', consol: 'Effort bonus: +{0} coins', prog: 'Stacks {0}/{1}' },
- es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Colmena ordenada!', lose: 'Tablero lleno', gain: '+{0} monedas · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', full: '¡Tablero lleno!', contFree: '▶ Vídeo: liberar 4 casillas', noThanks: 'No, gracias', score: 'Puntos {0}', goal: 'Elimina {0} pilas de 10', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', shuf: 'Mezclar las pilas propuestas', cell: '+1 casilla', privacy: 'Privacidad', noCell: 'El tablero ya está al máximo', combo: '¡Combo x{0}!', newColor: '¡Nuevo color desbloqueado!', nextColor: 'Próximo color: nivel {0}', near1: '¡A solo 1 pila!', nearN: '¡Solo faltan {0} pilas!', record: '¡Nuevo récord!', best: 'Récord {0}', chain: '¡Cadena x{0}!', consol: 'Premio al esfuerzo: +{0} monedas', prog: 'Pilas {0}/{1}' },
- pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Colmeia arrumada!', lose: 'Tabuleiro cheio', gain: '+{0} moedas · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', full: 'Tabuleiro cheio!', contFree: '▶ Vídeo: liberar 4 casas', noThanks: 'Não, obrigado', score: 'Pontos {0}', goal: 'Elimine {0} pilhas de 10', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', shuf: 'Misturar as pilhas propostas', cell: '+1 casa', privacy: 'Privacidade', noCell: 'O tabuleiro já está no máximo', combo: 'Combo x{0}!', newColor: 'Nova cor desbloqueada!', nextColor: 'Próxima cor: nível {0}', near1: 'Faltou só 1 pilha!', nearN: 'Faltam só {0} pilhas!', record: 'Novo recorde!', best: 'Recorde {0}', chain: 'Corrente x{0}!', consol: 'Bônus de esforço: +{0} moedas', prog: 'Pilhas {0}/{1}' },
- de: { play: 'Spielen', level: 'Level {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', win: 'Wabe sortiert!', lose: 'Brett voll', gain: '+{0} Münzen · gesamt {1}', tryAgain: 'Noch ein Versuch?', next: 'Nächstes Level', retry: 'Nochmal', double: '▶ Video: verdoppeln (+{0})', full: 'Brett voll!', contFree: '▶ Video: 4 Felder frei', noThanks: 'Nein danke', score: 'Punkte {0}', goal: 'Löse {0} Stapel aus 10 auf', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', shuf: 'Angebotene Stapel mischen', cell: '+1 Feld', privacy: 'Datenschutz', noCell: 'Das Brett ist schon maximal groß', combo: 'Kombo x{0}!', newColor: 'Neue Farbe freigeschaltet!', nextColor: 'Nächste Farbe: Level {0}', near1: 'Nur 1 Stapel gefehlt!', nearN: 'Nur noch {0} Stapel!', record: 'Neuer Rekord!', best: 'Rekord {0}', chain: 'Kette x{0}!', consol: 'Fleißbonus: +{0} Münzen', prog: 'Stapel {0}/{1}' },
- it: { play: 'Gioca', level: 'Livello {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', win: 'Alveare in ordine!', lose: 'Tabellone pieno', gain: '+{0} monete · totale {1}', tryAgain: 'Un altro tentativo?', next: 'Livello successivo', retry: 'Riprova', double: '▶ Video: raddoppia (+{0})', full: 'Tabellone pieno!', contFree: '▶ Video: libera 4 caselle', noThanks: 'No, grazie', score: 'Punti {0}', goal: 'Fai sparire {0} pile da 10', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', shuf: 'Mescola le pile proposte', cell: '+1 casella', privacy: 'Privacy', noCell: 'Il tabellone è già al massimo', combo: 'Combo x{0}!', newColor: 'Nuovo colore sbloccato!', nextColor: 'Prossimo colore: livello {0}', near1: 'A solo 1 pila!', nearN: 'Mancano solo {0} pile!', record: 'Nuovo record!', best: 'Record {0}', chain: 'Catena x{0}!', consol: 'Premio impegno: +{0} monete', prog: 'Pile {0}/{1}' },
- ja: { play: 'プレイ', level: 'レベル {0}', settings: '設定', sound: '効果音と音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', win: '巣が片付いた！', lose: '盤面がいっぱい', gain: '+{0} コイン・合計 {1}', tryAgain: 'もう一度？', next: '次のレベル', retry: 'リトライ', double: '▶ 動画：2倍 (+{0})', full: '盤面がいっぱい！', contFree: '▶ 動画：4マス空ける', noThanks: 'やめておく', score: 'スコア {0}', goal: '10枚の山を{0}個消そう', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', shuf: '候補の山を入れ替える', cell: '+1マス', privacy: 'プライバシー', noCell: '盤面はもう最大です', combo: 'コンボ x{0}！', newColor: '新しい色が登場！', nextColor: '次の色：レベル {0}', near1: 'あと1山だった！', nearN: 'あと{0}山！', record: '新記録！', best: '最高 {0}', chain: 'チェーン x{0}！', consol: 'がんばり賞：+{0} コイン', prog: '山 {0}/{1}' },
- ko: { play: '플레이', level: '레벨 {0}', settings: '설정', sound: '효과음 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', win: '벌집 정리 완료!', lose: '판이 가득 찼어요', gain: '+{0} 코인 · 합계 {1}', tryAgain: '한 번 더?', next: '다음 레벨', retry: '다시 하기', double: '▶ 영상: 2배 (+{0})', full: '판이 가득 찼어요!', contFree: '▶ 영상: 4칸 비우기', noThanks: '괜찮아요', score: '점수 {0}', goal: '10개짜리 더미 {0}개 없애기', pause: '일시정지', resume: '계속', restart: '다시 시작', home: '홈', shuf: '제시된 더미 섞기', cell: '+1칸', privacy: '개인정보', noCell: '판이 이미 최대 크기예요', combo: '콤보 x{0}!', newColor: '새 색상 해금!', nextColor: '다음 색상: 레벨 {0}', near1: '딱 1더미 차이!', nearN: '{0}더미만 더!', record: '신기록!', best: '최고 {0}', chain: '연쇄 x{0}!', consol: '노력 보너스: +{0} 코인', prog: '더미 {0}/{1}' },
- tr: { play: 'Oyna', level: 'Seviye {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', win: 'Kovan düzenlendi!', lose: 'Tahta dolu', gain: '+{0} jeton · toplam {1}', tryAgain: 'Bir deneme daha?', next: 'Sonraki seviye', retry: 'Tekrar dene', double: '▶ Video: ikiye katla (+{0})', full: 'Tahta doldu!', contFree: '▶ Video: 4 hücre boşalt', noThanks: 'Hayır, teşekkürler', score: 'Puan {0}', goal: '10\'luk {0} yığını yok et', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başla', home: 'Ana sayfa', shuf: 'Önerilen yığınları karıştır', cell: '+1 hücre', privacy: 'Gizlilik', noCell: 'Tahta zaten en büyük boyutta', combo: 'Kombo x{0}!', newColor: 'Yeni renk açıldı!', nextColor: 'Sonraki renk: seviye {0}', near1: 'Sadece 1 yığın kaldı!', nearN: 'Sadece {0} yığın kaldı!', record: 'Yeni rekor!', best: 'Rekor {0}', chain: 'Zincir x{0}!', consol: 'Emek bonusu: +{0} altın', prog: 'Yığın {0}/{1}' },
- pl: { play: 'Graj', level: 'Poziom {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', win: 'Ul uporządkowany!', lose: 'Plansza pełna', gain: '+{0} monet · razem {1}', tryAgain: 'Jeszcze raz?', next: 'Następny poziom', retry: 'Spróbuj ponownie', double: '▶ Wideo: podwój (+{0})', full: 'Plansza pełna!', contFree: '▶ Wideo: zwolnij 4 pola', noThanks: 'Nie, dziękuję', score: 'Wynik {0}', goal: 'Usuń {0} stosów po 10', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Start', shuf: 'Przetasuj proponowane stosy', cell: '+1 pole', privacy: 'Prywatność', noCell: 'Plansza ma już maksymalny rozmiar', combo: 'Kombo x{0}!', newColor: 'Nowy kolor odblokowany!', nextColor: 'Następny kolor: poziom {0}', near1: 'Zabrakło 1 stosu!', nearN: 'Brakuje jeszcze: {0}!', record: 'Nowy rekord!', best: 'Rekord {0}', chain: 'Łańcuch x{0}!', consol: 'Premia za wysiłek: +{0} monet', prog: 'Stosy {0}/{1}' }
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', win: 'Ruche triée !', lose: 'Plateau plein', gain: '+{0} pièces · total {1}', tryAgain: 'Encore un essai ?', next: 'Niveau suivant', retry: 'Réessayer', double: '▶ Vidéo : doubler (+{0})', full: 'Plateau plein !', contFree: '▶ Vidéo : libérer 4 cases', noThanks: 'Non merci', score: 'Score {0}', goal: 'Fais disparaître {0} piles de 10', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', shuf: 'Mélanger les piles proposées', cell: '+1 case', privacy: 'Confidentialité', noCell: 'Le plateau est déjà au maximum', combo: 'Combo ×{0} !', newColor: 'Nouvelle couleur débloquée !', nextColor: 'Prochaine couleur : niveau {0}', near1: 'À 1 pile près !', nearN: 'Plus que {0} piles !', record: 'Nouveau record !', best: 'Record {0}', chain: 'Chaîne ×{0} !', consol: 'Prime d’effort : +{0} pièces', prog: 'Piles {0}/{1}' },
+ en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', win: 'Hive sorted!', lose: 'Board full', gain: '+{0} coins · total {1}', tryAgain: 'One more try?', next: 'Next level', retry: 'Retry', double: '▶ Video: double (+{0})', full: 'Board full!', contFree: '▶ Video: free 4 cells', noThanks: 'No thanks', score: 'Score {0}', goal: 'Clear {0} stacks of 10', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', shuf: 'Shuffle the offered stacks', cell: '+1 cell', privacy: 'Privacy', noCell: 'The board is already at its maximum', combo: 'Combo ×{0}!', newColor: 'New colour unlocked!', nextColor: 'Next colour: level {0}', near1: 'Just 1 stack away!', nearN: 'Only {0} stacks to go!', record: 'New record!', best: 'Best {0}', chain: 'Chain ×{0}!', consol: 'Effort bonus: +{0} coins', prog: 'Stacks {0}/{1}' },
+ es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', win: '¡Colmena ordenada!', lose: 'Tablero lleno', gain: '+{0} monedas · total {1}', tryAgain: '¿Otro intento?', next: 'Siguiente nivel', retry: 'Reintentar', double: '▶ Vídeo: duplicar (+{0})', full: '¡Tablero lleno!', contFree: '▶ Vídeo: liberar 4 casillas', noThanks: 'No, gracias', score: 'Puntos {0}', goal: 'Elimina {0} pilas de 10', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', shuf: 'Mezclar las pilas propuestas', cell: '+1 casilla', privacy: 'Privacidad', noCell: 'El tablero ya está al máximo', combo: '¡Combo ×{0}!', newColor: '¡Nuevo color desbloqueado!', nextColor: 'Próximo color: nivel {0}', near1: '¡A solo 1 pila!', nearN: '¡Solo faltan {0} pilas!', record: '¡Nuevo récord!', best: 'Récord {0}', chain: '¡Cadena ×{0}!', consol: 'Premio al esfuerzo: +{0} monedas', prog: 'Pilas {0}/{1}' },
+ pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Configurações', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', win: 'Colmeia arrumada!', lose: 'Tabuleiro cheio', gain: '+{0} moedas · total {1}', tryAgain: 'Mais uma tentativa?', next: 'Próximo nível', retry: 'Tentar de novo', double: '▶ Vídeo: dobrar (+{0})', full: 'Tabuleiro cheio!', contFree: '▶ Vídeo: liberar 4 casas', noThanks: 'Não, obrigado', score: 'Pontos {0}', goal: 'Elimine {0} pilhas de 10', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', shuf: 'Misturar as pilhas propostas', cell: '+1 casa', privacy: 'Privacidade', noCell: 'O tabuleiro já está no máximo', combo: 'Combo ×{0}!', newColor: 'Nova cor desbloqueada!', nextColor: 'Próxima cor: nível {0}', near1: 'Faltou só 1 pilha!', nearN: 'Faltam só {0} pilhas!', record: 'Novo recorde!', best: 'Recorde {0}', chain: 'Corrente ×{0}!', consol: 'Bônus de esforço: +{0} moedas', prog: 'Pilhas {0}/{1}' },
+ de: { play: 'Spielen', level: 'Level {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', win: 'Wabe sortiert!', lose: 'Brett voll', gain: '+{0} Münzen · gesamt {1}', tryAgain: 'Noch ein Versuch?', next: 'Nächstes Level', retry: 'Nochmal', double: '▶ Video: verdoppeln (+{0})', full: 'Brett voll!', contFree: '▶ Video: 4 Felder frei', noThanks: 'Nein danke', score: 'Punkte {0}', goal: 'Löse {0} Stapel aus 10 auf', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', shuf: 'Angebotene Stapel mischen', cell: '+1 Feld', privacy: 'Datenschutz', noCell: 'Das Brett ist schon maximal groß', combo: 'Kombo ×{0}!', newColor: 'Neue Farbe freigeschaltet!', nextColor: 'Nächste Farbe: Level {0}', near1: 'Nur 1 Stapel gefehlt!', nearN: 'Nur noch {0} Stapel!', record: 'Neuer Rekord!', best: 'Rekord {0}', chain: 'Kette ×{0}!', consol: 'Fleißbonus: +{0} Münzen', prog: 'Stapel {0}/{1}' },
+ it: { play: 'Gioca', level: 'Livello {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', win: 'Alveare in ordine!', lose: 'Tabellone pieno', gain: '+{0} monete · totale {1}', tryAgain: 'Un altro tentativo?', next: 'Livello successivo', retry: 'Riprova', double: '▶ Video: raddoppia (+{0})', full: 'Tabellone pieno!', contFree: '▶ Video: libera 4 caselle', noThanks: 'No, grazie', score: 'Punti {0}', goal: 'Fai sparire {0} pile da 10', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', shuf: 'Mescola le pile proposte', cell: '+1 casella', privacy: 'Privacy', noCell: 'Il tabellone è già al massimo', combo: 'Combo ×{0}!', newColor: 'Nuovo colore sbloccato!', nextColor: 'Prossimo colore: livello {0}', near1: 'A solo 1 pila!', nearN: 'Mancano solo {0} pile!', record: 'Nuovo record!', best: 'Record {0}', chain: 'Catena ×{0}!', consol: 'Premio impegno: +{0} monete', prog: 'Pile {0}/{1}' },
+ ja: { play: 'プレイ', level: 'レベル {0}', settings: '設定', sound: '効果音と音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', win: '巣が片付いた！', lose: '盤面がいっぱい', gain: '+{0} コイン・合計 {1}', tryAgain: 'もう一度？', next: '次のレベル', retry: 'リトライ', double: '▶ 動画：2倍 (+{0})', full: '盤面がいっぱい！', contFree: '▶ 動画：4マス空ける', noThanks: 'やめておく', score: 'スコア {0}', goal: '10枚の山を{0}個消そう', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', shuf: '候補の山を入れ替える', cell: '+1マス', privacy: 'プライバシー', noCell: '盤面はもう最大です', combo: 'コンボ ×{0}！', newColor: '新しい色が登場！', nextColor: '次の色：レベル {0}', near1: 'あと1山だった！', nearN: 'あと{0}山！', record: '新記録！', best: '最高 {0}', chain: 'チェーン ×{0}！', consol: 'がんばり賞：+{0} コイン', prog: '山 {0}/{1}' },
+ ko: { play: '플레이', level: '레벨 {0}', settings: '설정', sound: '효과음 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', win: '벌집 정리 완료!', lose: '판이 가득 찼어요', gain: '+{0} 코인 · 합계 {1}', tryAgain: '한 번 더?', next: '다음 레벨', retry: '다시 하기', double: '▶ 영상: 2배 (+{0})', full: '판이 가득 찼어요!', contFree: '▶ 영상: 4칸 비우기', noThanks: '괜찮아요', score: '점수 {0}', goal: '10개짜리 더미 {0}개 없애기', pause: '일시정지', resume: '계속', restart: '다시 시작', home: '홈', shuf: '제시된 더미 섞기', cell: '+1칸', privacy: '개인정보', noCell: '판이 이미 최대 크기예요', combo: '콤보 ×{0}!', newColor: '새 색상 해금!', nextColor: '다음 색상: 레벨 {0}', near1: '딱 1더미 차이!', nearN: '{0}더미만 더!', record: '신기록!', best: '최고 {0}', chain: '연쇄 ×{0}!', consol: '노력 보너스: +{0} 코인', prog: '더미 {0}/{1}' },
+ tr: { play: 'Oyna', level: 'Seviye {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', win: 'Kovan düzenlendi!', lose: 'Tahta dolu', gain: '+{0} jeton · toplam {1}', tryAgain: 'Bir deneme daha?', next: 'Sonraki seviye', retry: 'Tekrar dene', double: '▶ Video: ikiye katla (+{0})', full: 'Tahta doldu!', contFree: '▶ Video: 4 hücre boşalt', noThanks: 'Hayır, teşekkürler', score: 'Puan {0}', goal: '10\'luk {0} yığını yok et', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başla', home: 'Ana sayfa', shuf: 'Önerilen yığınları karıştır', cell: '+1 hücre', privacy: 'Gizlilik', noCell: 'Tahta zaten en büyük boyutta', combo: 'Kombo ×{0}!', newColor: 'Yeni renk açıldı!', nextColor: 'Sonraki renk: seviye {0}', near1: 'Sadece 1 yığın kaldı!', nearN: 'Sadece {0} yığın kaldı!', record: 'Yeni rekor!', best: 'Rekor {0}', chain: 'Zincir ×{0}!', consol: 'Emek bonusu: +{0} altın', prog: 'Yığın {0}/{1}' },
+ pl: { play: 'Graj', level: 'Poziom {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', win: 'Ul uporządkowany!', lose: 'Plansza pełna', gain: '+{0} monet · razem {1}', tryAgain: 'Jeszcze raz?', next: 'Następny poziom', retry: 'Spróbuj ponownie', double: '▶ Wideo: podwój (+{0})', full: 'Plansza pełna!', contFree: '▶ Wideo: zwolnij 4 pola', noThanks: 'Nie, dziękuję', score: 'Wynik {0}', goal: 'Usuń {0} stosów po 10', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Start', shuf: 'Przetasuj proponowane stosy', cell: '+1 pole', privacy: 'Prywatność', noCell: 'Plansza ma już maksymalny rozmiar', combo: 'Kombo ×{0}!', newColor: 'Nowy kolor odblokowany!', nextColor: 'Następny kolor: poziom {0}', near1: 'Zabrakło 1 stosu!', nearN: 'Brakuje jeszcze: {0}!', record: 'Nowy rekord!', best: 'Rekord {0}', chain: 'Łańcuch ×{0}!', consol: 'Premia za wysiłek: +{0} monet', prog: 'Stosy {0}/{1}' }
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
 </script>
@@ -1159,22 +1162,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   function toast(s) { var t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1700); }
   /* ---------- palette ---------- */
   var INK = '#3D2A12', HONEY = '#FFB703', CREAM = '#FFF3D6';
-  var TC = ['#FB8500', '#219EBC', '#E63946', '#2A9D8F', '#8ECAE6', '#FFB703', '#8A5A9E'];
+  var TC = ['#E8232B', '#1E6FEB', '#19B04A', '#8C3BDB', '#FFC21A', '#F4F2F8', '#FF7A00'];   /* saturated : red, blue, green, violet, then yellow (level 10, close to the honey board), white, orange */
   function shade(hex, f) {
     var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     var m = function (v) { return Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); };
     return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')';
   }
-  var COL = TC.map(function (c) { return { top: c, hi: shade(c, 0.3), side: shade(c, -0.34), sideL: shade(c, -0.12), edge: shade(c, -0.5) }; });
+  var COL = TC.map(function (c) { return { top: c, hi: shade(c, 0.32), side: shade(c, -0.3), sideL: shade(c, -0.08), edge: shade(c, -0.48) }; });
   /* ---------- juice (kit) ---------- */
   var J = ZVK.juice; ZVK.fxMax = 60;   /* Expert 04/12 : 60 particules max à l'écran */
   if (J.stage) J.stage($('game'));
   /* ---------- état ---------- */
   var E = HIVE, NC = E.ALL.length;
   var L = null, G = null, disp = [], state = 'title', contUsed = false, last = 0, ptr = null, busy = false, queue = [], cur = null;
-  var GT = 0, flying = [], ghosts = [], inflight = [], bounce = [], pop = [], drag = null, sel = -1, offAnim = [0, 0, 0], animUntil = 0, frameN = 0;
-  var stepN = 0, chainMoves = 0, chainClears = 0, winFx = false, dispScore = 0, shownScore = 0, shownClears = 0;
-  function resetFx() { flying = []; ghosts = []; queue = []; cur = null; busy = false; drag = null; sel = -1; bounce = []; pop = []; inflight = []; busyCells = {}; for (var i = 0; i < NC; i++) { bounce[i] = -1e9; pop[i] = -1e9; inflight[i] = 0; } }
+  var GT = 0, glows = [], flying = [], ghosts = [], inflight = [], bounce = [], pop = [], drag = null, sel = -1, offAnim = [0, 0, 0], animUntil = 0, frameN = 0;
+  var goalUntil = 0, stepN = 0, chainMoves = 0, chainClears = 0, winFx = false, dispScore = 0, shownScore = 0, shownClears = 0;
+  function resetFx() { shards = []; glows = []; flying = []; ghosts = []; queue = []; cur = null; busy = false; drag = null; sel = -1; bounce = []; pop = []; inflight = []; busyCells = {}; for (var i = 0; i < NC; i++) { bounce[i] = -1e9; pop[i] = -1e9; inflight[i] = 0; } }
   function syncDisp() { disp = G.board.map(function (s) { return s.slice(); }); sVer++; }
   function colorsAt(n) { return E.params(Math.max(1, n)).colors; }
   function nextUnlock(n) { var c = colorsAt(n); for (var m = n + 1; m < n + 300; m++) if (colorsAt(m) > c) return m; return 0; }
@@ -1184,25 +1187,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     state = 'play'; showOnly('game'); measure(); hud();
     for (var i = 0; i < NC; i++) pop[i] = GT + i * 22;
     offAnim = [GT + 350, GT + 430, GT + 510]; anim(1100); ZVADS.banniere();
-    toast(tr('goal', L.goal));
+    goalUntil = performance.now() + 3200; var cr = $('cross'); cr.textContent = tr('goal', L.goal); cr.classList.add('goal'); fitTitle(cr); if (J.pop) J.pop($('goalP'), 1.3);
     if (n > 1 && colorsAt(n) > colorsAt(n - 1)) setTimeout(function () { if (state === 'play' && L.n === n) { combo(tr('newColor')); ZVK.sfx('unlock'); } }, 900);
     if (n === 1 && !SAVE.tut) setTimeout(tutorial, 1100);
   }
   /* level 1 : the very first placement clears a stack of 10 (first « wow » before 10 s) */
   function seedFirst() {
-    for (var i = 0; i < NC; i++) G.board[i] = [];
-    G.board[1] = [1, 1, 0, 0, 0, 0, 0]; G.board[4] = [2, 1, 1, 1];
-    G.offers = [[0, 0, 0, 0, 0], [1, 1, 1], [2, 2, 0]];
+    var B = G.board; B[0] = []; B[1] = [1, 1, 0, 0, 0, 0, 0];
+    E.NB[0].forEach(function (m) { if (m !== 1 && B[m].length && E.top(B[m]) === 0) B[m] = B[m].map(function (c) { return c === 0 ? 2 : c; }); });
+    G.offers[0] = [0, 0, 0, 0, 0];
   }
   /* ---------- géométrie : hexagones à plat vus en perspective (K) ---------- */
-  var LIFT = 0.9, board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, S = 30, K = 0.82, OX = 0, OY = 0, OS = 26, R3 = Math.sqrt(3), BTOP = 0;
+  var LIFT = 0.9, board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, S = 30, K = 0.9, OX = 0, OY = 0, OS = 26, R3 = Math.sqrt(3), BTOP = 0;
   var sprKey = '', LAND = false, BR = { left: 0, top: 0 }, OFF = [[0, 0], [0, 0], [0, 0]], TRAY = { x: 0, y: 0, w: 0, h: 0 }, ORDER = [], CC = [], base = null, bctx = null, baseOk = false, SPR = {}, NUM = {};
   function hx(i) { var c = E.ALL[i]; return [1.5 * c[0], R3 * (c[1] + c[0] / 2) * K]; }
   function tileH(s, n) { return n <= 12 ? s * 0.24 : s * 2.9 / n; }
   function measure() {
     DPR = Math.min(1.5, window.devicePixelRatio || 1);   /* 1.5 : the canvas bitmap is copied to the compositor every frame (Commit), cost grows with pixels */
     var gm = $('game'); LAND = (window.innerWidth || 0) > (window.innerHeight || 1) * 1.15; if (gm.classList) gm.classList.toggle('land', LAND);
-    BW = board.clientWidth; BH = board.clientHeight; BR = board.getBoundingClientRect();
+    K = LAND ? 0.8 : 0.9; BW = board.clientWidth; BH = board.clientHeight; BR = board.getBoundingClientRect();
     cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR); if (cvs) { cvs.width = cv.width; cvs.height = cv.height; } sKey = ''; prevBox = null;
     baseOk = false; paintBg();
     if (!G) return;
@@ -1228,7 +1231,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
       var th2 = Math.min(BH - 12, OS * 10.5 + 24); TRAY = { x: gx + wU * S + 18, y: (BH - th2) / 2, w: tw2, h: th2 };
       for (k = 0; k < 3; k++) OFF[k] = [TRAY.x + tw2 / 2, TRAY.y + TRAY.h * (0.21 + 0.31 * k) + OS * 0.75];
     }
-    var sk = S.toFixed(2) + '|' + OS.toFixed(2) + '|' + DPR; if (sk !== sprKey) { sprKey = sk; SPR = {}; NUM = {}; STK = {}; nSTK = 0; }
+    var sk = S.toFixed(2) + '|' + OS.toFixed(2) + '|' + DPR + '|' + K; if (sk !== sprKey) { sprKey = sk; SPR = {}; NUM = {}; STK = {}; nSTK = 0; }
     BTOP = OY + y0 * S; CC = []; ORDER = [];
     for (i = 0; i < NC; i++) { var h = hx(i); CC[i] = [OX + h[0] * S, OY + h[1] * S]; if (G.on[i]) ORDER.push(i); }
     ORDER.sort(function (a, b) { return CC[a][1] - CC[b][1]; });
@@ -1237,13 +1240,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   var bgc = $('bgc'), bgImg = {}, bgKey = '';
   function bgLoad() { var A = window.ART && ART.bg; if (!A || !window.Image) return; ['hex', 'meadow'].forEach(function (k) { var im = new Image(); im.onload = function () { bgImg[k] = im; bgKey = ''; paintBg(); }; im.src = A[k]; }); }
   function paintBg() {
-    var gm = $('game'), W = gm.clientWidth, Hh = gm.clientHeight, r = Math.min(1.5, DPR || 1), key = W + 'x' + Hh + (bgImg.hex ? 'h' : '') + (bgImg.meadow ? 'm' : '');
+    var gm = $('game'), W = gm.clientWidth, Hh = gm.clientHeight, r = Math.min(1.5, DPR || 1), key = W + 'x' + Hh + (bgImg.hex ? 'h' : '');
     if (!bgc || !W || key === bgKey) return; bgKey = key;
     bgc.width = Math.round(W * r); bgc.height = Math.round(Hh * r); var c = bgc.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0);
-    var g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#FFF1CF'); g.addColorStop(0.75, '#FFE6AE'); g.addColorStop(1, '#FFDD98'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
-    var rg = c.createRadialGradient(W * 0.85, 0, 0, W * 0.85, 0, Math.max(W, Hh) * 0.6); rg.addColorStop(0, 'rgba(255,250,228,.9)'); rg.addColorStop(1, 'rgba(255,250,228,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, Hh);
+    var g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#2A1244'); g.addColorStop(0.55, '#4A1F66'); g.addColorStop(1, '#6E3A12'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    var rg = c.createRadialGradient(W / 2, Hh * 0.42, 0, W / 2, Hh * 0.42, Math.max(W, Hh) * 0.55); rg.addColorStop(0, 'rgba(255,190,60,.38)'); rg.addColorStop(0.6, 'rgba(255,150,40,.1)'); rg.addColorStop(1, 'rgba(255,150,40,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, Hh);
     if (bgImg.hex) { var t = D.createElement('canvas'); t.width = Math.round(84 * r); t.height = Math.round(97 * r); t.getContext('2d').drawImage(bgImg.hex, 0, 0, t.width, t.height); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, bgc.width, bgc.height); c.setTransform(r, 0, 0, r, 0, 0); }
-    if (bgImg.meadow) { var mh = Math.min(Hh * 0.34, 300), mw = mh * 2.5; for (var x = 0; x < W; x += mw - 2) c.drawImage(bgImg.meadow, Math.floor(x), Math.round(Hh - mh), Math.ceil(mw), Math.ceil(mh) + 1); }
+    [['rgba(30,10,40,.45)', 0.8, 0.13], ['rgba(20,6,26,.6)', 0.88, 0.09]].forEach(function (L2, j) { c.fillStyle = L2[0]; c.beginPath(); c.moveTo(0, Hh);
+      for (var x = 0; x <= W + 20; x += 20) c.lineTo(x, Hh * L2[1] + Math.sin(x / W * 6.28 * (j + 1.3) + j) * Hh * L2[2] * 0.5); c.lineTo(W, Hh); c.closePath(); c.fill(); });
+    for (var b = 0; b < 26; b++) { var bx = (b * 97.3) % W, by = (b * 53.7) % (Hh * 0.75), br2 = 1.5 + (b % 4); c.fillStyle = 'rgba(255,214,120,' + (0.12 + (b % 3) * 0.08) + ')'; c.beginPath(); c.arc(bx, by, br2, 0, 7); c.fill(); }
   }
   function cellAt(x, y, tol) {
     var best = -1, bd = 1e9;
@@ -1264,7 +1269,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     c.strokeStyle = 'rgba(40,24,6,.45)'; c.lineWidth = 1; c.stroke();
     hexPath(c, x, y, s, k); var g2 = c.createLinearGradient(0, y - s * k, 0, y + s * k); g2.addColorStop(0, C.hi); g2.addColorStop(0.7, C.top); c.fillStyle = g2; c.fill(); c.stroke();
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, s * 0.06); hexPath(c, x, y - s * 0.02, s * 0.78, k); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * k * 0.42, s * 0.3, s * k * 0.16, -0.25, 0, 7); c.fill();
+    c.save(); hexPath(c, x, y, s, k); c.clip(); var gl = c.createLinearGradient(0, y - s * k, 0, y + s * k * 0.2); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gl; c.beginPath(); c.ellipse(x - s * 0.12, y - s * k * 0.55, s * 0.85, s * k * 0.5, -0.12, 0, 7); c.fill(); c.restore();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x - s * 0.38, y - s * k * 0.4, s * 0.16, s * k * 0.08, -0.3, 0, 7); c.fill();
   }
   /* sprite cache : one canvas per (colour, size, thickness) */
   function tileSpr(ci, s, h) {
@@ -1339,7 +1346,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     for (i = 0; i < NC; i++) if (G.on[i] && sc[i] > 0) { p = CC[i]; c.fillStyle = '#9A6400'; hexPath(c, p[0], p[1] + S * 0.2, S * 1.12 * sc[i], K); c.fill(); }
     for (i = 0; i < NC; i++) if (G.on[i] && sc[i] > 0) { p = CC[i]; var gh = c.createLinearGradient(0, p[1] - S * K, 0, p[1] + S * K); gh.addColorStop(0, '#FFD25A'); gh.addColorStop(1, HONEY); c.fillStyle = gh; hexPath(c, p[0], p[1], S * 1.1 * sc[i], K); c.fill(); }
     for (i = 0; i < NC; i++) if (G.on[i] && sc[i] > 0) {
-      p = CC[i]; hexPath(c, p[0], p[1], S * 0.9 * sc[i], K); var g = c.createLinearGradient(0, p[1] - S * K, 0, p[1] + S * K); g.addColorStop(0, '#E9CB86'); g.addColorStop(0.32, '#FFF1CC'); g.addColorStop(1, '#FFFBEF'); c.fillStyle = g; c.fill();
+      p = CC[i]; hexPath(c, p[0], p[1], S * 0.9 * sc[i], K); var g = c.createLinearGradient(0, p[1] - S * K, 0, p[1] + S * K); g.addColorStop(0, '#D9A94A'); g.addColorStop(0.35, '#F6D88E'); g.addColorStop(1, '#FFEDBE'); c.fillStyle = g; c.fill();
       c.strokeStyle = 'rgba(160,104,0,.6)'; c.lineWidth = 1.5; c.stroke();
     }
     var T = TRAY; c.fillStyle = 'rgba(122,72,0,.18)'; rr(c, T.x + 2, T.y + 7, T.w, T.h, 22); c.fill();
@@ -1358,7 +1365,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     var d = {}, now = performance.now(), i, a, b;
     for (i in busyCells) d[i] = 1;
     for (i = 0; i < NC; i++) if (now - bounce[i] < 440) d[i] = 1;
-    for (a = 0; a < ORDER.length; a++) { i = ORDER[a]; if (d[i]) continue; for (b in d) if (CC[i][1] > CC[b][1] && Math.abs(CC[i][0] - CC[b][0]) < 2 * S) { d[i] = 1; break; } }
+    var s = S * 0.92;
+    for (a = 0; a < ORDER.length; a++) { i = ORDER[a]; if (d[i] || !disp[i].length) continue; var n = disp[i].length, topY = CC[i][1] - n * tileH(s, n) - s * K - 4;
+      for (b in d) if (CC[i][1] > CC[b][1] && Math.abs(CC[i][0] - CC[b][0]) < 2 * S && topY < CC[b][1] + s * K * 1.4) { d[i] = 1; break; } }
     return d;
   }
   function grow(B, x0, y0, x1, y1) { if (x0 < B[0]) B[0] = x0; if (y0 < B[1]) B[1] = y0; if (x1 > B[2]) B[2] = x1; if (y1 > B[3]) B[3] = y1; }
@@ -1380,6 +1389,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     if (!all) {
       for (i in d) { if (!disp[i].length && !inflight[i]) continue; c = CC[i]; var nn = disp[i].length + inflight[i] + 1; grow(B, c[0] - s * 1.35, c[1] - nn * tileH(s, nn) - s * K - 8, c[0] + s * 1.35, c[1] + s * K * 1.4 + 4); }
       for (i = 0; i < flying.length; i++) { var fl = flying[i]; if (!fl.on) continue; var q1 = slotPos(fl.to, fl.slot, fl.n); grow(B, Math.min(fl.x0, q1[0]) - s * 1.4, Math.min(fl.y0, q1[1]) - fl.arc - s * 1.4, Math.max(fl.x0, q1[0]) + s * 1.4, Math.max(fl.y0, q1[1]) + s * 1.4); }
+      for (i = 0; i < shards.length; i++) grow(B, shards[i].x - shards[i].s - 2, shards[i].y - shards[i].s - 2, shards[i].x + shards[i].s + 2, shards[i].y + shards[i].s + 2);
+      for (i = 0; i < glows.length; i++) grow(B, glows[i].x - S * 2.2, glows[i].y - S * 2.2, glows[i].x + S * 2.2, glows[i].y + S * 2.2);
       for (i = 0; i < ghosts.length; i++) { var gh = ghosts[i]; grow(B, gh.x - s * 1.6, gh.y - S * 1.1 - s * 1.4, gh.x + s * 1.6, gh.y + s * 1.4); }
       var tall = 0; for (k = 0; k < 3; k++) if (G.offers[k]) tall = Math.max(tall, G.offers[k].length);
       grow(B, TRAY.x - 6, Math.min.apply(null, OFF.map(function (o) { return o[1]; })) - tall * tileH(OS, tall) - OS * K - OS * 0.6 - 60, TRAY.x + TRAY.w + 6, TRAY.y + TRAY.h + 10);
@@ -1411,6 +1422,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
       var x = f.x0 + (p1[0] - f.x0) * e, y = f.y0 + (p1[1] - f.y0) * e - Math.sin(fk * Math.PI) * f.arc;
       flipTile(x, y + f.h / 2, s, f.h, f.c, Math.PI * e, f.ux, f.uy);
     }
+    for (i = 0; i < glows.length; i++) {
+      var gw = glows[i], wk = (GT - gw.t0) / 520; if (wk < 0 || wk > 1) continue;
+      var rad = S * (0.9 + wk * 1.2), wg = cx.createRadialGradient(gw.x, gw.y, 0, gw.x, gw.y, rad); wg.addColorStop(0, 'rgba(255,255,255,' + (0.85 * (1 - wk)) + ')'); wg.addColorStop(0.4, 'rgba(255,220,120,' + (0.6 * (1 - wk)) + ')'); wg.addColorStop(1, 'rgba(255,200,80,0)');
+      cx.fillStyle = wg; cx.beginPath(); cx.arc(gw.x, gw.y, rad, 0, 7); cx.fill();
+    }
     for (i = 0; i < ghosts.length; i++) {
       var gq = ghosts[i], gk = (GT - gq.t0) / 340; if (gk < 0 || gk > 1) continue;
       cx.save(); cx.globalAlpha = 1 - gk; cx.translate(gq.x, gq.y - gk * S * 0.9); cx.scale(1 + gk * 0.35, 1 + gk * 0.35); drawTile(0, 0, s, gq.h, gq.c); cx.restore();
@@ -1422,6 +1438,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
       if (sel === k) lift += OS * 0.4 + Math.sin(GT / 160) * OS * 0.08;
       shadow(OFF[k][0], OFF[k][1], OS, 0.22); drawStack(o, OFF[k][0], OFF[k][1], OS, { lift: lift, alpha: a < 1 ? a : null });
     }
+    for (i = 0; i < shards.length; i++) {
+      var sh = shards[i]; cx.globalAlpha = Math.min(1, sh.life * 1.8); cx.fillStyle = sh.c;
+      if (sh.st) { cx.beginPath(); for (var sp2 = 0; sp2 < 8; sp2++) { var ra = sp2 % 2 ? sh.s * 0.4 : sh.s * 1.1, an = sh.r + sp2 * Math.PI / 4; cx.lineTo(sh.x + Math.cos(an) * ra, sh.y + Math.sin(an) * ra); } cx.closePath(); cx.fill(); }
+      else { hexPath(cx, sh.x, sh.y, sh.s, 0.85); cx.fill(); }
+    }
+    cx.globalAlpha = 1;
     if (drag) { var dy = drag.y - LIFT * S; shadow(drag.x, dy + S * 0.6, s, 0.16); drawStack(G.offers[drag.oi] || [], drag.x, dy, s); }
     cx.restore();
   }
@@ -1452,21 +1474,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   }
   function clearBurst(ev, quiet) {
     var c = CC[ev.cell], col = TC[ev.color], p = scr([c[0], c[1] - S * 0.6]), k = chainClears;
-    J.burst(p.x, p.y, [col, shade(col, 0.45), '#FFF3B0'], { count: quiet ? 8 : 14 + Math.min(12, k * 4), power: quiet ? 0.7 : 1 + Math.min(0.6, k * 0.15) });
+    shardBurst(c[0], c[1] - S * 0.6, [col, shade(col, 0.45), '#FFF3B0', '#FFFFFF'], quiet ? 10 : 16 + Math.min(14, k * 4), quiet ? 0.8 : 1 + Math.min(0.6, k * 0.15));
+    glows.push({ x: c[0], y: c[1] - S * 0.4, t0: GT, c: col }); anim(600);
     if (quiet) { ZVK.sfx('pop'); return; }
     shownScore += ev.pts; shownClears++; hud();
     J.sound('line', k); J.score(p.x, p.y - S * 0.6, '+' + ev.pts, HONEY); ZVK.haptic(k >= 2 ? 'medium' : 'light');
     if (J.pop) J.pop($('goalP'), 1.2);
-    if (shownClears >= L.goal && !winFx) { winFx = true; combo(tr('win'), true); J.flash('#FFF6D0', 0.4); J.slowmo(450, 0.35); J.shake(10); ZVK.sfx('win'); }
-    else if (k >= 2) { combo(J.word(k + 1) + '  x' + k); if (k >= 3) J.shake(Math.min(12, 2 + k * 2)); }
+    if (shownClears >= L.goal && !winFx) { winFx = true; J.burst(p.x, p.y, [col, '#FFF3B0', '#FFFFFF'], { count: 30, power: 1.5 }); combo(tr('win'), true); J.flash('#FFF6D0', 0.4); J.slowmo(450, 0.35); J.shake(10); ZVK.sfx('win'); }
+    else if (k >= 2) { combo(tr('combo', k), true); if (k >= 3) J.shake(Math.min(12, 2 + k * 2)); }
+  }
+  /* own particles for routine clears, drawn in the dynamic layer (the kit layer is a full-screen DPR 2 canvas : kept for the big moments) */
+  var shards = [];
+  function shardBurst(x, y, cols, n, pw) {
+    for (var i = 0; i < n && shards.length < 70; i++) { var a = Math.random() * 6.283, v = (2.5 + Math.random() * 5) * pw;
+      shards.push({ x: x + (Math.random() - 0.5) * S * 0.8, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * pw, s: S * (0.1 + Math.random() * 0.12), c: cols[i % cols.length], life: 0.7 + Math.random() * 0.4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.5, st: i % 4 === 3 }); }
   }
   function combo(txt, big) {
     var p = scr([BW / 2, LAND ? BH * 0.3 : Math.max(36, BTOP + S * 0.4)]);
     J.combo(txt, { x: p.x, y: p.y, size: Math.min(big ? 64 : 50, Math.max(30, BW * (big ? 0.13 : 0.1))), stroke: big ? 7 : 5, strokeColor: INK, color: big ? '#FFD23F' : '#FFE27A', maxW: Math.min(BW, (window.innerWidth || BW)) * 0.92 });
   }
-  function stepAnim() {
+  function stepAnim(dt) {
+    var gd = J.dt(dt) * 60;
+    for (var si = shards.length - 1; si >= 0; si--) { var q = shards[si]; q.x += q.vx * gd; q.y += q.vy * gd; q.vy += 0.35 * gd; q.vx *= 0.985; q.r += q.vr * gd; q.life -= gd / 60 * 1.4; if (q.life <= 0) shards.splice(si, 1); }
     for (var i = flying.length - 1; i >= 0; i--) { var f = flying[i]; if (!f.on && GT >= f.t0) launch(f); if (f.on && GT >= f.t0 + f.dur) { land(f); flying.splice(i, 1); } }
     for (i = ghosts.length - 1; i >= 0; i--) if (GT - ghosts[i].t0 > 340) ghosts.splice(i, 1);
+    for (i = glows.length - 1; i >= 0; i--) if (GT - glows[i].t0 > 520) glows.splice(i, 1);
     if (!busy) return;
     if (!cur) { nextEvent(); return; }
     if (cur.t === 'move') { if (cur.left <= 0) nextEvent(); return; }
@@ -1525,6 +1557,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     btn('b_shuf', SHUF, true); btn('b_cell', CELLC, G.on.indexOf(false) >= 0);
   }
   function scoreTick() {
+    var cr = $('cross'); if (goalUntil) { if (performance.now() < goalUntil) return; goalUntil = 0; cr.classList.remove('goal'); cr.style.fontSize = ''; cr.textContent = tr('score', Math.round(dispScore)); }
     var tgt = busy ? shownScore : G.score; if (Math.round(dispScore) === tgt || frameN % 3) return;
     dispScore += (tgt - dispScore) * 0.4; if (Math.abs(tgt - dispScore) < 1) dispScore = tgt;
     $('cross').textContent = tr('score', Math.round(dispScore));
@@ -1663,8 +1696,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
     if (state === 'play' && !ZVADS.occupe && !D.hidden) ZVADS.jouer(dt);
     if (G && !$('game').hidden && state !== 'title') {
       GT += J.dt(dt) * 1000; frameN++;
-      stepAnim();
-      var active = busy || flying.length || ghosts.length || drag || sel >= 0 || GT < animUntil || !baseOk;
+      stepAnim(dt);
+      var active = busy || flying.length || ghosts.length || glows.length || shards.length || drag || sel >= 0 || GT < animUntil || !baseOk;
       if (active || frameN % 2 === 0) draw();
       scoreTick();
     }

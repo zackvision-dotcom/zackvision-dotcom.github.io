@@ -66,11 +66,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);font-family
 #mini{width:150px;height:100px;border-radius:12px;background:linear-gradient(#A9E1FF,#E2F6FF);border:2px solid #23395B33}
 #cardR{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}#cardT{margin:0;font-weight:900;font-size:17px;white-space:nowrap}
 #cardInv{display:flex;gap:6px}#cardInv span{display:flex;align-items:center;gap:1px;font-weight:900;font-size:15px}#cardInv img{width:34px;height:34px}
-#end{gap:10px}
+#end{gap:14px;background:radial-gradient(ellipse at 50% 45%,rgba(35,57,91,.5),rgba(35,57,91,.82))}
+#endT{color:#FFD670;-webkit-text-stroke:3.5px var(--ink);text-shadow:0 5px 0 var(--ink);background:linear-gradient(#FFC2D2,#FF8FAB);border:3px solid var(--ink);border-radius:18px;padding:6px 22px 12px;box-shadow:0 6px 0 var(--ink);white-space:nowrap;max-width:94vw;overflow:hidden;transform:rotate(-2deg)}
+#endT.lose{background:linear-gradient(#B5EBFF,#70D6FF);color:#fff}
+#endCard{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(90vw,360px);background:#FFFDF5;border:3px solid var(--ink);border-radius:22px;padding:14px 14px 16px;box-shadow:0 6px 0 #23395B88}
+#end .btn.sec{box-shadow:0 5px 0 #0d1a30}
 #endS{display:flex;gap:6px;justify-content:center}#endS img{width:86px;height:86px}#endS img.mid{width:110px;height:110px;margin-top:-16px}
 #endScore{font:900 60px/1 'Trebuchet MS',Arial,sans-serif;color:var(--sun);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);font-variant-numeric:tabular-nums}
 #endBest{margin:0;font-size:16px;font-weight:800}#endBest.new{color:#E0567A;font-size:19px;animation:bpulse .6s ease-in-out infinite alternate}
-#endNear{margin:0;font-size:22px;font-weight:900;color:#E0567A}
+#endNear{margin:0;font-size:20px;font-weight:900;color:var(--ink)}#endNear.close{font-size:23px;color:#E0567A;animation:bpulse .7s ease-in-out infinite alternate}
 #endBar{width:min(78vw,300px);height:16px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}#endBar i{display:block;height:100%;width:0;background:linear-gradient(#C7F77A,#7DD10F);transition:width .9s ease-out}
 #endG{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-weight:900}#endG img{width:42px;height:42px}#endGn{font-size:36px;color:#C98A00;-webkit-text-stroke:1px var(--ink);font-variant-numeric:tabular-nums}#endG small{font-size:15px;font-weight:700;opacity:.8}
 #endGift{margin:0 auto;display:flex;justify-content:center;align-items:center;gap:6px;font-size:17px;font-weight:800;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:3px 12px 3px 4px}#endGift img{width:36px;height:36px}#endGift[hidden]{display:none}
@@ -95,7 +99,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
  .bb{width:60px;height:60px}
 }
 @media (orientation:landscape) and (max-height:500px){#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{width:auto;max-width:46vw;max-height:34vh;margin-top:0}#logoTxt{margin-top:0;flex-direction:row;gap:12px}#logoTxt svg{width:auto;height:20vh}#logoTxt b{font-size:clamp(30px,9vh,52px)}#path{margin-top:0}#card{padding:6px 10px}#mini{width:105px;height:70px}#title #go{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}
- #end{flex-wrap:wrap;flex-direction:row;align-content:center;gap:6px 14px}#end>*{flex-basis:100%}#end>.btn{flex-basis:auto}#endScore{font-size:38px}.ov h1{font-size:28px}#endS img{width:46px;height:46px}#endS img.mid{width:56px;height:56px;margin-top:-6px}#endGn{font-size:28px}.ov{gap:6px}#hud{gap:8px}}
+ #end{flex-wrap:wrap;flex-direction:row;align-content:center;gap:6px 14px}#end>*{flex-basis:100%}#end>.btn{flex-basis:auto}#endCard{flex-direction:row;flex-wrap:wrap;justify-content:center;flex-basis:auto!important;width:auto;max-width:86vw;padding:6px 14px;gap:4px 14px}#endT{padding:2px 18px 6px}#endScore{font-size:38px}.ov h1{font-size:28px}#endS img{width:46px;height:46px}#endS img.mid{width:56px;height:56px;margin-top:-6px}#endGn{font-size:28px}.ov{gap:6px}#hud{gap:8px}}
 @media (max-width:360px){#card{gap:8px}#cardInv{gap:3px}#cardInv img{width:28px;height:28px}#cardInv span{font-size:13px}#mini{width:31vw!important;height:21vw!important;flex-shrink:0}#cardR{flex:1}}</style></head><body>
 <div id="game">
  <div id="hud"><div class="pill" id="scoreP"><img id="i_star" alt=""><span id="score">0</span></div><div id="mid"><div id="lvl"></div><div id="prog"><i></i></div></div>
@@ -122,8 +126,8 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
  <div class="sp"></div><div id="path"></div>
  <div id="card"><canvas id="mini" width="300" height="200"></canvas><div id="cardR"><p id="cardT"></p><div id="cardInv"></div></div></div>
  <div class="sp"></div><button class="btn pulse" id="go"></button></div>
-<div class="ov" id="end" hidden><h1 id="endT"></h1><div id="endS"></div><div id="endScore">0</div><p id="endBest"></p><p id="endNear" hidden></p><div id="endBar" hidden><i></i></div>
- <p id="endG"><img id="i_coin3" alt=""><span id="endGn">+0</span><small id="endGt"></small></p><p id="endGift" hidden><img id="endGiftI" alt=""><span id="endGiftT"></span></p>
+<div class="ov" id="end" hidden><h1 id="endT"></h1><div id="endCard"><div id="endS"></div><div id="endScore">0</div><p id="endBest"></p><p id="endNear" hidden></p><div id="endBar" hidden><i></i></div>
+ <p id="endG"><img id="i_coin3" alt=""><span id="endGn">+0</span><small id="endGt"></small></p><p id="endGift" hidden><img id="endGiftI" alt=""><span id="endGiftT"></span></p></div>
  <button class="btn pulse" id="endNext"></button><button class="btn vid" id="endDbl" hidden></button><button class="btn sec" id="endHome" data-t="home"></button></div>
 <div class="ov" id="cont" hidden><h1 id="contT"></h1><p id="contNear" style="margin:0;font-size:20px;font-weight:900;color:#E0567A"></p><button class="btn vid pulse" id="contY"></button><button class="btn sec" id="contN"></button></div>
 <div class="ov" id="pause" hidden><h1 data-t="pause"></h1><button class="btn" id="resume" data-t="resume"></button><button class="btn sec" id="restart" data-t="restart"></button><button class="btn sec" id="home" data-t="home"></button></div>
@@ -944,7 +948,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
    Node : module.exports ; navigateur : objet global BB. */
 (function (root) {
   'use strict';
-  var FW = 360, FH = 600, COLS = 7, X0 = 8, CW = 344 / 7, Y0 = 80, RP = 44, BRH = 40, PAD_Y = 556, PAD_H = 16, BALL_R = 8.5, BIG_R = 12;
+  var FW = 360, FH = 600, COLS = 7, X0 = 8, CW = 344 / 7, Y0 = 46, RP = 37, BRH = 34, PAD_Y = 556, PAD_H = 16, BALL_R = 8.5, BIG_R = 12;
   var DT = 1 / 60, MAXROWS = 8, RAD = Math.PI / 180, HMAX = 6, CAP_V = 150;
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -966,49 +970,63 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     columns: function (c) { return c % 2 === 0; },
     smile: bitmap(['01100', '01100', '00000', '10000', '11000', '01111']),
     zigzag: function (c, r) { return (r + c) % 4 < 2; },
+    flower: function (c, r, R) { var m = (R - 1) / 2, d = Math.sqrt((4 - c) * (4 - c) + (r - m) * (r - m) * 1.2); return d < 0.9 || (d > 1.6 && d < 2.8); },
+    mill: function (c, r, R) { var m = Math.floor((R - 1) / 2); return Math.abs(Math.abs(4 - c) - Math.abs(r - m)) < 1 || c === 4; },
+    cross: function (c, r, R) { return c >= 3 || Math.abs(r - (R - 1) / 2) < 1; },
+    rings: function (c, r, R) { var m = (R - 1) / 2; return Math.round(Math.sqrt((4 - c) * (4 - c) + (r - m) * (r - m))) % 2 === 0; },
+    arrow: function (c, r) { return r < 3 ? c >= 4 - r : c >= 3; },
     random: null
   };
   var NAMES = Object.keys(SHAPES);
-  var FIXED = [['pyramid', 4], ['waves', 3], ['heart', 5], ['diamond', 5], ['stripes', 5], ['smile', 5], ['vase', 5], ['checker', 6], ['invader', 6], ['frame', 6]];
+  var FIXED = [['pyramid', 5], ['waves', 5], ['heart', 6], ['diamond', 6], ['flower', 6], ['smile', 7], ['mill', 7], ['checker', 7], ['invader', 8], ['rings', 8]];
   var HALF = (COLS + 1) / 2;
-  function hpMax(n) { return n <= 2 ? 1 : n <= 6 ? 2 : Math.min(HMAX, 2 + Math.floor((n - 6) / 16)); }
+  function hpMax(n) { return n <= 3 ? 1 : 2; }
+  /* mur dense : le motif (couleur vive, plus de points de vie) se détache sur un fond de briques presque plein ;
+     la difficulté vient des points de vie et des bonus, pas du vide. Briques spéciales : 1 = +3 balles, 2 = raquette large,
+     3 = bombe, 4 = laser horizontal (rangée), 5 = laser vertical (colonne). */
   function genLevel(n) {
     n = Math.max(1, n | 0); var R = rng(n * 7919 + 17), shape, rows;
     if (n <= 10) { shape = FIXED[n - 1][0]; rows = FIXED[n - 1][1]; }
-    else { shape = NAMES[Math.floor(R() * NAMES.length)]; rows = Math.min(7, 4 + Math.floor(n / 60) + Math.floor(R() * 3)); }
-    var f = SHAPES[shape], dens = 0.6 + R() * 0.2, half = [];
-    for (var r = 0; r < rows; r++) for (var c = 0; c < HALF; c++) if (f ? f(c + 1, r, rows, R) : R() < dens) half.push({ c: c, r: r });
-    if (half.length < 5) for (var k = 0; k < HALF; k++) if (!half.some(function (q) { return q.c === k && q.r === rows; })) half.push({ c: k, r: rows });
-    var hm = hpMax(n), weight = function (q) { return q.c === HALF - 1 ? 1 : 2; };
-    half.forEach(function (b) { var top = 1 - b.r / Math.max(1, rows); b.hp = clamp(1 + Math.floor(R() * hm * (0.45 + 0.55 * top)), 1, hm); b.kind = 0; });
-    /* budget de coups : limite la durée d'un niveau (somme des points de vie, les deux moitiés comprises) */
-    var budget = Math.round(Math.min(50, 27 + n * 0.15)), sum = function () { return half.reduce(function (t, q) { return t + q.hp * weight(q); }, 0); }, guard = 0;
-    while (sum() > budget && guard++ < 400) { var hard = half.filter(function (q) { return q.hp > 1; }); if (hard.length) hard[Math.floor(R() * hard.length)].hp--; else if (half.length > 5) half.splice(Math.floor(R() * half.length), 1); else break; }
-    if (n >= 3) {
-      var pick = half[Math.floor(R() * half.length)], x = R();
-      pick.kind = n === 3 ? 1 : n === 4 ? 2 : n === 6 ? 3 : n <= 10 ? 1 + (n % 3) : x < 0.38 ? 3 : x < 0.7 ? 1 : 2; pick.hp = 1;
+    else { shape = NAMES[Math.floor(R() * (NAMES.length - 1))]; rows = n < 20 ? 7 : MAXROWS; }
+    var f = SHAPES[shape], dens = n <= 10 ? 0.62 : 0.8 + R() * 0.14, half = [], hm = hpMax(n);
+    var mc = (n * 2 + 1) % 6, bc = [(n + 2) % 6, (n + 4) % 6].map(function (c) { return c === mc ? (c + 3) % 6 : c; });
+    for (var r = 0; r < rows; r++) for (var c = 0; c < HALF; c++) {
+      var m = f ? f(c + 1, r, rows) : R() < 0.45;
+      if (!m && R() >= dens) continue;
+      var hp = m ? hm : Math.max(1, hm - 1 - (R() < 0.5 ? 1 : 0));
+      half.push({ c: c, r: r, hp: hp, kind: 0, m: m ? 1 : 0, ci: m ? mc : bc[Math.floor(r / 2) % 2] });
     }
+    var spec = [];
+    if (n >= 2 && (n % 3 === 2 || R() < 0.45)) spec.push(1);
+    if (n >= 12 && R() < 0.5) spec.push(1);
+    if (n >= 4 && (n % 4 === 0 || R() < 0.35)) spec.push(R() < 0.5 ? 4 : 5);
+    if (n >= 6 && R() < 0.4) spec.push(3);
+    if (n >= 3 && R() < 0.3) spec.push(2);
+    if (n >= 15 && R() < 0.5) spec.push(R() < 0.5 ? 4 : 5);
+    if (n >= 40 && R() < 0.5) spec.push(3);
+    spec.forEach(function (k) { var free = half.filter(function (q) { return !q.kind; }); if (!free.length) return; var q = free[Math.floor(R() * free.length)]; q.kind = k; q.hp = 1; });
     var bricks = [];
-    half.forEach(function (b) { bricks.push({ c: b.c, r: b.r, hp: b.hp, kind: b.kind }); if (b.c !== HALF - 1) bricks.push({ c: COLS - 1 - b.c, r: b.r, hp: b.hp, kind: b.kind }); });
+    half.forEach(function (b) { var o = { c: b.c, r: b.r, hp: b.hp, kind: b.kind, m: b.m, ci: b.ci }; bricks.push(o); if (b.c !== HALF - 1) bricks.push({ c: COLS - 1 - b.c, r: b.r, hp: b.hp, kind: b.kind, m: b.m, ci: b.ci }); });
     var wind = n === 1 ? null : { every: Math.max(4.2, 8.5 - n * 0.04), ang: Math.min(25, 11 + n * 0.35), dur: Math.min(1.5, 0.8 + n * 0.012) };
-    return { n: n, shape: shape, rows: rows, bricks: bricks, speed: 310 + Math.min(80, (n - 1) * 0.6), padW: 88 - Math.min(14, n * 0.1), wind: wind };
+    return { n: n, shape: shape, rows: rows, bricks: bricks, speed: 315 + Math.min(55, (n - 1) * 0.4), serve: 3, padW: 88 - Math.min(14, n * 0.1), wind: wind };
   }
   /* ---------- partie ---------- */
   function newGame(L, seed) {
     var G = { L: L, rnd: rng(seed == null ? L.n * 101 + 7 : seed), bricks: [], grid: new Array(COLS * (MAXROWS + 1)), left: 0, balls: [],
-      pad: { x: FW / 2, w: L.padW, base: L.padW, wideT: 0 }, caps: [], coins: 0, lives: 3, aim: 0, t: 0, bigT: 0, score: 0, sinceHit: 0, ev: [], won: false, over: false, padHits: 0, livesLost: 0,
+      pad: { x: FW / 2, w: L.padW, base: L.padW, wideT: 0 }, caps: [], coins: 0, lives: 4, aim: 0, t: 0, bigT: 0, score: 0, sinceHit: 0, ev: [], won: false, over: false, padHits: 0, livesLost: 0,
       wind: { st: 'idle', dir: 1, k: 0, next: 3.5, dur: 0, left: 0, rate: 0, ang: 0 } };
     L.bricks.forEach(function (s, i) {
-      var b = { id: i, c: s.c, r: s.r, x: X0 + s.c * CW + 2, y: Y0 + s.r * RP, w: CW - 4, h: BRH, hp: s.hp, max: s.hp, kind: s.kind, alive: true };
+      var b = { id: i, c: s.c, r: s.r, x: X0 + s.c * CW + 2, y: Y0 + s.r * RP, w: CW - 4, h: BRH, hp: s.hp, max: s.hp, kind: s.kind, ci: s.ci, m: s.m, alive: true };
       G.bricks.push(b); G.grid[s.r * COLS + s.c] = b; G.left++;
     });
     serve(G); return G;
   }
-  function serve(G) { G.balls = [{ x: G.pad.x, y: PAD_Y - PAD_H / 2 - BALL_R - 1, vx: 0, vy: 0, stuck: true, tr: [] }]; G.aim = (G.rnd() - 0.5) * 30 * RAD; G.serveT = 1.3; G.wind.st = 'idle'; G.wind.next = Math.max(G.wind.next, 2.5); }
+  /* service : plusieurs balles posées sur la raquette (L.serve), lancées en éventail */
+  function serve(G) { var k = G.L.serve || 1; G.balls = []; for (var i = 0; i < k; i++) G.balls.push({ x: G.pad.x, y: PAD_Y - PAD_H / 2 - BALL_R - 1, vx: 0, vy: 0, stuck: true, off: (i - (k - 1) / 2) * 2.2 * BALL_R, tr: [] }); G.aim = (G.rnd() - 0.5) * 30 * RAD; G.serveT = 1.3; G.wind.st = 'idle'; G.wind.next = Math.max(G.wind.next, 2.5); }
   function radius(G) { return G.bigT > 0 ? BIG_R : BALL_R; }
   function launch(G) {
     G.balls.forEach(function (b) {
-      if (!b.stuck) return; var a = G.aim, sp = G.L.speed;
+      if (!b.stuck) return; var a = G.aim + (b.off || 0) / (2.2 * BALL_R) * 13 * RAD, sp = G.L.speed;
       b.stuck = false; b.vx = sp * Math.sin(a); b.vy = -sp * Math.cos(a); G.ev.push({ t: 'launch' });
     });
   }
@@ -1027,7 +1045,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   function split(G, b, x, y) {
     var src = b && !b.stuck ? b : { x: x, y: y, vx: 0, vy: -G.L.speed };
-    [-22, 22].forEach(function (d) { if (G.balls.length >= 9) return; var a = d * RAD, c = Math.cos(a), s = Math.sin(a); var nb = { x: src.x, y: src.y, vx: src.vx * c - src.vy * s, vy: src.vx * s + src.vy * c, stuck: false, tr: [] }; fixAngle(G, nb); G.balls.push(nb); });
+    [-28, -10, 16].forEach(function (d) { if (G.balls.length >= 9) return; var a = d * RAD, c = Math.cos(a), s = Math.sin(a); var nb = { x: src.x, y: src.y, vx: src.vx * c - src.vy * s, vy: src.vx * s + src.vy * c, stuck: false, tr: [] }; fixAngle(G, nb); G.balls.push(nb); });
   }
   function hitBrick(G, b, k, dmg) {
     if (!k.alive) return;
@@ -1040,6 +1058,10 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     else if (k.kind === 3) {
       G.ev.push({ t: 'bomb', x: cx, y: cy, b: k });
       for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) { var q = (dr || dc) && k.r + dr >= 0 && k.c + dc >= 0 && k.c + dc < COLS ? G.grid[(k.r + dr) * COLS + k.c + dc] : null; if (q && q.alive) hitBrick(G, b, q, 2); }
+    } else if (k.kind === 4 || k.kind === 5) {
+      /* laser : détruit toute la rangée (4) ou toute la colonne (5) */
+      G.ev.push({ t: 'laser', dir: k.kind === 4 ? 'h' : 'v', r: k.r, c: k.c, x: cx, y: cy });
+      G.bricks.forEach(function (q) { if (q.alive && (k.kind === 4 ? q.r === k.r : q.c === k.c)) hitBrick(G, b, q, 99); });
     } else if (G.rnd() < 0.12) G.caps.push({ x: cx, y: cy, k: 'coin' });
   }
   function moveBall(G, b) {
@@ -1056,7 +1078,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       var p = G.pad, top = PAD_Y - PAD_H / 2;
       if (b.vy > 0 && b.y + r >= top && b.y - b.vy * h + r <= top + 1 && Math.abs(b.x - p.x) <= p.w / 2 + r * 0.8) {
         var off = clamp((b.x - p.x) / (p.w / 2 + r * 0.8), -1, 1), a = off * 60 * RAD, tg = G.left <= endN(G) ? target(G, b) : null;
-        if (tg) a = clamp(a * 0.45 + Math.atan2(tg.x + tg.w / 2 - b.x, top - tg.y - tg.h / 2) * 0.55, -60 * RAD, 60 * RAD);
+        if (tg) a = clamp(a * 0.3 + Math.atan2(tg.x + tg.w / 2 - b.x, top - tg.y - tg.h / 2) * 0.7, -60 * RAD, 60 * RAD);
         b.vx = sp * Math.sin(a); b.vy = -sp * Math.cos(a); b.y = top - r; G.padHits++; G.ev.push({ t: 'pad', x: b.x, off: off });
       }
       if (b.y - r > FH) { b.lost = true; return; }
@@ -1064,7 +1086,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   function rotate(b, a) { var c = Math.cos(a), s = Math.sin(a), vx = b.vx * c - b.vy * s, vy = b.vx * s + b.vy * c; b.vx = vx; b.vy = vy; }
   /* fin de niveau : quand il reste peu de briques, la brise souffle vers elles (évite la chasse interminable aux dernières briques) */
-  function endN(G) { return Math.max(3, Math.round(G.bricks.length * 0.2)); }
+  function endN(G) { return Math.max(4, Math.round(G.bricks.length * 0.3)); }
   function aimDir(G) {
     if (G.left > endN(G)) return G.rnd() < 0.5 ? -1 : 1;
     var b = focusBall(G), sx = 0, k = 0; G.bricks.forEach(function (q) { if (q.alive) { sx += q.x + q.w / 2; k++; } });
@@ -1107,7 +1129,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     windStep(G); capsStep(G);
     for (var i = 0; i < G.balls.length; i++) {
       var b = G.balls[i];
-      if (b.stuck) { b.x = G.pad.x; b.y = PAD_Y - PAD_H / 2 - radius(G) - 1; G.serveT -= DT; if (G.serveT <= 0) launch(G); continue; }
+      if (b.stuck) { b.x = G.pad.x + (b.off || 0); b.y = PAD_Y - PAD_H / 2 - radius(G) - 1; if (i === 0) G.serveT -= DT; if (G.serveT <= 0) launch(G); continue; }
       moveBall(G, b);
       if (G.left === 0) { G.won = true; G.ev.push({ t: 'won' }); return; }
     }
@@ -1177,16 +1199,16 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
 })(this);
 </script>
 <script>var I18N = {
- fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', gain: '+{0} pièces · total {1}', double: 'Vidéo : doubler les pièces (+{0})', contVid: 'Vidéo : continuer avec 1 balle', noThanks: 'Non merci', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', privacy: 'Confidentialité', win: 'Niveau réussi !', next: 'Niveau suivant', retry: 'Réessayer', tryAgain: 'Encore un essai ?', outBalls: 'Plus de balles !', lost: 'Raté !', big: 'Balle large', score: 'Score : {0}', bigOn: 'Balle large !', multi: 'Multi-balle !', wide: 'Raquette large !', noCoins: 'Pas assez de pièces', multiB: 'Multi-balle', wideB: 'Raquette large', fireB: 'Balle de feu', fireOn: 'Balle de feu !', combo: 'Combo ×{0}', near1: 'Plus qu’une brique !', nearN: 'Plus que {0} briques !', pct: '{0} % des briques cassées', best: 'Record : {0}', newBest: 'Nouveau record !', gift: 'Cadeau : {0}', total: 'total {0}', free: 'Gratuit' },
- en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', gain: '+{0} coins · total {1}', double: 'Video: double the coins (+{0})', contVid: 'Video: continue with 1 ball', noThanks: 'No thanks', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', privacy: 'Privacy', win: 'Level cleared!', next: 'Next level', retry: 'Retry', tryAgain: 'One more try?', outBalls: 'Out of balls!', lost: 'Missed!', big: 'Big ball', score: 'Score: {0}', bigOn: 'Big ball!', multi: 'Multi-ball!', wide: 'Wide paddle!', noCoins: 'Not enough coins', multiB: 'Multi-ball', wideB: 'Wide paddle', fireB: 'Fireball', fireOn: 'Fireball!', combo: 'Combo ×{0}', near1: 'Just 1 brick left!', nearN: 'Only {0} bricks left!', pct: '{0}% of bricks smashed', best: 'Best: {0}', newBest: 'New record!', gift: 'Gift: {0}', total: 'total {0}', free: 'Free' },
- es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', gain: '+{0} monedas · total {1}', double: 'Vídeo: duplicar monedas (+{0})', contVid: 'Vídeo: continuar con 1 bola', noThanks: 'No, gracias', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', privacy: 'Privacidad', win: '¡Nivel superado!', next: 'Siguiente nivel', retry: 'Reintentar', tryAgain: '¿Otro intento?', outBalls: '¡Sin bolas!', lost: '¡Fallaste!', big: 'Bola grande', score: 'Puntos: {0}', bigOn: '¡Bola grande!', multi: '¡Multibola!', wide: '¡Pala ancha!', noCoins: 'Monedas insuficientes', multiB: 'Multibola', wideB: 'Pala ancha', fireB: 'Bola de fuego', fireOn: '¡Bola de fuego!', combo: 'Combo ×{0}', near1: '¡Solo quedaba 1 ladrillo!', nearN: '¡Solo quedaban {0} ladrillos!', pct: '{0} % de ladrillos rotos', best: 'Récord: {0}', newBest: '¡Nuevo récord!', gift: 'Regalo: {0}', total: 'total {0}', free: 'Gratis' },
- pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Definições', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', gain: '+{0} moedas · total {1}', double: 'Vídeo: dobrar as moedas (+{0})', contVid: 'Vídeo: continuar com 1 bola', noThanks: 'Não, obrigado', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', privacy: 'Privacidade', win: 'Nível concluído!', next: 'Próximo nível', retry: 'Tentar de novo', tryAgain: 'Mais uma tentativa?', outBalls: 'Sem bolas!', lost: 'Falhou!', big: 'Bola grande', score: 'Pontos: {0}', bigOn: 'Bola grande!', multi: 'Multibola!', wide: 'Raquete larga!', noCoins: 'Moedas insuficientes', multiB: 'Multibola', wideB: 'Raquete larga', fireB: 'Bola de fogo', fireOn: 'Bola de fogo!', combo: 'Combo ×{0}', near1: 'Faltava só 1 tijolo!', nearN: 'Faltavam só {0} tijolos!', pct: '{0}% dos tijolos quebrados', best: 'Recorde: {0}', newBest: 'Novo recorde!', gift: 'Presente: {0}', total: 'total {0}', free: 'Grátis' },
- de: { play: 'Spielen', level: 'Level {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', gain: '+{0} Münzen · gesamt {1}', double: 'Video: Münzen verdoppeln (+{0})', contVid: 'Video: mit 1 Ball weiterspielen', noThanks: 'Nein danke', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', privacy: 'Datenschutz', win: 'Level geschafft!', next: 'Nächstes Level', retry: 'Nochmal', tryAgain: 'Noch ein Versuch?', outBalls: 'Keine Bälle mehr!', lost: 'Verfehlt!', big: 'Großer Ball', score: 'Punkte: {0}', bigOn: 'Großer Ball!', multi: 'Multiball!', wide: 'Breiter Schläger!', noCoins: 'Nicht genug Münzen', multiB: 'Multiball', wideB: 'Breiter Schläger', fireB: 'Feuerball', fireOn: 'Feuerball!', combo: 'Combo ×{0}', near1: 'Nur noch 1 Stein!', nearN: 'Nur noch {0} Steine!', pct: '{0} % der Steine zerstört', best: 'Rekord: {0}', newBest: 'Neuer Rekord!', gift: 'Geschenk: {0}', total: 'gesamt {0}', free: 'Gratis' },
- it: { play: 'Gioca', level: 'Livello {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', gain: '+{0} monete · totale {1}', double: 'Video: raddoppia le monete (+{0})', contVid: 'Video: continua con 1 palla', noThanks: 'No, grazie', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', privacy: 'Privacy', win: 'Livello superato!', next: 'Livello successivo', retry: 'Riprova', tryAgain: 'Un altro tentativo?', outBalls: 'Palle finite!', lost: 'Mancato!', big: 'Palla grande', score: 'Punti: {0}', bigOn: 'Palla grande!', multi: 'Multipalla!', wide: 'Racchetta larga!', noCoins: 'Monete insufficienti', multiB: 'Multipalla', wideB: 'Racchetta larga', fireB: 'Palla di fuoco', fireOn: 'Palla di fuoco!', combo: 'Combo ×{0}', near1: 'Mancava solo 1 mattone!', nearN: 'Mancavano solo {0} mattoni!', pct: '{0}% dei mattoni rotti', best: 'Record: {0}', newBest: 'Nuovo record!', gift: 'Regalo: {0}', total: 'totale {0}', free: 'Gratis' },
- ja: { play: 'プレイ', level: 'レベル {0}', settings: '設定', sound: 'サウンドと音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', gain: '+{0} コイン · 合計 {1}', double: '動画：コイン2倍 (+{0})', contVid: '動画：ボール1個で続ける', noThanks: 'けっこうです', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', privacy: 'プライバシー', win: 'クリア！', next: '次のレベル', retry: 'もう一度', tryAgain: 'もう一回？', outBalls: 'ボールがない！', lost: 'ミス！', big: 'ビッグボール', score: 'スコア：{0}', bigOn: 'ビッグボール！', multi: 'マルチボール！', wide: 'ワイドパドル！', noCoins: 'コインが足りません', multiB: 'マルチボール', wideB: 'ワイドパドル', fireB: 'ファイアボール', fireOn: 'ファイアボール！', combo: 'コンボ ×{0}', near1: 'あと1個だった！', nearN: 'あと{0}個だった！', pct: 'ブロック {0}% 破壊', best: 'ベスト：{0}', newBest: '新記録！', gift: 'プレゼント：{0}', total: '合計 {0}', free: '無料' },
- ko: { play: '플레이', level: '레벨 {0}', settings: '설정', sound: '사운드 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', gain: '+{0} 코인 · 합계 {1}', double: '동영상: 코인 2배 (+{0})', contVid: '동영상: 공 1개로 계속하기', noThanks: '괜찮아요', pause: '일시 정지', resume: '계속', restart: '다시 시작', home: '홈', privacy: '개인정보', win: '레벨 클리어!', next: '다음 레벨', retry: '다시 하기', tryAgain: '한 번 더?', outBalls: '공이 없어요!', lost: '놓쳤어요!', big: '큰 공', score: '점수: {0}', bigOn: '큰 공!', multi: '멀티볼!', wide: '넓은 패들!', noCoins: '코인이 부족해요', multiB: '멀티볼', wideB: '넓은 패들', fireB: '불덩이 공', fireOn: '불덩이 공!', combo: '콤보 ×{0}', near1: '벽돌 1개 남았어요!', nearN: '벽돌 {0}개 남았어요!', pct: '벽돌 {0}% 파괴', best: '최고 기록: {0}', newBest: '새 기록!', gift: '선물: {0}', total: '합계 {0}', free: '무료' },
- tr: { play: 'Oyna', level: 'Seviye {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', gain: '+{0} altın · toplam {1}', double: 'Video: altınları ikiye katla (+{0})', contVid: 'Video: 1 topla devam et', noThanks: 'Hayır, teşekkürler', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başlat', home: 'Ana sayfa', privacy: 'Gizlilik', win: 'Seviye tamam!', next: 'Sonraki seviye', retry: 'Tekrar dene', tryAgain: 'Bir deneme daha?', outBalls: 'Top kalmadı!', lost: 'Kaçtı!', big: 'Büyük top', score: 'Puan: {0}', bigOn: 'Büyük top!', multi: 'Çoklu top!', wide: 'Geniş raket!', noCoins: 'Yeterli altın yok', multiB: 'Çoklu top', wideB: 'Geniş raket', fireB: 'Ateş topu', fireOn: 'Ateş topu!', combo: 'Kombo ×{0}', near1: 'Sadece 1 tuğla kaldı!', nearN: 'Sadece {0} tuğla kaldı!', pct: 'Tuğlaların %{0} kırıldı', best: 'Rekor: {0}', newBest: 'Yeni rekor!', gift: 'Hediye: {0}', total: 'toplam {0}', free: 'Ücretsiz' },
- pl: { play: 'Graj', level: 'Poziom {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', gain: '+{0} monet · razem {1}', double: 'Wideo: podwój monety (+{0})', contVid: 'Wideo: graj dalej z 1 piłką', noThanks: 'Nie, dziękuję', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Menu', privacy: 'Prywatność', win: 'Poziom ukończony!', next: 'Następny poziom', retry: 'Spróbuj ponownie', tryAgain: 'Jeszcze raz?', outBalls: 'Brak piłek!', lost: 'Pudło!', big: 'Duża piłka', score: 'Wynik: {0}', bigOn: 'Duża piłka!', multi: 'Multipiłka!', wide: 'Szeroka paletka!', noCoins: 'Za mało monet', multiB: 'Multipiłka', wideB: 'Szeroka paletka', fireB: 'Ognista piłka', fireOn: 'Ognista piłka!', combo: 'Kombo ×{0}', near1: 'Został tylko 1 klocek!', nearN: 'Zostało tylko {0} klocków!', pct: 'Rozbito {0}% klocków', best: 'Rekord: {0}', newBest: 'Nowy rekord!', gift: 'Prezent: {0}', total: 'razem {0}', free: 'Za darmo' }
+ fr: { play: 'Jouer', level: 'Niveau {0}', settings: 'Réglages', sound: 'Sons et musique', vibration: 'Vibrations', language: 'Langue', adch: 'Choix publicitaires', back: 'Retour', gain: '+{0} pièces · total {1}', double: 'Vidéo : doubler les pièces (+{0})', contVid: 'Vidéo : continuer avec 1 balle', noThanks: 'Non merci', pause: 'Pause', resume: 'Reprendre', restart: 'Recommencer', home: 'Accueil', privacy: 'Confidentialité', win: 'Niveau réussi !', next: 'Niveau suivant', retry: 'Réessayer', tryAgain: 'Encore un essai ?', outBalls: 'Plus de balles !', lost: 'Raté !', big: 'Balle large', score: 'Score : {0}', bigOn: 'Balle large !', multi: 'Multi-balle !', wide: 'Raquette large !', noCoins: 'Pas assez de pièces', multiB: 'Multi-balle', wideB: 'Raquette large', fireB: 'Balle de feu', fireOn: 'Balle de feu !', combo: 'Combo ×{0}', near1: 'Plus qu’une brique !', nearN: 'Plus que {0} briques !', pct: '{0} % des briques cassées', best: 'Record : {0}', newBest: 'Nouveau record !', gift: 'Cadeau : {0}', total: 'total {0}', free: 'Gratuit', nLeft: '{0} briques restantes' },
+ en: { play: 'Play', level: 'Level {0}', settings: 'Settings', sound: 'Sound & music', vibration: 'Vibration', language: 'Language', adch: 'Ad choices', back: 'Back', gain: '+{0} coins · total {1}', double: 'Video: double the coins (+{0})', contVid: 'Video: continue with 1 ball', noThanks: 'No thanks', pause: 'Pause', resume: 'Resume', restart: 'Restart', home: 'Home', privacy: 'Privacy', win: 'Level cleared!', next: 'Next level', retry: 'Retry', tryAgain: 'One more try?', outBalls: 'Out of balls!', lost: 'Missed!', big: 'Big ball', score: 'Score: {0}', bigOn: 'Big ball!', multi: 'Multi-ball!', wide: 'Wide paddle!', noCoins: 'Not enough coins', multiB: 'Multi-ball', wideB: 'Wide paddle', fireB: 'Fireball', fireOn: 'Fireball!', combo: 'Combo ×{0}', near1: 'Just 1 brick left!', nearN: 'Only {0} bricks left!', pct: '{0}% of bricks smashed', best: 'Best: {0}', newBest: 'New record!', gift: 'Gift: {0}', total: 'total {0}', free: 'Free', nLeft: '{0} bricks left' },
+ es: { play: 'Jugar', level: 'Nivel {0}', settings: 'Ajustes', sound: 'Sonido y música', vibration: 'Vibración', language: 'Idioma', adch: 'Opciones de anuncios', back: 'Volver', gain: '+{0} monedas · total {1}', double: 'Vídeo: duplicar monedas (+{0})', contVid: 'Vídeo: continuar con 1 bola', noThanks: 'No, gracias', pause: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', home: 'Inicio', privacy: 'Privacidad', win: '¡Nivel superado!', next: 'Siguiente nivel', retry: 'Reintentar', tryAgain: '¿Otro intento?', outBalls: '¡Sin bolas!', lost: '¡Fallaste!', big: 'Bola grande', score: 'Puntos: {0}', bigOn: '¡Bola grande!', multi: '¡Multibola!', wide: '¡Pala ancha!', noCoins: 'Monedas insuficientes', multiB: 'Multibola', wideB: 'Pala ancha', fireB: 'Bola de fuego', fireOn: '¡Bola de fuego!', combo: 'Combo ×{0}', near1: '¡Solo quedaba 1 ladrillo!', nearN: '¡Solo quedaban {0} ladrillos!', pct: '{0} % de ladrillos rotos', best: 'Récord: {0}', newBest: '¡Nuevo récord!', gift: 'Regalo: {0}', total: 'total {0}', free: 'Gratis', nLeft: 'Quedan {0} ladrillos' },
+ pt: { play: 'Jogar', level: 'Nível {0}', settings: 'Definições', sound: 'Som e música', vibration: 'Vibração', language: 'Idioma', adch: 'Opções de anúncios', back: 'Voltar', gain: '+{0} moedas · total {1}', double: 'Vídeo: dobrar as moedas (+{0})', contVid: 'Vídeo: continuar com 1 bola', noThanks: 'Não, obrigado', pause: 'Pausa', resume: 'Continuar', restart: 'Recomeçar', home: 'Início', privacy: 'Privacidade', win: 'Nível concluído!', next: 'Próximo nível', retry: 'Tentar de novo', tryAgain: 'Mais uma tentativa?', outBalls: 'Sem bolas!', lost: 'Falhou!', big: 'Bola grande', score: 'Pontos: {0}', bigOn: 'Bola grande!', multi: 'Multibola!', wide: 'Raquete larga!', noCoins: 'Moedas insuficientes', multiB: 'Multibola', wideB: 'Raquete larga', fireB: 'Bola de fogo', fireOn: 'Bola de fogo!', combo: 'Combo ×{0}', near1: 'Faltava só 1 tijolo!', nearN: 'Faltavam só {0} tijolos!', pct: '{0}% dos tijolos quebrados', best: 'Recorde: {0}', newBest: 'Novo recorde!', gift: 'Presente: {0}', total: 'total {0}', free: 'Grátis', nLeft: 'Restam {0} tijolos' },
+ de: { play: 'Spielen', level: 'Level {0}', settings: 'Einstellungen', sound: 'Ton & Musik', vibration: 'Vibration', language: 'Sprache', adch: 'Werbeoptionen', back: 'Zurück', gain: '+{0} Münzen · gesamt {1}', double: 'Video: Münzen verdoppeln (+{0})', contVid: 'Video: mit 1 Ball weiterspielen', noThanks: 'Nein danke', pause: 'Pause', resume: 'Weiter', restart: 'Neu starten', home: 'Start', privacy: 'Datenschutz', win: 'Level geschafft!', next: 'Nächstes Level', retry: 'Nochmal', tryAgain: 'Noch ein Versuch?', outBalls: 'Keine Bälle mehr!', lost: 'Verfehlt!', big: 'Großer Ball', score: 'Punkte: {0}', bigOn: 'Großer Ball!', multi: 'Multiball!', wide: 'Breiter Schläger!', noCoins: 'Nicht genug Münzen', multiB: 'Multiball', wideB: 'Breiter Schläger', fireB: 'Feuerball', fireOn: 'Feuerball!', combo: 'Combo ×{0}', near1: 'Nur noch 1 Stein!', nearN: 'Nur noch {0} Steine!', pct: '{0} % der Steine zerstört', best: 'Rekord: {0}', newBest: 'Neuer Rekord!', gift: 'Geschenk: {0}', total: 'gesamt {0}', free: 'Gratis', nLeft: 'Noch {0} Steine übrig' },
+ it: { play: 'Gioca', level: 'Livello {0}', settings: 'Impostazioni', sound: 'Suoni e musica', vibration: 'Vibrazione', language: 'Lingua', adch: 'Scelte pubblicitarie', back: 'Indietro', gain: '+{0} monete · totale {1}', double: 'Video: raddoppia le monete (+{0})', contVid: 'Video: continua con 1 palla', noThanks: 'No, grazie', pause: 'Pausa', resume: 'Riprendi', restart: 'Ricomincia', home: 'Home', privacy: 'Privacy', win: 'Livello superato!', next: 'Livello successivo', retry: 'Riprova', tryAgain: 'Un altro tentativo?', outBalls: 'Palle finite!', lost: 'Mancato!', big: 'Palla grande', score: 'Punti: {0}', bigOn: 'Palla grande!', multi: 'Multipalla!', wide: 'Racchetta larga!', noCoins: 'Monete insufficienti', multiB: 'Multipalla', wideB: 'Racchetta larga', fireB: 'Palla di fuoco', fireOn: 'Palla di fuoco!', combo: 'Combo ×{0}', near1: 'Mancava solo 1 mattone!', nearN: 'Mancavano solo {0} mattoni!', pct: '{0}% dei mattoni rotti', best: 'Record: {0}', newBest: 'Nuovo record!', gift: 'Regalo: {0}', total: 'totale {0}', free: 'Gratis', nLeft: 'Restano {0} mattoni' },
+ ja: { play: 'プレイ', level: 'レベル {0}', settings: '設定', sound: 'サウンドと音楽', vibration: '振動', language: '言語', adch: '広告の設定', back: '戻る', gain: '+{0} コイン · 合計 {1}', double: '動画：コイン2倍 (+{0})', contVid: '動画：ボール1個で続ける', noThanks: 'けっこうです', pause: '一時停止', resume: '再開', restart: 'やり直す', home: 'ホーム', privacy: 'プライバシー', win: 'クリア！', next: '次のレベル', retry: 'もう一度', tryAgain: 'もう一回？', outBalls: 'ボールがない！', lost: 'ミス！', big: 'ビッグボール', score: 'スコア：{0}', bigOn: 'ビッグボール！', multi: 'マルチボール！', wide: 'ワイドパドル！', noCoins: 'コインが足りません', multiB: 'マルチボール', wideB: 'ワイドパドル', fireB: 'ファイアボール', fireOn: 'ファイアボール！', combo: 'コンボ ×{0}', near1: 'あと1個だった！', nearN: 'あと{0}個だった！', pct: 'ブロック {0}% 破壊', best: 'ベスト：{0}', newBest: '新記録！', gift: 'プレゼント：{0}', total: '合計 {0}', free: '無料', nLeft: '残り {0} 個' },
+ ko: { play: '플레이', level: '레벨 {0}', settings: '설정', sound: '사운드 및 음악', vibration: '진동', language: '언어', adch: '광고 선택', back: '뒤로', gain: '+{0} 코인 · 합계 {1}', double: '동영상: 코인 2배 (+{0})', contVid: '동영상: 공 1개로 계속하기', noThanks: '괜찮아요', pause: '일시 정지', resume: '계속', restart: '다시 시작', home: '홈', privacy: '개인정보', win: '레벨 클리어!', next: '다음 레벨', retry: '다시 하기', tryAgain: '한 번 더?', outBalls: '공이 없어요!', lost: '놓쳤어요!', big: '큰 공', score: '점수: {0}', bigOn: '큰 공!', multi: '멀티볼!', wide: '넓은 패들!', noCoins: '코인이 부족해요', multiB: '멀티볼', wideB: '넓은 패들', fireB: '불덩이 공', fireOn: '불덩이 공!', combo: '콤보 ×{0}', near1: '벽돌 1개 남았어요!', nearN: '벽돌 {0}개 남았어요!', pct: '벽돌 {0}% 파괴', best: '최고 기록: {0}', newBest: '새 기록!', gift: '선물: {0}', total: '합계 {0}', free: '무료', nLeft: '남은 벽돌 {0}개' },
+ tr: { play: 'Oyna', level: 'Seviye {0}', settings: 'Ayarlar', sound: 'Ses ve müzik', vibration: 'Titreşim', language: 'Dil', adch: 'Reklam seçenekleri', back: 'Geri', gain: '+{0} altın · toplam {1}', double: 'Video: altınları ikiye katla (+{0})', contVid: 'Video: 1 topla devam et', noThanks: 'Hayır, teşekkürler', pause: 'Duraklat', resume: 'Devam', restart: 'Yeniden başlat', home: 'Ana sayfa', privacy: 'Gizlilik', win: 'Seviye tamam!', next: 'Sonraki seviye', retry: 'Tekrar dene', tryAgain: 'Bir deneme daha?', outBalls: 'Top kalmadı!', lost: 'Kaçtı!', big: 'Büyük top', score: 'Puan: {0}', bigOn: 'Büyük top!', multi: 'Çoklu top!', wide: 'Geniş raket!', noCoins: 'Yeterli altın yok', multiB: 'Çoklu top', wideB: 'Geniş raket', fireB: 'Ateş topu', fireOn: 'Ateş topu!', combo: 'Kombo ×{0}', near1: 'Sadece 1 tuğla kaldı!', nearN: 'Sadece {0} tuğla kaldı!', pct: 'Tuğlaların %{0} kırıldı', best: 'Rekor: {0}', newBest: 'Yeni rekor!', gift: 'Hediye: {0}', total: 'toplam {0}', free: 'Ücretsiz', nLeft: '{0} tuğla kaldı' },
+ pl: { play: 'Graj', level: 'Poziom {0}', settings: 'Ustawienia', sound: 'Dźwięk i muzyka', vibration: 'Wibracje', language: 'Język', adch: 'Opcje reklam', back: 'Wróć', gain: '+{0} monet · razem {1}', double: 'Wideo: podwój monety (+{0})', contVid: 'Wideo: graj dalej z 1 piłką', noThanks: 'Nie, dziękuję', pause: 'Pauza', resume: 'Wznów', restart: 'Od nowa', home: 'Menu', privacy: 'Prywatność', win: 'Poziom ukończony!', next: 'Następny poziom', retry: 'Spróbuj ponownie', tryAgain: 'Jeszcze raz?', outBalls: 'Brak piłek!', lost: 'Pudło!', big: 'Duża piłka', score: 'Wynik: {0}', bigOn: 'Duża piłka!', multi: 'Multipiłka!', wide: 'Szeroka paletka!', noCoins: 'Za mało monet', multiB: 'Multipiłka', wideB: 'Szeroka paletka', fireB: 'Ognista piłka', fireOn: 'Ognista piłka!', combo: 'Kombo ×{0}', near1: 'Został tylko 1 klocek!', nearN: 'Zostało tylko {0} klocków!', pct: 'Rozbito {0}% klocków', best: 'Rekord: {0}', newBest: 'Nowy rekord!', gift: 'Prezent: {0}', total: 'razem {0}', free: 'Za darmo', nLeft: 'Zostało {0} klocków' }
 };
 </script>
 <script>/* icônes vectorielles (SVG en data URI, aucune image) appliquées au DOM avant le code du jeu */
@@ -1239,24 +1261,24 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   function tr(k) { var s = (I18N[LG] && I18N[LG][k] != null) ? I18N[LG][k] : (I18N.en[k] != null ? I18N.en[k] : k); for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]); return s; }
   D.documentElement.lang = LG;
   var J = ZVK.juice; ZVK.fxMax = 60;
-  var FW = BB.FW, FH = BB.FH, PAD_Y = BB.PAD_Y, PAD_H = BB.PAD_H, DT = BB.DT, INK = '#23395B', FIRES = 15, NMAX = 48;
+  var FW = BB.FW, FH = BB.FH, PAD_Y = BB.PAD_Y, PAD_H = BB.PAD_H, DT = BB.DT, INK = '#23395B', FIRES = 15, NMAX = 36;
   /* couleur par points de vie (1 à 6) : vert, bleu, jaune, orange, rose, violet */
-  var COL = ['#FF8FAB', '#FF9F5A', '#FFD670', '#9EF01A', '#70D6FF', '#B79CFF'], KCOL = { 1: '#70D6FF', 2: '#9EF01A', 3: '#FF8FAB' };
-  function bCol(b) { return b.kind ? KCOL[b.kind] : COL[b.r % COL.length]; }
+  var COL = ['#FF8FAB', '#FF9F5A', '#FFD670', '#9EF01A', '#70D6FF', '#B79CFF'], KCOL = { 1: '#70D6FF', 2: '#9EF01A', 3: '#FF8FAB', 4: '#B79CFF', 5: '#B79CFF' };
+  function bCol(b) { return b.kind ? KCOL[b.kind] : COL[(b.ci == null ? b.r : b.ci) % COL.length]; }
   var PAL = ['#FF8FAB', '#FFD670', '#70D6FF', '#9EF01A', '#B79CFF', '#ffffff'];
   var PRICE = { multi: 30, wide: 25, fire: 40 }, BK = ['multi', 'wide', 'fire'];
   /* ---------- état ---------- */
-  var G = null, L = null, state = 'title', contUsed = false, last = 0, acc = 0, ptr = null, auto = null, chain = 0, wallT = 0, shown = 0, comboT = 0, shakeT = 0;
-  var shards = [], rings = [], floats = [], ghosts = [], anim = {}, padFx = 0, lostFx = 0, slowDone = false, firstBreak = false, wonAt = 0, lastBrick = null, mills = [];
+  var G = null, L = null, state = 'title', contUsed = false, last = 0, acc = 0, ptr = null, auto = null, chain = 0, wallT = 0, shown = 0, comboT = 0, shakeT = 0, scoreT = 0;
+  var beams = [], shards = [], rings = [], floats = [], ghosts = [], anim = {}, padFx = 0, lostFx = 0, slowDone = false, firstBreak = false, wonAt = 0, lastBrick = null, mills = [];
   function startLevel(n) {
     n = Math.max(1, n | 0); L = BB.genLevel(n); G = BB.newGame(L, (n * 7919 + (Date.now() & 0xffff)) >>> 0);
-    contUsed = false; ptr = null; acc = 0; chain = 0; shown = 0; shards = []; rings = []; floats = []; ghosts = []; anim = {}; padFx = 0; lostFx = 0; slowDone = false; firstBreak = false; wonAt = 0; lastBrick = null;
+    contUsed = false; ptr = null; acc = 0; chain = 0; shown = 0; beams = []; shards = []; rings = []; floats = []; ghosts = []; anim = {}; padFx = 0; lostFx = 0; slowDone = false; firstBreak = false; wonAt = 0; lastBrick = null;
     J.chain.reset(); state = 'play'; showOnly('game'); measure(); hud(); ZVK.sfx('card_slide');
     if (n === 1 && !SAVE.tut) { G.serveT = 4; setTimeout(tutorial, 500); }
   }
   /* ---------- géométrie : terrain logique 360 x 600 mis à l'échelle et centré ---------- */
   var board = $('board'), cv = $('cv'), cx = cv.getContext('2d'), DPR = 1, BW = 0, BH = 0, K = 1, OX = 0, OY = 0, rectL = 0, rectT = 0;
-  var baseC = D.createElement('canvas'), decoC = D.createElement('canvas'), spr = {}, PREV = [], NEXT = [], full = true, REP = [];
+  var baseC = D.createElement('canvas'), decoC = D.createElement('canvas'), statC = D.createElement('canvas'), spr = {}, PREV = [], NEXT = [], full = true, REP = [];
   /* résolution dynamique : 1,5 ; si l'appareil ne tient pas ~55 images/s, on descend à 1,25 puis 1 (mémorisé) */
   var QUAL = [1.5, 1.25, 1], FT = { n: 0, s: 0 }, PROF = { n: 0, sim: 0, draw: 0, rects: 0 };
   function adapt(dt) {
@@ -1267,10 +1289,10 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   function measure() {
     DPR = Math.min(window.BBDPR || QUAL[SAVE.q | 0], window.devicePixelRatio || 1); BW = board.clientWidth || 360; BH = board.clientHeight || 600;
-    cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR); decoC.width = baseC.width = cv.width; decoC.height = baseC.height = cv.height;
+    cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR); decoC.width = baseC.width = statC.width = cv.width; decoC.height = baseC.height = statC.height = cv.height;
     K = Math.max(0.3, Math.min(BW / FW, BH / FH)); OX = (BW - FW * K) / 2; OY = (BH - FH * K) / 2;
     var r = board.getBoundingClientRect(); rectL = r.left; rectT = r.top;
-    buildSprites(); paintDeco(); full = true; PREV = [];
+    buildSprites(); paintDeco(); grid(); rebuildStat(); full = true; PREV = [];
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
@@ -1278,13 +1300,13 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   function shade(hex, k) { return k < 0 ? mix(hex, '#23395B', -k) : mix(hex, '#ffffff', k); }
   function canvas(wu, hu) { var c = D.createElement('canvas'), s = K * DPR; c.width = Math.max(4, Math.ceil(wu * s)); c.height = Math.max(4, Math.ceil(hu * s)); var g = c.getContext('2d'); g.scale(s, s); c.wu = wu; c.hu = hu; return { c: c, g: g }; }
   /* ---------- sprites pré-rendus (à l'échelle de l'écran) ---------- */
-  var BRW = BB.CW - 4, BRH = BB.BRH, SM = 4;
+  var BRW = BB.CW - 4, BRH = BB.BRH, SM = 4, SMY = BB.RP - BB.BRH;
   function brickArt(g, w, h, col, hp, kind) {
-    g.fillStyle = 'rgba(35,57,91,.28)'; rr(g, 1.5, 3.5, w, h, 8); g.fill();
+    g.fillStyle = 'rgba(35,57,91,.28)'; rr(g, 1.5, SMY - 0.6, w, h, 8); g.fill();
     rr(g, 0, 0, w, h, 8); g.fillStyle = shade(col, -0.32); g.fill();
     var gr = g.createLinearGradient(0, 0, 0, h - 5); gr.addColorStop(0, shade(col, 0.5)); gr.addColorStop(0.55, col); gr.addColorStop(1, shade(col, -0.06));
     rr(g, 0, 0, w, h - 5, 8); g.fillStyle = gr; g.fill();
-    g.fillStyle = 'rgba(255,255,255,.45)'; rr(g, 5, 3, w - 10, 7, 3.5); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.45)'; rr(g, 5, 3, w - 10, 6, 3); g.fill();
     rr(g, 0, 0, w, h, 8); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
     var mx = w / 2, my = (h - 5) / 2 + 1.5;
     g.lineJoin = 'round'; g.lineCap = 'round';
@@ -1292,7 +1314,15 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       g.font = '900 ' + Math.round(h * 0.56) + 'px "Trebuchet MS",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.strokeStyle = INK; g.lineWidth = h * 0.15; g.strokeText(String(hp), mx, my + 1); g.fillStyle = '#fff'; g.fillText(String(hp), mx, my + 1);
     } else if (kind === 1) {
-      [[0, -6], [-8, 6], [8, 6]].forEach(function (p) { g.beginPath(); g.arc(mx + p[0], my + p[1] - 1, 6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); });
+      g.beginPath(); g.arc(mx - 10, my, 6.5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+      g.font = '900 ' + Math.round(h * 0.5) + 'px "Trebuchet MS",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.strokeStyle = INK; g.lineWidth = h * 0.14; g.strokeText('+3', mx + 7, my + 1); g.fillStyle = '#fff'; g.fillText('+3', mx + 7, my + 1);
+    } else if (kind === 4 || kind === 5) {
+      var hz = kind === 4, L2 = hz ? 15 : 9;
+      [[INK, 7], ['#FFF6A8', 3.4]].forEach(function (st) { g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath();
+        if (hz) { g.moveTo(mx - L2, my); g.lineTo(mx + L2, my); g.moveTo(mx - L2 + 5, my - 5); g.lineTo(mx - L2, my); g.lineTo(mx - L2 + 5, my + 5); g.moveTo(mx + L2 - 5, my - 5); g.lineTo(mx + L2, my); g.lineTo(mx + L2 - 5, my + 5); }
+        else { g.moveTo(mx, my - L2); g.lineTo(mx, my + L2); g.moveTo(mx - 5, my - L2 + 5); g.lineTo(mx, my - L2); g.lineTo(mx + 5, my - L2 + 5); g.moveTo(mx - 5, my + L2 - 5); g.lineTo(mx, my + L2); g.lineTo(mx + 5, my + L2 - 5); }
+        g.stroke(); });
     } else if (kind === 2) {
       [[INK, 6.5], ['#fff', 3]].forEach(function (s) { g.strokeStyle = s[0]; g.lineWidth = s[1]; g.beginPath(); g.moveTo(mx - 13, my); g.lineTo(mx + 13, my); g.moveTo(mx - 7, my - 6); g.lineTo(mx - 13, my); g.lineTo(mx - 7, my + 6); g.moveTo(mx + 7, my - 6); g.lineTo(mx + 13, my); g.lineTo(mx + 7, my + 6); g.stroke(); });
     } else {
@@ -1337,7 +1367,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   function buildSprites() {
     spr = {};
     /* briques : seulement les combinaisons couleur x points de vie présentes dans le niveau (les autres à la demande) */
-    if (G) G.bricks.forEach(function (b) { for (var hp = 1; hp <= b.hp; hp++) bSpr(b.kind ? 'k' + b.kind : 'h' + hp + '_' + (b.r % COL.length)); });
+    if (G) G.bricks.forEach(function (b) { for (var hp = 1; hp <= b.hp; hp++) bSpr(b.kind ? 'k' + b.kind : 'h' + hp + '_' + b.ci); });
+    var bm = canvas(FW, 16), gbm = bm.g.createLinearGradient(0, 0, 0, 16); gbm.addColorStop(0, 'rgba(183,156,255,0)'); gbm.addColorStop(0.3, '#D9C9FF'); gbm.addColorStop(0.5, '#FFFFFF'); gbm.addColorStop(0.7, '#D9C9FF'); gbm.addColorStop(1, 'rgba(183,156,255,0)'); bm.g.fillStyle = gbm; bm.g.fillRect(0, 0, FW, 16); spr.beamH = bm.c;
+    var bv = canvas(16, FH), gbv = bv.g.createLinearGradient(0, 0, 16, 0); gbv.addColorStop(0, 'rgba(183,156,255,0)'); gbv.addColorStop(0.3, '#D9C9FF'); gbv.addColorStop(0.5, '#FFFFFF'); gbv.addColorStop(0.7, '#D9C9FF'); gbv.addColorStop(1, 'rgba(183,156,255,0)'); bv.g.fillStyle = gbv; bv.g.fillRect(0, 0, 16, FH); spr.beamV = bv.c;
     [BB.BALL_R, BB.BIG_R].forEach(function (r, i) { var s3 = canvas(2 * r + 4, 2 * r + 4); ballArt(s3.g, r, i === 1); spr[i ? 'fire' : 'ball'] = s3.c; });
     var c1 = canvas(110, 66); cloudArt(c1.g, 110, 50); spr.cloud = c1.c;
     [['trail', '#ffffff'], ['trailF', '#FFB36B']].forEach(function (t) { var s4 = canvas(20, 20), g4 = s4.g, gr4 = g4.createRadialGradient(10, 10, 1, 10, 10, 10); gr4.addColorStop(0, t[1]); gr4.addColorStop(0.6, t[1]); gr4.addColorStop(1, 'rgba(255,255,255,0)'); g4.fillStyle = gr4; g4.fillRect(0, 0, 20, 20); spr[t[0]] = s4.c; });
@@ -1388,11 +1420,11 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   /* ---------- couche statique : décor + briques au repos ---------- */
   function bSpr(key) {
-    var s = spr[key]; if (s) return s; var c = canvas(BRW + SM, BRH + SM);
+    var s = spr[key]; if (s) return s; var c = canvas(BRW + SM, BRH + SMY);
     if (key.charAt(0) === 'k') { var k = +key.slice(1); brickArt(c.g, BRW, BRH, KCOL[k], 1, k); } else { var p = key.slice(1).split('_'); brickArt(c.g, BRW, BRH, COL[+p[1]], +p[0], 0); }
     return (spr[key] = c.c);
   }
-  function bKey(b) { return b.kind ? 'k' + b.kind : 'h' + Math.max(1, Math.min(BB.HMAX, b.hp)) + '_' + (b.r % COL.length); }
+  function bKey(b) { return b.kind ? 'k' + b.kind : 'h' + Math.max(1, Math.min(BB.HMAX, b.hp)) + '_' + b.ci; }
   function devRect(x, y, w, h) {
     var x0 = Math.max(0, Math.floor((OX + x * K) * DPR) - 1), y0 = Math.max(0, Math.floor((OY + y * K) * DPR) - 1),
       x1 = Math.min(cv.width, Math.ceil((OX + (x + w) * K) * DPR) + 1), y1 = Math.min(cv.height, Math.ceil((OY + (y + h) * K) * DPR) + 1);
@@ -1400,48 +1432,48 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   function bladesInto(g) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(baseC, 0, 0); g.setTransform(DPR * K, 0, 0, DPR * K, DPR * OX, DPR * OY); mills.forEach(function (m) { stampBlade(g, m); }); }
   /* brique modifiée (touchée, cassée, fin d'animation) : sa zone sera reprise du décor puis la brique reposée à l'image suivante */
-  function repaint(b) { REP.push(b.x - 1, b.y - 1, BRW + SM + 2, BRH + SM + 2); }
+  function repaint(b) { stampCell(b); REP.push(b.x + 1, b.y + 1, BRW + SM - 2, BRH + SMY - 2); }
+  /* couche statique = décor + briques au repos, tenue à jour case par case (une case = une brique, sans recouvrement) */
+  function stampCell(b) {
+    if (!TM) return; var g = statC.getContext('2d'), x0 = EX[2 * b.c - KX0], x1 = EX[2 * b.c + 2 - KX0], y0 = EY[b.r - KY0], y1 = EY[b.r + 1 - KY0]; if (x1 <= x0 || y1 <= y0) return;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(decoC, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    if (b.alive && !anim[b.id]) { var sp = bSpr(bKey(b)), w = Math.min(sp.width, x1 - x0), h = Math.min(sp.height, y1 - y0); g.drawImage(sp, 0, 0, w, h, x0, y0, w, h); }
+  }
+  function rebuildStat() {
+    var g = statC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(decoC, 0, 0);
+    if (G && TM) G.bricks.forEach(function (b) { if (b.alive && !anim[b.id]) stampCell(b); });
+  }
   function mk(x, y, w, h) { NEXT.push(x, y, w, h); }
-  /* les rectangles salis sont fusionnés sur une grille de tuiles de 32 px : une seule copie par suite de tuiles sur une ligne */
-  var TS = 32, TM = null, TW = 0, TH = 0;
+  /* les rectangles salis sont fusionnés sur une grille de tuiles calée sur les briques (une brique = 2 x 2 tuiles) :
+     une seule copie du décor par suite de tuiles sur une ligne, et chaque brique est reposée seulement dans ses tuiles recopiées
+     (aucun pixel dessiné deux fois, même avec un mur de 56 briques) */
+  var GX0 = BB.X0 + 2, GY0 = BB.Y0, TWU = BB.CW / 2, THU = BB.RP, KX0 = 0, KY0 = 0, TW = 0, TH = 0, TM = null, EX = [], EY = [];
+  function grid() {
+    KX0 = Math.floor((-OX / K - GX0) / TWU) - 1; KY0 = Math.floor((-OY / K - GY0) / THU) - 1;
+    TW = Math.ceil((FW + OX / K - GX0) / TWU) + 2 - KX0; TH = Math.ceil((FH + OY / K - GY0) / THU) + 2 - KY0; TM = new Uint8Array(TW * TH);
+    EX = []; EY = [];
+    for (var i = 0; i <= TW; i++) EX.push(Math.max(0, Math.min(cv.width, Math.round((OX + (GX0 + (i + KX0) * TWU) * K) * DPR))));
+    for (var j = 0; j <= TH; j++) EY.push(Math.max(0, Math.min(cv.height, Math.round((OY + (GY0 + (j + KY0) * THU) * K) * DPR))));
+  }
   function markRects(list) {
     for (var i = 0; i < list.length; i += 4) {
-      var r = devRect(list[i], list[i + 1], list[i + 2], list[i + 3]); if (!r) continue;
-      var c0 = (r[0] / TS) | 0, c1 = Math.min(TW - 1, ((r[0] + r[2] - 1) / TS) | 0), r0 = (r[1] / TS) | 0, r1 = Math.min(TH - 1, ((r[1] + r[3] - 1) / TS) | 0);
+      var c0 = Math.max(0, Math.floor((list[i] - GX0) / TWU) - KX0), c1 = Math.min(TW - 1, Math.floor((list[i] + list[i + 2] - GX0) / TWU) - KX0),
+        r0 = Math.max(0, Math.floor((list[i + 1] - GY0) / THU) - KY0), r1 = Math.min(TH - 1, Math.floor((list[i + 1] + list[i + 3] - GY0) / THU) - KY0);
       for (var y = r0; y <= r1; y++) for (var x = c0; x <= c1; x++) TM[y * TW + x] = 1;
     }
   }
-  /* une brique dont une tuile est recopiée est reposée en entier : on étend d'abord la recopie à toutes ses tuiles
-     (jamais deux fois au même pixel, l'ombre ne fonce pas) */
-  var touched = [];
-  function bTiles(b) { var sp = bSpr(bKey(b)), bx = Math.round((OX + b.x * K) * DPR), by = Math.round((OY + b.y * K) * DPR); return [(bx / TS) | 0, Math.min(TW - 1, ((bx + sp.width - 1) / TS) | 0), (by / TS) | 0, Math.min(TH - 1, ((by + sp.height - 1) / TS) | 0)]; }
-  function expandBricks() {
-    touched.length = 0;
-    for (var pass = 0, grew = true; grew && pass < 6; pass++) {
-      grew = false;
-      for (var j = 0; j < G.bricks.length; j++) {
-        var b = G.bricks[j]; if (!b.alive || anim[b.id] || touched.indexOf(b) >= 0) continue; var t = bTiles(b), hit = false, x, y;
-        for (y = t[2]; y <= t[3] && !hit; y++) for (x = t[0]; x <= t[1]; x++) if (TM[y * TW + x]) { hit = true; break; }
-        if (!hit) continue; touched.push(b); grew = true;
-        for (y = t[2]; y <= t[3]; y++) for (x = t[0]; x <= t[1]; x++) TM[y * TW + x] = 1;
-      }
-    }
-  }
+  function brickAt(c, r) { if (c < 0 || r < 0 || c >= BB.COLS || r >= 8) return null; var b = G.grid[r * BB.COLS + c]; return b && b.alive && !anim[b.id] ? b : null; }
   function restoreTiles() {
     for (var y = 0; y < TH; y++) for (var x = 0; x < TW; x++) {
       if (!TM[y * TW + x]) continue; var x0 = x; while (x < TW && TM[y * TW + x]) { TM[y * TW + x] = 0; x++; }
-      var px = x0 * TS, py = y * TS, pw = Math.min(cv.width, x * TS) - px, ph = Math.min(cv.height, py + TS) - py;
-      cx.drawImage(decoC, px, py, pw, ph, px, py, pw, ph);
+      var px = EX[x0], py = EY[y], pw = EX[x] - px, ph = EY[y + 1] - py; if (pw <= 0 || ph <= 0) continue;
+      cx.drawImage(statC, px, py, pw, ph, px, py, pw, ph);
     }
   }
   function drawStatic(all) {
-    cx.setTransform(1, 0, 0, 1, 0, 0);
-    TW = Math.ceil(cv.width / TS); TH = Math.ceil(cv.height / TS); if (!TM || TM.length !== TW * TH) TM = new Uint8Array(TW * TH);
-    if (all) { cx.drawImage(decoC, 0, 0); G.bricks.forEach(function (b) { if (b.alive && !anim[b.id]) cx.drawImage(bSpr(bKey(b)), Math.round((OX + b.x * K) * DPR), Math.round((OY + b.y * K) * DPR)); }); }
-    else {
-      markRects(PREV); markRects(REP); expandBricks(); restoreTiles();
-      for (var i = 0; i < touched.length; i++) { var b = touched[i]; cx.drawImage(bSpr(bKey(b)), Math.round((OX + b.x * K) * DPR), Math.round((OY + b.y * K) * DPR)); }
-    }
+    cx.setTransform(1, 0, 0, 1, 0, 0); if (!TM) grid();
+    if (all) { cx.drawImage(statC, 0, 0); TM.fill(0); }
+    else { markRects(PREV); markRects(REP); restoreTiles(); }
     REP = [];
   }
   function scr(x, y) { return { x: rectL + OX + x * K, y: rectT + OY + y * K }; }
@@ -1478,6 +1510,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       else if (e.t === 'wall') { if (now - wallT > 90) { wallT = now; ZVK.sfx('tap', { vol: 0.25, pitch: 1.3 }); } }
       else if (e.t === 'hit') { setAnim(b, now); ZVK.sfx('card_place', { vol: 0.6, pitch: 0.9 + b.hp * 0.08 }); burst(b, bCol(b), 4, 0.6); }
       else if (e.t === 'break') onBreak(b, now);
+      else if (e.t === 'laser') { beams.push({ h: e.dir === 'h', r: e.r, c: e.c, t0: now }); ZVK.sfx('unlock', { pitch: 1.5 }); ZVK.sfx('whoosh', { pitch: 1.6, vol: 0.6 }); ZVK.haptic('heavy'); shake(5); }
       else if (e.t === 'bomb') { var pb = scr(e.x, e.y); rings.push({ x: e.x, y: e.y, t0: now, c: '#FFD670', r: 70, ms: 420 }); ZVK.sfx('combo', { pitch: 0.7 }); ZVK.haptic('heavy'); shake(9); J.flash('#FFF3C4', 0.35); J.combo(J.word(4), { x: pb.x, y: pb.y, color: '#FFD670', stroke: 5, strokeColor: INK, size: 44, ms: 900 }); }
       else if (e.t === 'multi') { var pm = scr(e.x, Math.min(e.y, 420)); ZVK.sfx('unlock'); ZVK.haptic('medium'); J.combo(tr('multi'), { x: pm.x, y: pm.y, color: '#70D6FF', stroke: 5, strokeColor: INK, size: 36, ms: 1000 }); }
       else if (e.t === 'wide') { var pw = scr(e.x, PAD_Y - 60); ZVK.sfx('unlock', { pitch: 1.15 }); ZVK.haptic('medium'); J.combo(tr('wide'), { x: pw.x, y: pw.y, color: '#9EF01A', stroke: 5, strokeColor: INK, size: 32, ms: 1000 }); rings.push({ x: G.pad.x, y: PAD_Y, t0: now, c: '#9EF01A', r: 60, ms: 380 }); hud(); }
@@ -1493,20 +1526,21 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       else if (e.t === 'won') win(now);
     }
   }
-  function shake(n) { var t = performance.now(); if (t - shakeT < 250) return; shakeT = t; J.shake(n); }
+  function shake(n) { var t = performance.now(); if (t - shakeT < 600) return; shakeT = t; J.shake(n); }
   function onBreak(b, now) {
     chain++; delete anim[b.id]; repaint(b); lastBrick = b;
     var col = bCol(b), pts = 10 + 20 * b.max, cxm = b.x + BRW / 2, cym = b.y + BRH / 2;
     burst(b, col, G.balls.length > 3 ? 6 : 9 + Math.min(6, chain), 1 + Math.min(0.6, chain * 0.08));
-    ghosts.push({ b: b, k: bKey(b), t0: now });
-    rings.push({ x: cxm, y: cym, t0: now, c: '#ffffff', r: 30, ms: 320 });
+    var busy = G.balls.length > 4;
+    if (!busy) ghosts.push({ b: b, k: bKey(b), t0: now });
+    if (G.balls.length <= 4) rings.push({ x: cxm, y: cym, t0: now, c: '#ffffff', r: 30, ms: 320 });
     J.sound('pop', chain); ZVK.haptic(chain >= 4 ? 'medium' : 'light');
-    float('+' + pts, cxm, cym, chain >= 3 ? '#FFD670' : '#ffffff', 15 + Math.min(9, chain * 1.5), 750);
+    if (!busy || chain % 4 === 0) float('+' + pts, cxm, cym, chain >= 3 ? '#FFD670' : '#ffffff', 15 + Math.min(9, chain * 1.5), 750);
     var p = scr(cxm, cym + 30);
-    if ((chain === 3 || chain === 5 || chain === 8 || (chain > 8 && chain % 4 === 0)) && now - comboT > 160) { comboT = now; J.combo((chain >= 5 ? J.word(Math.min(6, chain - 1)) + ' ' : '') + tr('combo', chain), { x: p.x, y: p.y, color: chain >= 6 ? '#FF8FAB' : '#FFD670', stroke: 5, strokeColor: INK, size: Math.min(50, 28 + chain * 3), ms: 900 }); }
+    if ((chain === 3 || chain === 5 || chain === 8 || (chain > 8 && chain % 4 === 0)) && now - comboT > 650) { comboT = now; J.combo((chain >= 5 ? J.word(Math.min(6, chain - 1)) + ' ' : '') + tr('combo', chain), { x: p.x, y: p.y, color: chain >= 6 ? '#FF8FAB' : '#FFD670', stroke: 5, strokeColor: INK, size: Math.min(50, 28 + chain * 3), ms: 900 }); }
     else if (!firstBreak && L.n <= 3) J.combo(J.word(3), { x: p.x, y: p.y, color: '#FFD670', stroke: 5, strokeColor: INK, size: 38, ms: 900 });
     firstBreak = true;
-    if (chain >= 5) shake(Math.min(8, 1 + chain * 0.7));
+    if (chain === 8 || chain === 16) shake(Math.min(8, 2 + chain * 0.4));
     if (b.kind) ZVK.sfx('star', { pitch: 1.2 });
     hudDirty = true;
   }
@@ -1609,7 +1643,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   var spinning = false;
   function spinMills(dt) {
     var W = G.wind, sp = W.st === 'blow' ? 9 : W.st === 'warn' ? 3 : 0;
-    if (!sp) { if (spinning) { spinning = false; bladesInto(decoC.getContext('2d')); mills.forEach(function (m) { var R = 32 * m.s * 1.45; REP.push(m.x - R, m.y - R, 2 * R, 2 * R); }); } return; }
+    if (!sp) { if (spinning) { spinning = false; bladesInto(decoC.getContext('2d')); mills.forEach(function (m) { var R = 32 * m.s * 1.45, r = devRect(m.x - R, m.y - R, 2 * R, 2 * R); if (r) { var g = statC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(decoC, r[0], r[1], r[2], r[3], r[0], r[1], r[2], r[3]); } }); mills.forEach(function (m) { var R = 32 * m.s * 1.45; REP.push(m.x - R, m.y - R, 2 * R, 2 * R); }); } return; }
     spinning = true;
     mills.forEach(function (m) {
       m.a += sp * dt * (W.dir || 1); var R = 32 * m.s * 1.45, r = devRect(m.x - R, m.y - R, 2 * R, 2 * R); if (!r) return;
@@ -1620,19 +1654,19 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   /* bas de l'écran : vies restantes et jauge de la balle de feu */
   function drawFoot() {
     for (var lv = 0; lv < G.lives; lv++) bl(spr.ball, 8 + lv * 19, FH - 24);
-    mk(4, FH - 28, 66, 26);
+    mk(4, FH - 28, 90, 26);
     if (G.bigT > 0) { cx.fillStyle = '#fff'; rr(cx, FW - 76, FH - 20, 66, 9, 4.5); cx.fill(); cx.fillStyle = '#FF9F5A'; rr(cx, FW - 76, FH - 20, 66 * Math.min(1, G.bigT / FIRES), 9, 4.5); cx.fill(); cx.strokeStyle = INK; cx.lineWidth = 1.6; rr(cx, FW - 76, FH - 20, 66, 9, 4.5); cx.stroke(); mk(FW - 80, FH - 24, 74, 17); }
   }
   function drawBall(b, r, bs, now, ts) {
     var t = b.tr; if (!b.stuck) { t.push(b.x, b.y); if (t.length > 16) t.splice(0, 2); } else t.length = 0;
     var x0 = b.x, x1 = b.x, y0 = b.y, y1 = b.y, sz = bs.wu, n = t.length / 2;
-    for (var j = G.balls.length > 3 ? Math.max(0, t.length - 10) : 0; j < t.length - 2; j += 4) {
+    for (var j = G.balls.length > 2 ? t.length : G.balls.length > 1 ? Math.max(0, t.length - 10) : 0; j < t.length - 2; j += 4) {
       var k = (j / 2 + 1) / n; bl(ts, t[j] - sz / 2, t[j + 1] - sz / 2, 0.75 * k);
       if (t[j] < x0) x0 = t[j]; if (t[j] > x1) x1 = t[j]; if (t[j + 1] < y0) y0 = t[j + 1]; if (t[j + 1] > y1) y1 = t[j + 1];
     }
     bl(bs, b.x - sz / 2, b.y - sz / 2);
     mk(x0 - sz, y0 - sz, x1 - x0 + 2 * sz, y1 - y0 + 2 * sz);
-    if (b.stuck) {
+    if (b.stuck && !b.off) {
       /* visée : pointillés dans la direction du service */
       var a = G.aim, dx = Math.sin(a), dy = -Math.cos(a);
       for (var d = 1; d <= 7; d++) { var px = b.x + dx * (r + 14 * d), py = b.y + dy * (r + 14 * d); bl(spr.dot, px - 5, py - 5, (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now / 140 - d * 0.8))) * (1 - d / 9)); mk(px - 7, py - 7, 14, 14); }
@@ -1674,6 +1708,13 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       cx.globalAlpha = 1 - k; cx.drawImage(sp2, gb.x + BRW / 2 - BRW / 2 * sc, gb.y + BRH / 2 - BRH / 2 * sc, sp2.wu * sc, sp2.hu * sc); cx.globalAlpha = 1;
       mk(gb.x - BRW * 0.25, gb.y - BRH * 0.25, BRW * 1.5 + SM, BRH * 1.5 + SM); return true;
     });
+    /* rayon laser : traverse toute la rangée ou la colonne, s'élargit puis s'éteint */
+    beams = beams.filter(function (q) {
+      var k = (now - q.t0) / 450; if (k >= 1) return false; var a = k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88, th = 16 + 34 * Math.sin(Math.min(1, k * 2.5) * Math.PI / 2);
+      if (q.h) { var yy = BB.Y0 + q.r * BB.RP + BRH / 2; cx.globalAlpha = a; cx.drawImage(spr.beamH, -OX / K, yy - th / 2, FW + 2 * OX / K, th); cx.drawImage(spr.beamH, -OX / K, yy - th / 5, FW + 2 * OX / K, th / 2.5); cx.globalAlpha = 1; mk(-OX / K, yy - 28, FW + 2 * OX / K, 56); }
+      else { var xx = BB.X0 + 2 + q.c * BB.CW + BRW / 2; cx.globalAlpha = a; cx.drawImage(spr.beamV, xx - th / 2, 0, th, FH); cx.drawImage(spr.beamV, xx - th / 5, 0, th / 2.5, FH); cx.globalAlpha = 1; mk(xx - 28, 0, 56, FH); }
+      return true;
+    });
     drawWind(now, t);
     G.caps.forEach(function (c) {
       var cs = c.k === 'coin' ? spr.cap_coin : spr.cap_wide, bob = Math.sin(now / 120 + c.x) * 2.5;
@@ -1684,11 +1725,12 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     var ts = G.bigT > 0 ? spr.trailF : spr.trail;
     for (i = 0; i < G.balls.length; i++) drawBall(G.balls[i], rad, bs, now, ts);
     rings = rings.filter(function (q) { var k = (now - q.t0) / (q.ms || 320); if (k >= 1) return false; var rr2 = 6 + q.r * k; cx.globalAlpha = 1 - k; cx.strokeStyle = q.c; cx.lineWidth = 4 * (1 - k) + 0.5; cx.beginPath(); cx.arc(q.x, q.y, rr2, 0, 7); cx.stroke(); cx.globalAlpha = 1; mk(q.x - rr2 - 4, q.y - rr2 - 4, 2 * rr2 + 8, 2 * rr2 + 8); return true; });
+    var lite = G.balls.length > 3;
     shards = shards.filter(function (h) {
       h.life -= fdt; if (h.life <= 0) return false; h.vy += 560 * fdt; h.vx *= 0.985; h.x += h.vx * fdt; h.y += h.vy * fdt; h.r += h.vr * fdt;
       cx.globalAlpha = Math.min(1, h.life * 2.5);
       if (h.d) { cx.fillStyle = h.c; cx.beginPath(); cx.arc(h.x, h.y, h.s / 2, 0, 7); cx.fill(); }
-      else { var fw = h.s * (0.25 + 0.75 * Math.abs(Math.cos(h.r))), fh = h.s * 0.7; cx.fillStyle = INK; cx.fillRect(h.x - fw / 2 - 1, h.y - fh / 2 - 1, fw + 2, fh + 2); cx.fillStyle = h.c; cx.fillRect(h.x - fw / 2, h.y - fh / 2, fw, fh); }
+      else { var fw = h.s * (0.25 + 0.75 * Math.abs(Math.cos(h.r))), fh = h.s * 0.7; if (!lite) { cx.fillStyle = INK; cx.fillRect(h.x - fw / 2 - 1, h.y - fh / 2 - 1, fw + 2, fh + 2); } cx.fillStyle = h.c; cx.fillRect(h.x - fw / 2, h.y - fh / 2, fw, fh); }
       mk(h.x - h.s - 2, h.y - h.s - 2, 2 * h.s + 4, 2 * h.s + 4); return true;
     });
     cx.globalAlpha = 1;
@@ -1705,8 +1747,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   function hud() {
     if (!G) return;
     var lv = $('lvl'), txt = tr('level', L.n); if (lv.textContent !== txt) { lv.textContent = txt; fitTitle(lv); }
-    $('coins').textContent = SAVE.coins;
-    $('prog').firstChild.style.transform = 'scaleX(' + (1 - G.left / G.bricks.length).toFixed(3) + ')';
+    var ct = String(SAVE.coins), pt = 'scaleX(' + (1 - G.left / G.bricks.length).toFixed(2) + ')';
+    if ($('coins').textContent !== ct) $('coins').textContent = ct;
+    if (hud.pt !== pt) { hud.pt = pt; $('prog').firstChild.style.transform = pt; }
     var key = SAVE.coins + '|' + JSON.stringify(SAVE.inv) + '|' + (G.bigT > 0) + '|' + (G.pad.wideT > 0) + '|' + ZVADS.ok();
     if (key === hudK) return; hudK = key;
     BK.forEach(function (k) {
@@ -1732,10 +1775,11 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   }
   BK.forEach(function (k) { $('b_' + k).onclick = function () { useBoost(k); }; });
   /* ---------- plus de vies : continuer avec 1 balle (vidéo, une fois par niveau) ou fin ---------- */
-  function nearTxt() { return G.left === 1 ? tr('near1') : tr('nearN', G.left); }
+  function isNear() { return G.left <= Math.max(8, Math.round(G.bricks.length * 0.25)); }
+  function nearTxt() { return G.left === 1 ? tr('near1') : isNear() ? tr('nearN', G.left) : tr('nLeft', G.left); }
   function outOfBalls() {
     if (state !== 'wait') return;
-    if (!contUsed && ZVADS.ok()) { state = 'cont'; $('contT').textContent = tr('outBalls'); $('contNear').textContent = G.left <= 5 ? nearTxt() : ''; $('contY').innerHTML = '<img src="' + ICON.video + '" alt="">'; $('contY').appendChild(D.createTextNode(tr('contVid'))); $('contN').textContent = tr('noThanks'); showOver('cont'); return; }
+    if (!contUsed && ZVADS.ok()) { state = 'cont'; $('contT').textContent = tr('outBalls'); $('contNear').textContent = nearTxt(); $('contY').innerHTML = '<img src="' + ICON.video + '" alt="">'; $('contY').appendChild(D.createTextNode(tr('contVid'))); $('contN').textContent = tr('noThanks'); showOver('cont'); return; }
     lose();
   }
   $('contY').onclick = function () {
@@ -1769,8 +1813,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     $('endT').textContent = won ? tr('win') : tr('outBalls');
     var st = $('endS'); st.innerHTML = won ? [0, 1, 2].map(function (i) { return '<img class="' + (i === 1 ? 'mid' : '') + '" src="' + ICON.starOff + '" alt="">'; }).join('') : ''; st.hidden = !won;
     var best = $('endBest'); best.textContent = newBest ? tr('newBest') : tr('best', SAVE.best[L.n] | 0); best.classList.toggle('new', !!newBest); best.hidden = !won;
-    var near = $('endNear'), bar = $('endBar'), nearOn = !won && G.left <= 5; near.hidden = !nearOn; bar.hidden = won;
-    if (nearOn) near.textContent = nearTxt();
+    var near = $('endNear'), bar = $('endBar'); near.hidden = won; bar.hidden = won;
+    if (!won) { near.textContent = nearTxt(); near.classList.toggle('close', isNear()); }
+    $('endT').classList.toggle('lose', !won);
     bar.firstChild.style.width = '0%';
     $('endG').hidden = !gain; $('endGn').textContent = '+0'; $('endGt').textContent = tr('total', SAVE.coins - gain);
     var gf = $('endGift'); gf.hidden = !gift; if (gift) { $('endGiftI').src = ICON[gift]; $('endGiftT').textContent = tr('gift', tr(gift + 'B') + ' ×1'); }
@@ -1855,7 +1900,8 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       handle(now); lastSlow(); adapt(dt); if (hudDirty) { hudDirty = false; hud(); }
     }
     var p1 = performance.now();
-    if (G && shown !== G.score) { shown += Math.max(1, Math.ceil((G.score - shown) * Math.min(1, dt * 8))); if (shown > G.score) shown = G.score; $('score').textContent = shown; }
+    /* score affiché qui défile, mis à jour 12 fois par seconde (moins de repeints du HUD) */
+    if (G && shown !== G.score && now - scoreT > 80) { scoreT = now; shown += Math.max(1, Math.ceil((G.score - shown) * 0.5)); if (shown > G.score) shown = G.score; $('score').textContent = shown; }
     if (G && !$('game').hidden && (state === 'play' || state === 'wait' || state === 'won' || full)) draw(now, dt);
     PROF.n++; PROF.sim += p1 - p0; PROF.draw += performance.now() - p1; PROF.rects += PREV.length / 4;
     requestAnimationFrame(loop);
@@ -1890,7 +1936,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     autoplay: function (on, kind) { auto = on ? (kind === 'human' ? BB.humanBot(L ? L.n : 1) : BB.perfectBot(L ? L.n : 1)) : null; return !!auto; },
     boost: function (k) { useBoost(k); return G ? { balls: G.balls.length, big: G.bigT > 0, wide: G.pad.wideT > 0 } : null; },
     bigBall: function () { if (SAVE.coins < PRICE.fire) SAVE.coins = PRICE.fire; SAVE.inv.fire = 0; useBoost('fire'); return G && G.bigT > 0; },
-    keep: function (n) { var k = 0; G.bricks.forEach(function (b) { if (b.alive && k++ >= n) { b.alive = false; G.left--; } }); G.bricks.forEach(function (b) { if (b.alive) b.hp = 1; }); full = true; hud(); return G.left; },
+    keep: function (n) { var k = 0; G.bricks.forEach(function (b) { if (b.alive && k++ >= n) { b.alive = false; G.left--; } }); G.bricks.forEach(function (b) { if (b.alive) b.hp = 1; }); rebuildStat(); full = true; hud(); return G.left; },
     prof: function (reset) { var r = { n: PROF.n, sim: +(PROF.sim / PROF.n).toFixed(2), draw: +(PROF.draw / PROF.n).toFixed(2), rects: Math.round(PROF.rects / PROF.n) }; if (reset) { PROF.n = PROF.sim = PROF.draw = PROF.rects = 0; } return r; },
     toScreen: scr, get scale() { return K; }, get dpr() { return DPR; }
   };

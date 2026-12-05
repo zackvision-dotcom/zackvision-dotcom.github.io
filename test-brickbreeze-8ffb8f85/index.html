@@ -98,9 +98,9 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
  #bar{order:2;flex-direction:column;width:auto;gap:22px;padding:0 16px;border-top:0;border-left:3px solid var(--ink);align-items:center}
  .bb{width:60px;height:60px}
 }
-@media (orientation:landscape) and (max-height:500px){#title{gap:6px;padding-top:calc(6px + env(safe-area-inset-top))}#logo{width:auto;max-width:46vw;max-height:34vh;margin-top:0}#logoTxt{margin-top:0;flex-direction:row;gap:12px}#logoTxt svg{width:auto;height:20vh}#logoTxt b{font-size:clamp(30px,9vh,52px)}#path{margin-top:0}#card{padding:6px 10px}#mini{width:105px;height:70px}#title #go{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:500px){#title{gap:4px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(var(--ban) + 8px)!important}#logo{width:auto;max-width:40vw;max-height:24vh;margin-top:0}#path{transform:scale(.8);margin:-6px 0}#logoTxt{margin-top:0;flex-direction:row;gap:12px}#logoTxt svg{width:auto;height:20vh}#logoTxt b{font-size:clamp(30px,9vh,52px)}#path{margin-top:0}#card{padding:6px 10px}#mini{width:105px;height:70px}#title #go{font-size:22px;padding:10px 40px;margin-bottom:calc(8px + env(safe-area-inset-bottom))}
  #end{flex-wrap:wrap;flex-direction:row;align-content:center;gap:6px 14px}#end>*{flex-basis:100%}#end>.btn{flex-basis:auto}#endCard{flex-direction:row;flex-wrap:wrap;justify-content:center;flex-basis:auto!important;width:auto;max-width:86vw;padding:6px 14px;gap:4px 14px}#endT{padding:2px 18px 6px}#endScore{font-size:38px}.ov h1{font-size:28px}#endS img{width:46px;height:46px}#endS img.mid{width:56px;height:56px;margin-top:-6px}#endGn{font-size:28px}.ov{gap:6px}#hud{gap:8px}}
-@media (max-width:360px){#card{gap:8px}#cardInv{gap:3px}#cardInv img{width:28px;height:28px}#cardInv span{font-size:13px}#mini{width:31vw!important;height:21vw!important;flex-shrink:0}#cardR{flex:1}}</style></head><body>
+@media (max-width:360px){#card{gap:8px}#cardInv{gap:3px}#cardInv img{width:28px;height:28px}#cardInv span{font-size:13px}#mini{width:31vw!important;height:21vw!important;flex-shrink:0}#cardR{flex:1}}@media (orientation:landscape) and (max-height:340px){#card{display:none}}</style></head><body>
 <div id="game">
  <div id="hud"><div class="pill" id="scoreP"><img id="i_star" alt=""><span id="score">0</span></div><div id="mid"><div id="lvl"></div><div id="prog"><i></i></div></div>
   <div class="pill"><img id="i_coin" alt=""><span id="coins">0</span></div><button class="ib" id="b_pause" aria-label="Pause"></button></div>
@@ -1368,8 +1368,8 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     spr = {};
     /* briques : seulement les combinaisons couleur x points de vie présentes dans le niveau (les autres à la demande) */
     if (G) G.bricks.forEach(function (b) { for (var hp = 1; hp <= b.hp; hp++) bSpr(b.kind ? 'k' + b.kind : 'h' + hp + '_' + b.ci); });
-    var bm = canvas(FW, 16), gbm = bm.g.createLinearGradient(0, 0, 0, 16); gbm.addColorStop(0, 'rgba(183,156,255,0)'); gbm.addColorStop(0.3, '#D9C9FF'); gbm.addColorStop(0.5, '#FFFFFF'); gbm.addColorStop(0.7, '#D9C9FF'); gbm.addColorStop(1, 'rgba(183,156,255,0)'); bm.g.fillStyle = gbm; bm.g.fillRect(0, 0, FW, 16); spr.beamH = bm.c;
-    var bv = canvas(16, FH), gbv = bv.g.createLinearGradient(0, 0, 16, 0); gbv.addColorStop(0, 'rgba(183,156,255,0)'); gbv.addColorStop(0.3, '#D9C9FF'); gbv.addColorStop(0.5, '#FFFFFF'); gbv.addColorStop(0.7, '#D9C9FF'); gbv.addColorStop(1, 'rgba(183,156,255,0)'); bv.g.fillStyle = gbv; bv.g.fillRect(0, 0, 16, FH); spr.beamV = bv.c;
+    var bm = canvas(FW, 16), gbm = bm.g.createLinearGradient(0, 0, 0, 16); gbm.addColorStop(0, 'rgba(255,40,40,0)'); gbm.addColorStop(0.2, 'rgba(255,45,45,0.9)'); gbm.addColorStop(0.38, '#FF9C8A'); gbm.addColorStop(0.47, '#FFFFFF'); gbm.addColorStop(0.53, '#FFFFFF'); gbm.addColorStop(0.62, '#FF9C8A'); gbm.addColorStop(0.8, 'rgba(255,45,45,0.9)'); gbm.addColorStop(1, 'rgba(255,40,40,0)'); bm.g.fillStyle = gbm; bm.g.fillRect(0, 0, FW, 16); spr.beamH = bm.c;
+    var bv = canvas(16, FH), gbv = bv.g.createLinearGradient(0, 0, 16, 0); gbv.addColorStop(0, 'rgba(255,40,40,0)'); gbv.addColorStop(0.2, 'rgba(255,45,45,0.9)'); gbv.addColorStop(0.38, '#FF9C8A'); gbv.addColorStop(0.47, '#FFFFFF'); gbv.addColorStop(0.53, '#FFFFFF'); gbv.addColorStop(0.62, '#FF9C8A'); gbv.addColorStop(0.8, 'rgba(255,45,45,0.9)'); gbv.addColorStop(1, 'rgba(255,40,40,0)'); bv.g.fillStyle = gbv; bv.g.fillRect(0, 0, 16, FH); spr.beamV = bv.c;
     [BB.BALL_R, BB.BIG_R].forEach(function (r, i) { var s3 = canvas(2 * r + 4, 2 * r + 4); ballArt(s3.g, r, i === 1); spr[i ? 'fire' : 'ball'] = s3.c; });
     var c1 = canvas(110, 66); cloudArt(c1.g, 110, 50); spr.cloud = c1.c;
     [['trail', '#ffffff'], ['trailF', '#FFB36B']].forEach(function (t) { var s4 = canvas(20, 20), g4 = s4.g, gr4 = g4.createRadialGradient(10, 10, 1, 10, 10, 10); gr4.addColorStop(0, t[1]); gr4.addColorStop(0.6, t[1]); gr4.addColorStop(1, 'rgba(255,255,255,0)'); g4.fillStyle = gr4; g4.fillRect(0, 0, 20, 20); spr[t[0]] = s4.c; });
@@ -1708,13 +1708,6 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       cx.globalAlpha = 1 - k; cx.drawImage(sp2, gb.x + BRW / 2 - BRW / 2 * sc, gb.y + BRH / 2 - BRH / 2 * sc, sp2.wu * sc, sp2.hu * sc); cx.globalAlpha = 1;
       mk(gb.x - BRW * 0.25, gb.y - BRH * 0.25, BRW * 1.5 + SM, BRH * 1.5 + SM); return true;
     });
-    /* rayon laser : traverse toute la rangée ou la colonne, s'élargit puis s'éteint */
-    beams = beams.filter(function (q) {
-      var k = (now - q.t0) / 450; if (k >= 1) return false; var a = k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88, th = 16 + 34 * Math.sin(Math.min(1, k * 2.5) * Math.PI / 2);
-      if (q.h) { var yy = BB.Y0 + q.r * BB.RP + BRH / 2; cx.globalAlpha = a; cx.drawImage(spr.beamH, -OX / K, yy - th / 2, FW + 2 * OX / K, th); cx.drawImage(spr.beamH, -OX / K, yy - th / 5, FW + 2 * OX / K, th / 2.5); cx.globalAlpha = 1; mk(-OX / K, yy - 28, FW + 2 * OX / K, 56); }
-      else { var xx = BB.X0 + 2 + q.c * BB.CW + BRW / 2; cx.globalAlpha = a; cx.drawImage(spr.beamV, xx - th / 2, 0, th, FH); cx.drawImage(spr.beamV, xx - th / 5, 0, th / 2.5, FH); cx.globalAlpha = 1; mk(xx - 28, 0, 56, FH); }
-      return true;
-    });
     drawWind(now, t);
     G.caps.forEach(function (c) {
       var cs = c.k === 'coin' ? spr.cap_coin : spr.cap_wide, bob = Math.sin(now / 120 + c.x) * 2.5;
@@ -1739,6 +1732,13 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       var k = (now - f.t0) / f.ms; if (k >= 1) return false; var sp = f.sp, y = f.y - k * 26, a = k > 0.7 ? (1 - k) / 0.3 : 1;
       if (k < 0.18) { var sc = 0.5 + easeOutBack(k / 0.18) * 0.5; cx.drawImage(sp, f.x - sp.wu * sc / 2, y - sp.hu * sc / 2, sp.wu * sc, sp.hu * sc); } else bl(sp, f.x - sp.wu / 2, y - sp.hu / 2, a);
       mk(f.x - sp.wu * 0.7, y - sp.hu * 0.7, sp.wu * 1.4, sp.hu * 1.4); return true;
+    });
+    /* rayon laser : traverse toute la rangée ou la colonne, s'élargit puis s'éteint ; dessiné après les textes de score, rouge-blanc, cœur blanc 2 px, éclair ~100 ms, durée ~280 ms (Expert 05/12) */
+    beams = beams.filter(function (q) {
+      var k = (now - q.t0) / 280; if (k >= 1) return false; var a = k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88, th = 16 + 34 * Math.sin(Math.min(1, k * 2.5) * Math.PI / 2);
+      if (q.h) { var yy = BB.Y0 + q.r * BB.RP + BRH / 2; cx.globalAlpha = a; cx.drawImage(spr.beamH, -OX / K, yy - th / 2, FW + 2 * OX / K, th); cx.drawImage(spr.beamH, -OX / K, yy - th / 5, FW + 2 * OX / K, th / 2.5); cx.fillStyle = '#FFFFFF'; cx.globalAlpha = a; cx.fillRect(-OX / K, yy - 1, FW + 2 * OX / K, 2); if (k < 0.36) { cx.globalAlpha = 1 - k / 0.36; cx.fillRect(-OX / K, yy - th * 0.12, FW + 2 * OX / K, th * 0.24); } cx.globalAlpha = 1; mk(-OX / K, yy - 28, FW + 2 * OX / K, 56); }
+      else { var xx = BB.X0 + 2 + q.c * BB.CW + BRW / 2; cx.globalAlpha = a; cx.drawImage(spr.beamV, xx - th / 2, 0, th, FH); cx.drawImage(spr.beamV, xx - th / 5, 0, th / 2.5, FH); cx.fillStyle = '#FFFFFF'; cx.globalAlpha = a; cx.fillRect(xx - 1, 0, 2, FH); if (k < 0.36) { cx.globalAlpha = 1 - k / 0.36; cx.fillRect(xx - th * 0.12, 0, th * 0.24, FH); } cx.globalAlpha = 1; mk(xx - 28, 0, 56, FH); }
+      return true;
     });
     PREV = NEXT;
   }

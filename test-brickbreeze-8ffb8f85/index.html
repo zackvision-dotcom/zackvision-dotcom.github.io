@@ -958,12 +958,12 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   var SIL = {
     heart: { pal: [0, 2, 3], rows: ['dxb.dxb', 'xoxxxox', 'xxxxxxx', 'xxxxxxx', 'pxxxxxq', '.pxxxq.', '..pxq..'] },
     flower: { pal: [0, 2, 3], rows: ['..dxb..', 'dxxoxxb', 'xxoooxx', 'pxxoxxq', '.pxxxq.', '...g...', 'dgbgdgb', 'ggggggg'] },
-    mill: { pal: [4, 2, 0], rows: ['xp.x.qx', '.xpxqx.', '..xox..', '.qxxxp.', 'q.dxb.p', '.dxoxb.', '.xxgxx.', 'ssxgxss'] },
+    mushroom2: { pal: [4, 2, 2], rows: ['.dxxxb.', 'dxoxoxb', 'xxxxxxx', 'pxxxxxq', '..ggg..', '..ggg..', '.dgggb.', 'sssssss'] },
     invader: { pal: [3, 2, 3], rows: ['.p...q.', '.dx.xb.', 'xxxxxxx', 'xx.x.xx', 'xxxxxxx', 'x.xxx.x', 'x.q.p.x', 'sbsssds'] },
-    star: { pal: [2, 1, 3], rows: ['o..x..o', '..dxb..', 'qxxxxxp', '.pxoxq.', '.xxxxx.', '.dxxxb.', 'dxp.qxb', 'xpsssqx'] },
+    drop: { pal: [4, 5, 0], rows: ['...x...', '..dxb..', '.dxxxb.', 'doxxxob', 'xxxxxxx', 'xxxxxxx', 'pxxxxxq', '.pxxxq.'] },
     mushroom: { pal: [0, 2, 2], rows: ['..dxb..', '.dxoxb.', 'doxxxob', 'xxxoxxx', 'pxxxxxq', '..ggg..', '..ggg..', '.dgggb.'] },
-    fish: { pal: [4, 2, 1], rows: ['o.dxb.o', '.dxxxb.', '.xoxox.', 'dxxxxxb', '.xxxxx.', '..pxq..', '.dgggb.', 'dgq.pgb'] },
-    cat: { pal: [1, 2, 0], rows: ['db...db', 'xxxxxxx', 'x.xxx.x', 'xxxgxxx', 'pxxxxxq', '.pxxxq.', '.xxxxx.', 'xxxoxxx'] },
+    balloon: { pal: [0, 2, 5], rows: ['.dxxxb.', 'dxxxxxb', 'xoxxxox', 'xxxxxxx', 'pxxxxxq', '.pxxxq.', '..pxq..', '...g...'] },
+    cat: { pal: [1, 3, 0], rows: ['db...db', 'xxxxxxx', 'xoxxxox', 'xxxgxxx', 'pxxxxxq', '.pxxxq.'] },
     rocket: { pal: [4, 2, 0], rows: ['o..x..o', '..dxb..', '.oxoxo.', 'o.xxx.o', '.dxoxb.', 'dxxxxxb', 'x.ggg.x', 'sspgqss'] },
     tree: { pal: [3, 0, 1], rows: ['o..x..o', 'o.dxb.o', '.dxoxb.', '.dxxxb.', '.dxxxb.', 'dxoxoxb', '..ggg..', 'sssgsss'] },
     house: { pal: [0, 2, 4], rows: ['...x...', '..dxb..', '.dxxxb.', 'dxxxxxb', 'xoxxxox', 'xoxxxox', 'xxxgxxx', 'xxxgxxx'] },
@@ -978,7 +978,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   };
   var NAMES = Object.keys(SIL), MIR = { q: 'p', p: 'q', b: 'd', d: 'b' }, TRI = { q: 1, p: 1, b: 1, d: 1 };
   (function () { NAMES.forEach(function (k) { SIL[k].rows.forEach(function (row) { for (var c = 0; c < COLS; c++) { var a = row.charAt(c), z = row.charAt(COLS - 1 - c); if ((MIR[a] || a) !== z) throw new Error('motif ' + k + ' non symetrique : ' + row); } }); }); })();
-  var FIXED = ['heart', 'flower', 'smiley', 'mushroom', 'star', 'cat', 'fish', 'mill', 'invader', 'house'];
+  var FIXED = ['heart', 'flower', 'smiley', 'mushroom', 'drop', 'cat', 'balloon', 'gem', 'invader', 'house'];
   var HALF = (COLS + 1) / 2;
   function hpMax(n) { return n <= 3 ? 1 : 2; }
   /* niveaux 4-20 : seules les briques d'accent et les spéciales du dessin ont 2 PV (début facile mais plein) */
@@ -1118,8 +1118,11 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy); G.ev.push({ t: 'wall' }); }
       var p = G.pad, top = PAD_Y - PAD_H / 2;
       if (b.vy > 0 && b.y + r >= top && b.y - b.vy * h + r <= top + 1 && Math.abs(b.x - p.x) <= p.w / 2 + r * 0.8) {
-        var off = clamp((b.x - p.x) / (p.w / 2 + r * 0.8), -1, 1), a = off * 60 * RAD, tg = G.left <= endN(G) ? target(G, b) : null;
+        var off = clamp((b.x - p.x) / (p.w / 2 + r * 0.8), -1, 1), a = off * 60 * RAD;
+        var tg = G.left <= endN(G) ? target(G, b) : null;
         if (tg) a = clamp(a * 0.3 + Math.atan2(tg.x + tg.w / 2 - b.x, top - tg.y - tg.h / 2) * 0.7, -60 * RAD, 60 * RAD);
+        /* angle minimal de 12° en sortie de raquette (côté du point d'impact, au hasard au centre exact) */
+        if (Math.abs(a) < 12 * RAD) a = (a > 0.001 || (Math.abs(a) <= 0.001 && off > 0) ? 1 : a < -0.001 || off < 0 ? -1 : (G.rnd() < 0.5 ? -1 : 1)) * 12 * RAD;
         b.vx = sp * Math.sin(a); b.vy = -sp * Math.cos(a); b.y = top - r; G.padHits++; G.ev.push({ t: 'pad', x: b.x, off: off });
       }
       if (b.y - r > FH) { b.lost = true; return; }
@@ -1172,6 +1175,11 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
       var b = G.balls[i];
       if (b.stuck) { b.x = G.pad.x + (b.off || 0); b.y = PAD_Y - PAD_H / 2 - radius(G) - 1; if (i === 0) G.serveT -= DT; if (G.serveT <= 0) launch(G); continue; }
       moveBall(G, b);
+      /* garde-fou : une balle à moins de 15° de la verticale pendant 2 s est écartée de 8° de plus de la verticale */
+      if (Math.abs(b.vx) < Math.abs(b.vy) * 0.268) {
+        b.vt = (b.vt || 0) + DT;
+        if (b.vt >= 2) { var spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy), ang = Math.asin(Math.min(1, Math.abs(b.vx) / spd)) + 8 * RAD, sx = b.vx > 1 ? 1 : b.vx < -1 ? -1 : (G.rnd() < 0.5 ? -1 : 1); b.vx = sx * spd * Math.sin(ang); b.vy = (b.vy < 0 ? -1 : 1) * spd * Math.cos(ang); b.vt = 0; }
+      } else b.vt = 0;
       if (G.left === 0) { G.won = true; G.ev.push({ t: 'won' }); return; }
     }
     var before = G.balls.length; G.balls = G.balls.filter(function (b) { return !b.lost; });
@@ -1859,13 +1867,14 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
   function win(now) {
     state = 'won'; lastWon = true; ptr = null; wonAt = now; ZVK.haptic('success');
     var lb = lastBrick || G.bricks[0], p = scr(lb.x + BRW / 2, lb.y + BRH / 2);
-    J.slowmo(900, 0.3); J.flash('#ffffff', 0.45); shake(7); burst(lb, '#FFD670', 14, 1.6); rings.push({ x: lb.x + BRW / 2, y: lb.y + BRH / 2, t0: now, c: '#FFD670', r: 120, ms: 600 });
-    J.combo(J.word(5), { x: p.x, y: p.y + 40, color: '#FFD670', stroke: 6, strokeColor: INK, size: 52, ms: 1200 }); ZVK.sfx('combo', { pitch: 1.2 });
+    /* l'explosion finale est étalée sur quelques images (pas de pic quand 30 balles sont en jeu) */
+    J.slowmo(900, 0.3); burst(lb, '#FFD670', 14, 1.6); rings.push({ x: lb.x + BRW / 2, y: lb.y + BRH / 2, t0: now, c: '#FFD670', r: 120, ms: 600 }); ZVK.sfx('combo', { pitch: 1.2 });
+    requestAnimationFrame(function () { J.flash('#ffffff', 0.45); requestAnimationFrame(function () { shake(7); requestAnimationFrame(function () { J.combo(J.word(5), { x: p.x, y: p.y + 40, color: '#FFD670', stroke: 6, strokeColor: INK, size: 52, ms: 1200 }); }); }); });
     var s = starsFor(), gain = 10 + s * 5 + G.coins; SAVE.coins += gain; SAVE.stars[L.n] = Math.max(SAVE.stars[L.n] || 0, s); SAVE.lvl = Math.max(SAVE.lvl, L.n + 1);
     var nb = G.score > (SAVE.best[L.n] | 0); if (nb) SAVE.best[L.n] = G.score;
     gift = null; if (L.n % 5 === 0) { gift = BK[(L.n / 5) % 3]; SAVE.inv[gift] = (SAVE.inv[gift] | 0) + 1; }
-    save();
-    for (var c = 0; c < 4; c++) burst({ x: lb.x + (c - 1.5) * 50, y: lb.y }, PAL[c], 10, 1.5);
+    setTimeout(save, 120);
+    setTimeout(function () { for (var c = 0; c < 4; c++) burst({ x: lb.x + (c - 1.5) * 50, y: lb.y }, PAL[c], 10, 1.5); }, 90);
     var lv = L; setTimeout(function () { if (L === lv && state === 'won') { state = 'end'; showEnd(true, s, gain, nb); } }, 1300);
   }
   function lose() {
@@ -1891,7 +1900,7 @@ html.ban.tight #end h1{font-size:28px}html.ban.tight #endScore{font-size:40px}ht
     var el = $('endScore'), sc = G.score, t0 = performance.now();
     (function upd(now) { var k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(sc * (1 - Math.pow(1 - k, 3))); if (k < 1 && state === 'end') requestAnimationFrame(upd); else { el.textContent = sc; ZVK.bounce(el); } })(t0);
     if (gain) { var gn = $('endGn'), t1 = 0, lastN = 0; (function cnt(now) { if (!t1) t1 = now + 500; var k = Math.max(0, Math.min(1, (now - t1) / 900)), n = Math.round(gain * k); if (n !== lastN && n % 3 === 0) ZVK.sfx('coin', { vol: 0.35, pitch: 1 + k * 0.5 }); lastN = n; gn.textContent = '+' + n; $('endGt').textContent = tr('total', SAVE.coins - gain + n); if (k < 1 && state === 'end') requestAnimationFrame(cnt); else { gn.textContent = '+' + gain; $('endGt').textContent = tr('total', SAVE.coins); J.pop($('i_coin3'), 1.4); } })(performance.now()); }
-    if (won) { ZVK.sfx('win'); var hr = $('endT').getBoundingClientRect(); ZVK.confetti({ x: hr.left + hr.width / 2, y: hr.top, colors: PAL, count: 70 }); }
+    if (won) { ZVK.sfx('win'); setTimeout(function () { if (state !== 'end') return; var hr = $('endT').getBoundingClientRect(); ZVK.confetti({ x: hr.left + hr.width / 2, y: hr.top, colors: PAL, count: 70 }); }, 250); }
   }
   $('endDbl').onclick = function () { if (ZVADS.occupe) return; var g = +this.dataset.g; ZVADS.video().then(function (ok) { if (ok) { SAVE.coins += g; save(); $('endDbl').hidden = true; $('endGn').textContent = '+' + g * 2; $('endGt').textContent = tr('total', SAVE.coins); J.pop($('endG'), 1.3); ZVK.sfx('coin'); } }); };
   /* interstitielle entre deux niveaux */

@@ -1636,7 +1636,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = I18N;
   function showOnly(id) { OVERS.forEach(function (o) { $(o).hidden = true; }); $('game').hidden = id !== 'game'; $('bar').style.visibility = id === 'game' ? '' : 'hidden'; ZVADS.banniere(); }
   function goTitle() {
     state = 'title'; ptr = null; $('game').hidden = false; floEl.style.display = 'none'; $('titleBest').textContent = SAVE.best; $('titleCoins').textContent = SAVE.coins;
-    $('go').textContent = tr('play') + ' · ' + tr('level', SAVE.lvl); $('goEnd').textContent = SAVE.best ? tr('endBest', SAVE.best) : tr('endless'); showOver('title'); mapDot();
+    var nb = function (t) { return String(t).replace(/ (?=[\d×])/g, ' '); };
+    $('go').innerHTML = tr('play') + '<small style="display:block;font-size:.55em;line-height:1.1;opacity:.92;white-space:nowrap">' + nb(tr('level', SAVE.lvl)) + '</small>';
+    $('goEnd').textContent = nb(SAVE.best ? tr('endBest', SAVE.best) : tr('endless')); showOver('title'); mapDot();
   }
   $('go').onclick = function () { startLevel(SAVE.lvl); };
   $('goEnd').onclick = function () { startEndless(false); };

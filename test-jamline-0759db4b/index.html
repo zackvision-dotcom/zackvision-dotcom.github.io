@@ -989,7 +989,7 @@ html.ban.tight #modal{padding-top:6px}html.ban.tight .card{padding:10px}
     hintFree: 1,                                           // free hints per workshop (then a video)
     // ads (games-kit/zvads.js, jarvis-kb/modele-pubs-jeux.md): interstitial at most every 75 s, from the 2nd workshop delivered, after the tutorial
     // and 3 min of play; boost = the "coins x2 for 5 min" video, 3 a day. Remote overrides: docs/ads/jamline.json
-    ads: { gap: 75, premier: 2, minPlay: 180, between: true, boostMin: 5, boostDay: 3 },
+    ads: { gap: 75, premier: 2, minPlay: 180, between: false, boostMin: 5, boostDay: 3 },
   };
   root.JLE = E; if (typeof module !== 'undefined') module.exports = E;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1514,9 +1514,9 @@ const zvBind = root => { const m = root && root.querySelector('[data-zvmore]'), 
 const Ads = {
   // true only if the reward was earned; on the web (no handler) the labelled test advert stands in
   async rewarded(kind) { if (ZVADS.occupe) return false; track('ad_rewarded', { kind }); return NADS() ? ZVADS.video() : testAd(); },
-  async interstitial(why) { if (S.owned.noads || ZVADS.occupe) return false; const r = await ZVADS.inter(S.totals.levels); if (r) track('ad_interstitial', { why }); return r; },
+  async interstitial(why) { if (S.owned.noads || ZVADS.occupe || S.totals.levels <= (G.adAtLv == null ? -1 : G.adAtLv)) return false; const r = await ZVADS.inter(S.totals.levels); if (r) { G.adAtLv = S.totals.levels; track('ad_interstitial', { why }); } return r; },
   // between two home menus: same rules, plus the remote switch `between`
-  menu(why) { if (ZVADS.reglages().between !== false && G.mode === 'home') Ads.interstitial(why); }
+  menu(why) { if (ZVADS.reglages().between && G.mode === 'home') Ads.interstitial(why); }
 };
 const ADC = () => Object.assign({}, E.ads, ZVADS.reglages());
 // rewarded bonus: the jam works run at double pay, coins ×2 in the workshops for 5 min, a few times a day

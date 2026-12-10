@@ -1276,13 +1276,13 @@ const Ads = {
   async rewarded(kind) { if (G.mode === 'song') return false; track('ad_rewarded', { kind }); if (NADS()) return ZVADS.video(); return testAd(); },
   // interstitial: never during a song, never with "No ads"; ZVADS adds the rest (tutorial done + 3 min played, from the 2nd song, 75 s apart)
   async interstitial(why) {
-    if (G.mode === 'song' || S.owned.noads || !ZVADS.peutInter(S.plays)) return false;
-    track('ad_interstitial', { why }); const r = await ZVADS.inter(S.plays);
+    if (G.mode === 'song' || S.owned.noads || !ZVADS.peutInter(S.plays) || (G.joues || 0) <= (G.adAtPlays == null ? -1 : G.adAtPlays)) return false;
+    track('ad_interstitial', { why }); const r = await ZVADS.inter(S.plays); G.adAtPlays = G.joues || 0;
     if (!r && ZVK()) { ZVADS.dernier = Date.now(); await ZVK().houseAd(zvLang()); }   /* no AdMob fill: our own house ad, same spacing */
     return r;
   },
   // between two menu screens (closing a district screen back to the street), if the remote settings keep it on
-  between(why) { return ZVADS.reglages().between ? this.interstitial(why) : Promise.resolve(false); },
+  between(why) { return ZVADS.reglages().between ? this.interstitial(why) : Promise.resolve(false); },   /* Expert 10/12: remote switch (off online), and interstitial() needs >= 1 song since the last ad */
 };
 // the banner follows the screens: menus and results only, never in a song, the calibration or with "No ads" (see ZVADS.setup)
 function adScreen() { for (const id of ['title', 'home']) { const e = document.getElementById(id); e.hidden = !e.classList.contains('on'); } ZVADS.banniere(); }
@@ -1362,7 +1362,7 @@ const songs = hood => R.SONGS.filter(s => s.hood === hood);
 const unlocked = s => { if (s.pack) return !!S.owned.album_nuit_electro; const list = songs('market'), i = list.indexOf(s); return i <= 0 || !!(S.best[list[i - 1].id] && S.best[list[i - 1].id].stars > 0); };
 
 // ---------- a song ----------
-async function startSong(id, o = {}) {
+async function startSong(id, o = {}) { G.joues = (G.joues || 0) + 1;
   closeModal(); A.init(); const song = R.song(id); if (!song) return showHome();
   G.song = song; G.tab = R.table(song); G.res = new Array(G.tab.notes.length).fill(null); G.errs = []; G.from = 0; G.combo = 0; G.best = 0; G.score = 0; G.bag = 1;
   G.tut = !!song.tut && (!S.tut || !!o.tut); G.guide = G.tut; G.step = 1; G.handN = -1; G.train = !!(o.train ?? S.train) && !G.tut; G.paused = false; G.ended = false; G.failed = false; G.lights = 0; G.lastBeat = -99; G.fx = []; G.parts = []; G.floats = [];
@@ -1472,7 +1472,7 @@ function pause() {
   modal.querySelector('[data-q]').onclick = () => { A.stop(); afterGame('quit', () => showHome()); };
 }
 // a song is over (results left, failure declined, quit): the interstitial may pass here, then the next screen
-async function afterGame(why, f) { closeModal(); G.mode = 'menu'; await Ads.interstitial(why); f(); }
+async function afterGame(why, f, sansPub) { closeModal(); G.mode = 'menu'; if (!sansPub) await Ads.interstitial(why); f(); }
 // per frame while a song runs: the letters nobody caught, the strong beats, the district lights, the end
 function songFrame() {
   if (G.paused || G.failed) return;
@@ -1574,7 +1574,7 @@ function results(sc, timbres, xp, news, rec) {
   if (song.boss && sc.stars) setTimeout(() => say('mt_bosswin', 0, 3200), 2200);
   addXp(xp); if (sc.stars >= 2) setTimeout(() => JUICE.confetti(60), 1300);
   const x2 = modal.querySelector('[data-x2]'); if (x2) x2.onclick = async () => { if (await Ads.rewarded('x2')) { S.timbres += timbres; save(); x2.remove(); SFX.coins(); JUICE.confetti(40); } };
-  const go = f => afterGame('end', f);
+  const go = f => afterGame('end', f, rec);
   const nb = modal.querySelector('[data-next]'); if (nb) nb.onclick = () => go(() => startSong(nx.id));
   modal.querySelector('[data-again]').onclick = () => go(() => startSong(song.id));
   modal.querySelector('[data-home]').onclick = () => go(() => showHome(news.length ? 'album' : ''));
@@ -1973,7 +1973,7 @@ addEventListener('resize', resize);
 window.PP = { S: () => S, G, R, E, A, SFX, CLK, startSong, resumeAt, showHome, save, src, unlocked, unlockStamp, albumModal, latS,
   noteClock: n => G.S0 + n.t + latS(), cal: () => CAL, tapPoint: () => [PIP.x, Math.min(H - 40, PIP.y + PIP.s * 0.2)], view: () => ({ W, H, FA, PIP, SKY }), winXY };
 // ads: interstitial from the 2nd song, 75 s apart, after the tutorial and 3 min played; banner on the menus and results only
-ZVADS.setup({ jeu: 'pulsepost', defauts: { gap: 75, premier: 2, minPlay: 180 }, menus: ['mcard', 'title', 'home'],
+ZVADS.setup({ jeu: 'pulsepost', defauts: { gap: 75, premier: 2, minPlay: 180 , between: false }, menus: ['mcard', 'title', 'home'],
   pause: on => { const c = A.AU.ctx; if (c) (on ? c.suspend() : c.resume()).catch(() => {}); },   /* no game sound under an ad */
   estNouveau: () => !S.tut, enJeu: () => G.mode === 'song' || G.mode === 'calib' || !!S.owned.noads });
 resize(); titleScreen(); requestAnimationFrame(frame);

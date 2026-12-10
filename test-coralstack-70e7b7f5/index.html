@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d6f86">
+<title>Coral Stack</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ban:0px;--ink:#16424f;--paper:#fff7e6;--deep:#0f4a5c;--teal:#2b9db0;--coral:#f0705a;--sand:#f3d9a0;--gold:#f4c94a;--sab:env(safe-area-inset-bottom);--tu-bg:var(--paper);--tu-ink:var(--ink);--tu-line:var(--deep);--tu-accent:var(--gold)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fd6d6;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.b1,.b2,.b3{border-radius:16px;padding:10px 16px;font-weight:900;border:3px solid var(--deep);transition:transform .08s}
+.b1{background:linear-gradient(#ff9a7e,#f0705a);color:#fff;text-shadow:0 2px 0 rgba(15,74,92,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 3px 0 var(--deep)}
+.b2{background:var(--paper);box-shadow:0 3px 0 var(--deep)}
+.b3{background:#ffd9d0;color:#a8403a;box-shadow:0 3px 0 var(--deep)}
+.b1:active,.b2:active,.b3:active{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+button:disabled{opacity:.45;filter:grayscale(.5)}
+.big{display:block;width:100%;font-size:19px;padding:12px;margin-top:10px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}#hud>*{pointer-events:auto}
+.pill,.goalbox,.card,#sheet,.toast,.tabs button,.quest,.sitem,.lg,.tut,.pack{background:var(--paper);border:3px solid var(--deep);box-shadow:inset 0 0 0 2px #fff,0 3px 0 rgba(15,74,92,.6)}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;gap:8px;align-items:center}
+.pill{border-radius:999px;padding:4px 5px 4px 10px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px}
+.pill.tide{background:linear-gradient(#5fc4d4,#2b9db0);color:#fff;padding-right:12px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.plus{width:24px;height:24px;border-radius:50%;background:linear-gradient(#8fe3a0,#3fae6a);color:#fff;font-weight:900;font-size:18px;line-height:20px;border:2px solid #22744a;padding:0}
+.gear{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--paper);border:3px solid var(--deep);font-size:22px}
+.goalbox{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700}
+.goalbox b{color:#c24f3c}.goalbox small{opacity:.7}
+.tidebar{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 92px);height:8px;border-radius:9px;background:rgba(255,247,230,.7);overflow:hidden;border:2px solid var(--deep)}
+.tidebar i{display:block;height:100%;background:linear-gradient(90deg,#7ef0c0,#2b9db0)}
+.tabs{position:absolute;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:5px}
+.tabs button{flex:1;border-radius:14px;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:21px;position:relative}
+.tabs button span{font-size:10px;font-weight:900}
+#drawerbar.hot{background:#c9f2ff;transform:scale(1.08)}
+.badge{position:absolute;top:-6px;right:-3px;background:var(--coral);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:15px;font-weight:900;border:2px solid #fff}
+.tut{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);border-color:var(--coral);border-radius:14px;padding:9px 12px;font-weight:800;font-size:14px;animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{translate:0 -6px}}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;border-radius:20px 20px 0 0;border-bottom:0;padding:6px 14px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(105%);transition:transform .22s;z-index:5}
+#sheet.on{transform:none}
+.grip{width:44px;height:5px;border-radius:9px;background:rgba(15,74,92,.35);margin:4px auto 8px}
+h2,h3{margin:4px 0 10px;color:var(--deep)}
+h2{background:var(--teal);color:#fff;border-radius:10px;padding:5px 12px;font-size:18px;display:inline-block}
+.ci{width:46px;height:46px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 1px rgba(15,74,92,.3))}.ce{display:inline-grid;place-items:center;font-size:28px}
+.info{display:flex;gap:12px;align-items:flex-start}.info .ci{width:96px;height:96px}.info p{margin:4px 0 8px;font-weight:800}
+.mini .rrow,.book .rrow{margin-bottom:6px}
+.rrow{display:flex;align-items:center;flex-wrap:wrap;gap:2px;background:#fff;border-radius:12px;padding:3px 6px;border:2px solid rgba(15,74,92,.25)}
+.rrow .ci{width:34px;height:34px}.rrow i{font-style:normal;font-weight:900;color:var(--teal);margin:0 2px}.rrow .w{font-size:22px}
+.book{max-height:52vh;overflow:auto}
+.hintbox{background:#fff3c4;border-radius:12px;padding:6px 8px;margin-bottom:10px;border:2px dashed var(--coral)}.hintbox b{display:block;font-size:12px;color:#c24f3c}
+.pack{display:flex;gap:8px;align-items:center;border-radius:14px;padding:6px 8px;margin-bottom:8px}.pack.off{opacity:.55}.pack .pi{flex:1;font-size:13px}.pack small{display:block;font-size:10.5px;opacity:.8;line-height:1.3}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#modal{position:fixed;inset:0;background:rgba(10,40,55,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+#modal.on{display:flex}
+.card{border-radius:20px;padding:12px 14px;width:100%;max-width:400px;max-height:92%;overflow:auto}.card.wide{max-width:520px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.stats div{background:#fff;border-radius:12px;padding:6px 8px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;border:2px solid rgba(15,74,92,.2)}
+.msg{font-weight:800}
+.ads{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}.ads button{font-size:13px;text-align:left}
+.packrow{display:flex;gap:6px}.packrow button{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px}.packrow .ci{width:46px;height:46px}
+.login{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.lg{border-radius:10px;text-align:center;font-size:12px;padding:4px 0;font-weight:900;border-width:2px}.lg small{display:block;font-size:9px;font-weight:700}.lg.got{background:#d8f2e4}.lg.now{background:var(--gold)}
+.quest,.sitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:7px 10px;margin-bottom:8px;font-weight:900}
+.quest small,.sitem small{display:block;font-weight:700;opacity:.75;font-size:12px}
+.sitem .b1{white-space:nowrap;flex:none}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font-weight:800}.sw input{width:22px;height:22px;accent-color:var(--coral)}.sw select{font:inherit;padding:4px;border-radius:10px;border:2px solid var(--deep);background:#fff}
+.card>.b2,.card>.b3{display:block;width:100%;margin-top:8px}
+.row{display:flex;gap:8px}.row>button{flex:1}
+.note{font-size:12px;background:#fff0b8;border-radius:10px;padding:5px 9px;margin-bottom:8px;font-weight:800}
+.ver{text-align:center;font-size:11px;opacity:.6;margin-top:8px}.legal{font-size:13px;line-height:1.45}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 110px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:9}
+.toast{border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;transition:opacity .4s,transform .4s;max-width:92%;text-align:center}.toast.out{opacity:0;transform:translateY(-10px)}
+.confirm{position:fixed;inset:0;background:rgba(10,40,55,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.adov{position:fixed;inset:0;background:#0f4a5c;z-index:30;display:flex;align-items:center;justify-content:center}.adbox{text-align:center;color:#fff}.adtag{background:var(--gold);color:var(--deep);font-weight:900;border-radius:8px;padding:4px 10px;display:inline-block}.adart{font-size:60px;margin:20px}.adcount{font-size:28px;font-weight:900}
+#title{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:16px;padding:24px 24px calc(env(safe-area-inset-bottom) + 40px);background:radial-gradient(circle at 50% 20%,#bff3ee,#4fbccc 45%,#1d6f86);z-index:10}
+#title.on{display:flex}
+#title .logo{position:absolute;top:calc(env(safe-area-inset-top) + 10%);left:16px;right:16px;text-align:center}
+#title .logo img{width:100%;max-width:420px}
+#title h1{font-size:64px;line-height:.9;margin:0;color:#fff;text-shadow:0 4px 0 #0f4a5c}
+#title p{display:inline-block;margin:14px 0 0;font-weight:900;font-size:16px;background:var(--paper);border-radius:999px;padding:4px 14px;border:3px solid var(--deep)}
+#title .hero{position:absolute;top:calc(env(safe-area-inset-top) + 40%);left:50%;transform:translateX(-50%);width:min(72vw,340px);border-radius:50%;border:6px solid #fff7e6;box-shadow:0 8px 0 rgba(15,74,92,.5),0 0 0 10px rgba(255,255,255,.25);animation:bob 3s ease-in-out infinite}
+#title .big{max-width:280px}.evt{background:var(--paper);border-radius:999px;padding:4px 14px;font-weight:900;border:3px solid var(--deep)}
+
+/* ===== table layout after Zack's mock-up ===== */
+:root{--cw:66px;--ch:90px;--gold:#d9a84a;--gold2:#a8762a;--parch:#fbf0d6}
+#game{position:fixed;inset:0;pointer-events:none;display:none}#game.on{display:block}#game>*{pointer-events:auto}
+.topbar{position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:8px;right:8px;display:flex;align-items:center;gap:5px}
+.avatar{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:none;border:3px solid var(--gold);box-shadow:0 0 0 2px var(--gold2),0 3px 6px rgba(0,0,0,.3);background:#bfe9e6;display:grid;place-items:center;font-size:30px}.avatar img{width:100%;height:100%;object-fit:cover}
+.cnt{flex:1;min-width:0;display:flex;align-items:center;gap:3px;background:linear-gradient(#fff6df,#f1dfb5);border:2px solid var(--gold2);border-radius:999px;padding:2px 6px 2px 2px;box-shadow:0 2px 0 rgba(90,60,20,.35);font-size:13px}
+.cnt .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:13px;flex:none}
+.cnt b{font-size:13px;color:#4a3420;white-space:nowrap}.cnt.low b{color:#c2402c}.cnt.shells{flex:1.4}
+.plus{width:22px;height:22px;border-radius:50%;background:linear-gradient(#8fe3a0,#3fae6a);color:#fff;font-weight:900;font-size:16px;line-height:18px;border:2px solid #22744a;padding:0;margin-left:auto;flex:none}
+.level{position:absolute;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);width:min(86%,380px);display:flex;align-items:center;gap:6px}
+.level .lv{background:linear-gradient(#7a4a26,#5a3418);color:#fff4dc;font-weight:900;font-size:13px;border-radius:999px;padding:3px 10px;border:2px solid var(--gold);white-space:nowrap}
+.level .bar{flex:1;height:16px;border-radius:999px;background:#3b2a1c;border:2px solid var(--gold);position:relative;overflow:visible}
+.level .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(#7fe0e8,#2ba3c0)}
+.level .bar em{position:absolute;top:-6px;font-style:normal;font-size:20px;color:#6b5030;text-shadow:0 1px 0 #000}.level .bar em.on{color:#ffd34d;text-shadow:0 0 6px #ffe9a0}
+.goaltip{position:absolute;top:calc(env(safe-area-inset-top) + 92px);left:50%;transform:translateX(-50%);background:rgba(251,240,214,.92);border:2px solid var(--gold2);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:800;color:#4a3420;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.goaltip small{opacity:.7}
+#combo{position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 118px);background:linear-gradient(#fff3d6,#ecd29a);border:3px solid var(--gold2);border-radius:12px;padding:4px 12px;text-align:center;transform:rotate(-6deg) scale(0);opacity:0;color:#5a3418;font-family:Georgia,serif}
+#combo b{display:block;font-size:30px;line-height:1}#combo span{font-size:15px;font-weight:700}
+#combo.on{animation:combo 2.2s ease-out forwards}@keyframes combo{10%{transform:rotate(-6deg) scale(1.2);opacity:1}20%{transform:rotate(-6deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(-6deg) scale(.9)}}
+#table{position:absolute;left:6px;right:6px;top:calc(env(safe-area-inset-top) + 126px);bottom:calc(env(safe-area-inset-bottom) + 196px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.row{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px;border-radius:18px;background:rgba(240,250,248,.18);border:2px solid rgba(255,255,255,.35);position:relative}
+.row.ready{background:rgba(255,240,190,.25);border-color:rgba(255,226,140,.8)}
+.row.locked{min-height:calc(var(--ch) + 12px);background:rgba(10,40,55,.25)}
+.lockmsg{color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 2px #000;text-align:center;padding:0 20px}
+.slot{width:calc(var(--cw) + 14px);height:calc(var(--ch) + 6px);position:relative;border-radius:14px;flex:none}
+.slot .empty,.res .empty{position:absolute;inset:3px;border-radius:14px;background:rgba(255,248,230,.45) radial-gradient(circle at 50% 45%,rgba(255,255,255,.6) 0 14px,transparent 15px);border:2px dashed rgba(120,90,50,.45)}
+.slot.hot{outline:3px solid #ffd34d;outline-offset:2px}
+.slot .pl{position:absolute;top:0;left:calc(var(--k) * 7px);transform:rotate(calc((var(--k) - 1) * 4deg))}
+.slot .more{position:absolute;right:-4px;bottom:-4px;background:#2b7f86;color:#fff;font-style:normal;font-weight:900;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #fff;z-index:3}
+.op{font-size:26px;font-weight:900;color:#ffd34d;text-shadow:0 2px 0 #8a5a1a,0 0 6px rgba(255,220,120,.8);flex:none}.op.ar{font-size:30px;letter-spacing:-6px}
+.res{width:calc(var(--cw) + 6px);height:calc(var(--ch) + 6px);position:relative;border-radius:14px;flex:none}
+.res.glow{filter:drop-shadow(0 0 8px #ffe28a) drop-shadow(0 0 14px #ffd34d)}
+.res .ring{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:conic-gradient(#7ef0c0 calc(var(--p) * 360deg),rgba(15,74,92,.6) 0);box-shadow:0 0 0 2px #fff;display:none}.res.glow .ring{display:block}
+.res .unk{position:absolute;inset:3px;border-radius:14px;background:linear-gradient(#fff3d0,#e9c97a);border:3px solid var(--gold);display:grid;place-items:center;font-size:38px;font-weight:900;color:#8a5a1a}.res .unk.small{font-size:11px;padding:6px;text-align:center}
+.res .sell{position:absolute;inset:3px;border-radius:14px;background:#fff3d0;display:grid;place-items:center;font-size:36px;border:3px solid var(--gold)}
+.cc{width:var(--cw);height:var(--ch);position:relative;border-radius:12px;background:var(--parch) center/100% 100% no-repeat;touch-action:none;user-select:none;-webkit-user-select:none}
+.cc.f-creature,.cc.f-node,.cc.f-res,.cc.f-building,.cc.f-rare,.cc.f-item,.cc.f-pack{background-color:transparent}
+.cc .art{position:absolute;left:18%;right:18%;top:20%;height:44%;display:grid;place-items:center}.cc .art img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(60,40,20,.35))}.cc .art span{font-size:28px}
+.cc .nm{position:absolute;left:14%;right:14%;bottom:11%;text-align:center;font-size:8px;font-weight:900;color:#4a3420;line-height:1.05;max-height:2.2em;overflow:hidden}
+.cc i{position:absolute;font-style:normal;font-weight:900;font-size:10px;color:#fff;border-radius:999px;min-width:17px;height:17px;line-height:13px;text-align:center;border:2px solid #fff;padding:0 3px;z-index:2}
+.cc .bf{left:-4px;top:40%;background:#e0884a}.cc .bo{right:-4px;top:40%;background:#3aa0d6}.cc .bu{right:-4px;top:12%;background:#4c8a4a}.cc .bn{right:-5px;bottom:-5px;background:#c2402c;font-size:11px}
+.cc.zz{filter:saturate(.4) brightness(.8)}.cc .z{left:50%;top:6%;transform:translateX(-50%);background:#2b4a7a}
+.cc .bu.last{background:#d0402c;animation:jzbump .8s ease-in-out infinite}
+.cc .wear{position:absolute;left:12%;right:12%;bottom:4px;height:5px;border-radius:3px;background:rgba(15,74,92,.35);overflow:hidden}.cc .wear::after{content:'';position:absolute;inset:0;width:calc(var(--w) * 100%);background:linear-gradient(90deg,#f0705a,#ffd34d 40%,#7ef0c0)}
+.row.nope{animation:nope .4s}@keyframes nope{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+.reveal{position:fixed;inset:0;z-index:55;display:grid;place-items:center;align-content:center;gap:8px;pointer-events:none;background:radial-gradient(circle,rgba(15,74,92,.35),rgba(15,74,92,.6));animation:rvin .25s ease-out}
+.reveal.out{opacity:0;transition:opacity .35s}@keyframes rvin{from{opacity:0}}
+.rv-rays{position:absolute;width:520px;height:520px;left:50%;top:50%;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(255,240,180,.35) 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);animation:spin 6s linear infinite}@keyframes spin{to{rotate:360deg}}
+.rv-card{--cw:120px;--ch:160px;position:relative;animation:flip .6s cubic-bezier(.3,1.5,.5,1)}@keyframes flip{0%{transform:perspective(600px) rotateY(180deg) scale(.4)}100%{transform:perspective(600px) rotateY(0) scale(1)}}
+.rv-card .cc{position:relative;width:var(--cw);height:var(--ch)}
+.rv-new{position:relative;font-weight:900;font-size:30px;color:#ffd34d;-webkit-text-stroke:2px var(--deep);text-shadow:0 3px 0 var(--deep);animation:stamp .5s .35s both cubic-bezier(.3,1.8,.5,1)}@keyframes stamp{from{transform:scale(2.6) rotate(-12deg);opacity:0}}
+.rv-name{position:relative;font-weight:900;font-size:17px;color:#fff;text-shadow:0 2px 0 var(--deep)}
+.tidebtn.wait b{opacity:.5}
+.cc.lifting{opacity:.35}.cc.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.12) rotate(-4deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#hand{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 76px);height:calc(var(--ch) + 22px);display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:12px 12px 8px;scrollbar-width:none;touch-action:pan-x;background:linear-gradient(transparent,rgba(10,50,60,.3))}
+#hand::-webkit-scrollbar{display:none}#hand.hot{background:rgba(255,226,140,.25)}#hand .hc{flex:none}
+.botbar{position:absolute;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);display:flex;align-items:flex-end;gap:6px}
+.rb{width:52px;height:52px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,#fff6df,#e9cf98);border:3px solid var(--gold2);box-shadow:0 3px 0 rgba(90,60,20,.45);font-size:24px;position:relative}
+.rb.teal{background:radial-gradient(circle at 40% 35%,#8fe0e6,#2b9db0);border-color:#1d6f86}.rb .badge{position:absolute;top:-4px;right:-4px}
+.deck{flex:none;width:66px;height:62px;position:relative;margin:0 2px}
+.deck span{position:absolute;left:8px;width:50px;height:46px;border-radius:9px;background:linear-gradient(135deg,#2b9db0,#1d6f86);border:2px solid var(--gold);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.deck span:nth-child(1){top:12px;transform:rotate(-8deg)}.deck span:nth-child(2){top:8px;transform:rotate(4deg)}.deck span:nth-child(3){top:4px}
+.deck span:nth-child(3)::after{content:'🪸';position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+.deck b{position:absolute;left:0;right:0;bottom:-2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;font-weight:900}
+.tidebtn{flex:1;height:54px;display:flex;align-items:center;gap:6px;justify-content:center;background:linear-gradient(#fff6df,#ecd29a);border:3px solid var(--gold2);border-radius:16px;box-shadow:0 3px 0 rgba(90,60,20,.45);color:#4a3420;font-family:Georgia,serif}
+.tidebtn .hg{font-size:26px}.tidebtn small{display:block;font-size:11px;font-weight:700;font-family:ui-rounded,system-ui}.tidebtn b{font-size:19px}
+#hud .tut{bottom:calc(env(safe-area-inset-bottom) + 200px)}
+.float{position:fixed;z-index:40;transform:translateX(-50%);font-weight:900;font-size:16px;color:#1d5f73;text-shadow:0 0 3px #fff,0 0 6px #fff;pointer-events:none;animation:fl 1.3s ease-out forwards}@keyframes fl{to{transform:translate(-50%,-40px);opacity:0}}
+.fly{position:fixed;z-index:45;width:48px;height:48px;object-fit:contain;pointer-events:none;transition:transform .6s cubic-bezier(.3,.7,.4,1),opacity .6s}
+.row2{display:flex;gap:8px;margin:6px 0}.row2>button{flex:1}
+@media (max-height:740px){:root{--cw:58px;--ch:80px}}
+
+/* ===== painted UI kit (ChatGPT) ===== */
+.avatar{border:0;box-shadow:none;background:transparent;overflow:visible;position:relative;width:58px;height:58px}
+.avatar img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:50%;object-fit:cover}
+.avatar::after{content:'';position:absolute;inset:0;background:url(assets/ui_avatar.png) center/100% 100% no-repeat;pointer-events:none}
+.cnt{background:url(assets/ui_pill.png) center/100% 100% no-repeat;border:0;box-shadow:none;padding:4px 8px 4px 4px;min-height:32px}
+.cnt .ic{background:rgba(255,255,255,.7)}
+.rb{background:none;border:0;box-shadow:none;width:56px;height:56px;padding:0}.rb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(60,40,20,.35))}
+.rb.book{width:66px}
+.deck{width:70px;height:72px}.deck img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.tidebtn{background:url(assets/ui_tide.png) center/100% 100% no-repeat;border:0;box-shadow:none;height:62px;padding-left:22%;justify-content:center}
+.tidebtn .hg{display:none}
+#combo{background:url(assets/ui_scroll.png) center/100% 100% no-repeat;border:0;padding:14px 34px 18px;min-width:130px}
+.slot .empty,.res .empty{background:url(assets/ui_slot.png) center/100% 100% no-repeat;border:0;inset:2px}
+img.op{width:26px;height:26px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 1px rgba(90,60,20,.5))}img.op.ar{width:28px;height:28px}
+.cc .art{left:15%;right:15%;top:19%;height:52%}
+.cc .nm{bottom:9%;left:13%;right:13%;font-size:8px}
+.row{background:rgba(255,250,235,.16);border:2px solid rgba(255,240,200,.45)}
+.cnt .ic img{width:22px;height:22px;object-fit:contain}
+.tidebtn{padding-left:30%;padding-right:6%;flex:1.3;min-width:0}.tidebtn small{font-size:10px}.tidebtn b{font-size:17px}
+.botbar{gap:3px}.rb{width:50px;height:50px}.rb.book{width:58px}.deck{width:62px;height:66px}
+#title{background:#3fb3c4 url(assets/board.png) center/cover no-repeat}
+#title .logo img{filter:drop-shadow(0 6px 6px rgba(10,40,60,.45))}
+#title .hero{width:min(46vw,210px);top:calc(env(safe-area-inset-top) + 46%)}
+/* AdMob banner (games-kit/zvads.js, title and tide results only): the menus stop above it with 44 px to spare, compact (html.tight) if they don't fit, else no banner */
+html.ban #title,html.ban #modal{padding-bottom:calc(var(--ban) + 44px)}
+html.ban #title .hero{width:min(46vw,210px,calc(54vh - 236px))}
+html.ban.tight .card{padding:8px 12px}html.ban.tight .card h2{font-size:16px;margin-bottom:4px}html.ban.tight .card h3{margin:2px 0 6px}
+html.ban.tight .stats div{padding:3px 8px}html.ban.tight .packrow .ci{width:36px;height:36px}html.ban.tight .big{padding:9px;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="game"><div id="table"></div><div id="hand"></div></div><div id="hud"></div><div id="sheet"></div><div id="modal"></div><div id="toasts"></div><div id="title"></div>
+<script>window.CARDS={"version":1,"tide":{"seconds":150,"shellsPerTide":2},"ads":{"bonusShells":3,"bonusEverySec":600,"bonusPerDay":5},"start":{"shells":3,"cards":["diver","diver","rock","seabed","vent","wreck","seaweed","seaweed","oxygen","oxygen"],"maxCards":120},"cards":{"diver":{"fam":"creature","fr":"Plongeur","en":"Diver","worker":1,"sell":0,"art":[0,0]},"crab":{"fam":"creature","fr":"Crabe","en":"Crab","worker":1.2,"sell":3,"art":[0,1]},"octopus":{"fam":"creature","fr":"Poulpe","en":"Octopus","worker":1.3,"sell":4,"art":[0,2]},"seahorse":{"fam":"creature","fr":"Hippocampe","en":"Seahorse","worker":1.1,"sell":4,"art":[0,3]},"turtle":{"fam":"creature","fr":"Tortue","en":"Turtle","worker":0.8,"sell":5,"art":[0,4]},"puffer":{"fam":"creature","fr":"Poisson-globe","en":"Pufferfish","worker":1,"sell":4,"art":[0,5]},"rock":{"fam":"node","fr":"Rocher","en":"Rock","uses":4,"art":[0,6]},"seabed":{"fam":"node","fr":"Champ d'algues","en":"Seaweed bed","uses":6,"art":[0,7]},"coralpatch":{"fam":"node","fr":"Massif de corail","en":"Coral patch","uses":4,"art":[0,8]},"sandbank":{"fam":"node","fr":"Banc de sable","en":"Sandbank","uses":4,"art":[0,9]},"wreck":{"fam":"node","fr":"Épave","en":"Shipwreck","uses":4,"art":[0,10]},"musselbed":{"fam":"node","fr":"Banc de moules","en":"Mussel bed","uses":4,"art":[0,11]},"vent":{"fam":"node","fr":"Source de bulles","en":"Bubble vent","uses":6,"art":[0,12]},"seaweed":{"fam":"res","fr":"Algue","en":"Seaweed","food":1,"sell":1,"art":[0,13]},"coral":{"fam":"res","fr":"Corail","en":"Coral","sell":2,"art":[0,14]},"stone":{"fam":"res","fr":"Pierre","en":"Stone","sell":1,"art":[0,15]},"sand":{"fam":"res","fr":"Sable","en":"Sand","sell":1,"art":[0,16]},"pearl":{"fam":"res","fr":"Perle","en":"Pearl","sell":6,"art":[0,17]},"oxygen":{"fam":"res","fr":"Bulle d'oxygène","en":"Oxygen bubble","oxy":1,"sell":1,"art":[0,18]},"kelpcake":{"fam":"res","fr":"Galette d'algues","en":"Kelp cake","food":2,"sell":2,"art":[0,19]},"fish":{"fam":"res","fr":"Poisson","en":"Fish","food":2,"sell":2,"art":[0,20]},"sponge":{"fam":"res","fr":"Éponge","en":"Sponge","sell":2,"art":[0,21]},"driftwood":{"fam":"res","fr":"Bois flotté","en":"Driftwood","sell":1,"art":[0,22]},"rope":{"fam":"res","fr":"Corde","en":"Rope","sell":2,"art":[0,23]},"glass":{"fam":"res","fr":"Verre","en":"Glass","sell":3,"art":[1,0]},"scrap":{"fam":"res","fr":"Ferraille","en":"Scrap","sell":1,"art":[1,1]},"ink":{"fam":"res","fr":"Encre","en":"Ink","sell":3,"art":[1,2]},"urchin":{"fam":"res","fr":"Oursin","en":"Sea urchin","food":1,"sell":3,"art":[1,3]},"mussel":{"fam":"res","fr":"Moule","en":"Mussel","food":1,"sell":1,"art":[1,4]},"crystal":{"fam":"res","fr":"Cristal","en":"Crystal","sell":8,"art":[1,5]},"shell":{"fam":"res","fr":"Coquillage","en":"Shell","coin":1,"art":[1,6]},"hut":{"fam":"building","fr":"Cabane","en":"Hut","sell":4,"art":[1,7]},"airpump":{"fam":"building","fr":"Pompe à air","en":"Air pump","produce":["oxygen",35],"sell":6,"art":[1,8]},"kelpfarm":{"fam":"building","fr":"Serre à algues","en":"Kelp farm","produce":["seaweed",20],"sell":5,"art":[1,9]},"workshop":{"fam":"building","fr":"Atelier","en":"Workshop","sell":4,"art":[1,10]},"kitchen":{"fam":"building","fr":"Cuisine","en":"Kitchen","sell":4,"art":[1,11]},"glassworks":{"fam":"building","fr":"Verrerie","en":"Glassworks","sell":5,"art":[1,12]},"dock":{"fam":"building","fr":"Ponton du sous-marin","en":"Submarine dock","sell":8,"art":[1,13]},"pearlfarm":{"fam":"building","fr":"Ferme perlière","en":"Pearl farm","produce":["pearl",40],"sell":8,"art":[1,14]},"school":{"fam":"building","fr":"École des plongeurs","en":"Diving school","sell":6,"art":[1,15]},"market":{"fam":"building","fr":"Marché","en":"Market","sell":5,"art":[1,16]},"lanternhouse":{"fam":"building","fr":"Maison-lanterne","en":"Lantern house","sell":10,"art":[1,17],"unlock":"reef"},"airbell":{"fam":"building","fr":"Grande cloche à air","en":"Great air bell","produce":["oxygen",12],"sell":20,"art":[1,18],"unlock":"trench"},"net":{"fam":"item","fr":"Filet","en":"Net","sell":3,"art":[1,19]},"lantern":{"fam":"item","fr":"Lanterne","en":"Lantern","sell":5,"art":[1,20]},"jar":{"fam":"item","fr":"Bocal","en":"Jar","sell":3,"art":[1,21]},"helmet":{"fam":"item","fr":"Casque","en":"Helmet","sell":8,"art":[1,22]},"flippers":{"fam":"item","fr":"Palmes","en":"Flippers","sell":6,"art":[1,23]},"tank":{"fam":"item","fr":"Bouteille d'oxygène","en":"Oxygen tank","oxy":3,"sell":5,"art":[2,0]},"wrap":{"fam":"item","fr":"Wrap d'algues","en":"Seaweed wrap","food":3,"sell":4,"art":[2,1]},"soup":{"fam":"item","fr":"Soupe","en":"Soup","food":4,"sell":5,"art":[2,2]},"goldpearl":{"fam":"rare","fr":"Perle dorée","en":"Golden pearl","sell":25,"art":[2,3]},"chest":{"fam":"rare","fr":"Coffre au trésor","en":"Treasure chest","open":["pearl","crystal","goldpearl","oldcoin","glass","helmet"],"art":[2,4]},"oldcoin":{"fam":"rare","fr":"Pièce ancienne","en":"Old coin","coin":10,"art":[2,5]},"starcoral":{"fam":"rare","fr":"Corail étoilé","en":"Star coral","sell":30,"art":[2,6]},"submarine":{"fam":"rare","fr":"Sous-marin","en":"Submarine","art":[2,7]},"santahat":{"fam":"rare","fr":"Bonnet de Noël","en":"Christmas hat","sell":6,"art":[2,11],"event":"xmas"},"garland":{"fam":"rare","fr":"Guirlande de corail","en":"Coral garland","sell":6,"art":[2,12],"event":"xmas"}},"recipes":[{"id":"r_stone","in":["W","rock"],"keep":["W","rock"],"time":5,"out":["stone"]},{"id":"r_seaweed","in":["W","seabed"],"keep":["W","seabed"],"time":4,"out":["seaweed"]},{"id":"r_coral","in":["W","coralpatch"],"keep":["W","coralpatch"],"time":5,"out":[["coral",65],["sponge",20],["shell",15]]},{"id":"r_sand","in":["W","sandbank"],"keep":["W","sandbank"],"time":4,"out":[["sand",85],["shell",15]]},{"id":"r_wreck","in":["W","wreck"],"keep":["W","wreck"],"time":6,"out":[["driftwood",50],["scrap",40],["oldcoin",10]]},{"id":"r_mussel","in":["W","musselbed"],"keep":["W","musselbed"],"time":5,"out":[["mussel",80],["pearl",20]]},{"id":"r_oxygen","in":["W","vent"],"keep":["W","vent"],"time":6,"out":["oxygen"]},{"id":"r_fish","in":["W","net"],"keep":["W","net"],"time":6,"out":[["fish",85],["shell",15]]},{"id":"r_ink","in":["octopus","seaweed"],"keep":["octopus"],"time":5,"out":["ink"]},{"id":"r_cake","in":["W","seaweed","seaweed"],"keep":["W"],"time":4,"out":["kelpcake"]},{"id":"r_wrap","in":["kitchen","seaweed","mussel"],"keep":["kitchen"],"time":5,"out":["wrap"]},{"id":"r_soup","in":["kitchen","fish","seaweed"],"keep":["kitchen"],"time":6,"out":["soup"]},{"id":"r_urchin","in":["kitchen","urchin","urchin"],"keep":["kitchen"],"time":5,"out":["soup"]},{"id":"r_glass","in":["glassworks","sand"],"keep":["glassworks"],"time":6,"out":["glass"]},{"id":"r_rope","in":["workshop","seaweed","seaweed"],"keep":["workshop"],"time":5,"out":["rope"]},{"id":"r_net","in":["workshop","rope","rope"],"keep":["workshop"],"time":6,"out":["net"]},{"id":"r_jar","in":["workshop","glass"],"keep":["workshop"],"time":5,"out":["jar"]},{"id":"r_lantern","in":["workshop","jar","ink"],"keep":["workshop"],"time":6,"out":["lantern"]},{"id":"r_helmet","in":["workshop","glass","scrap"],"keep":["workshop"],"time":8,"out":["helmet"]},{"id":"r_flippers","in":["workshop","rope","sponge"],"keep":["workshop"],"time":6,"out":["flippers"]},{"id":"r_tank","in":["workshop","scrap","scrap","glass"],"keep":["workshop"],"time":8,"out":["tank"]},{"id":"r_gold","in":["pearlfarm","pearl","pearl","pearl"],"keep":["pearlfarm"],"time":10,"out":["goldpearl"]},{"id":"r_star","in":["glassworks","crystal","coral","coral"],"keep":["glassworks"],"time":12,"out":["starcoral"]},{"id":"r_hut","in":["W","stone","stone","driftwood"],"keep":["W"],"time":8,"out":["hut"]},{"id":"r_kelpfarm","in":["W","seaweed","seaweed","seaweed","sand"],"keep":["W"],"time":8,"out":["kelpfarm"]},{"id":"r_workshop","in":["W","driftwood","driftwood","stone"],"keep":["W"],"time":8,"out":["workshop"]},{"id":"r_glassworks","in":["W","stone","stone","scrap"],"keep":["W"],"time":8,"out":["glassworks"]},{"id":"r_kitchen","in":["W","stone","stone","coral"],"keep":["W"],"time":8,"out":["kitchen"]},{"id":"r_airpump","in":["W","scrap","scrap","glass"],"keep":["W"],"time":10,"out":["airpump"]},{"id":"r_pearlfarm","in":["W","mussel","mussel","coral","coral"],"keep":["W"],"time":10,"out":["pearlfarm"]},{"id":"r_market","in":["W","coral","coral","driftwood","driftwood"],"keep":["W"],"time":10,"out":["market"]},{"id":"r_school","in":["W","hut","coral","driftwood","driftwood"],"keep":["W"],"time":12,"out":["school"]},{"id":"r_baby","in":["school","diver","diver"],"keep":["school","diver","diver"],"time":20,"out":["diver"]},{"id":"r_dock","in":["W","driftwood","driftwood","driftwood","rope","rope"],"keep":["W"],"time":12,"out":["dock"]},{"id":"r_sub","in":["dock","diver","diver"],"keep":["dock","diver","diver"],"time":45,"out":[["pearl",20],["crystal",15],["chest",15],["goldpearl",8],["octopus",12],["turtle",10],["oldcoin",20]],"count":2,"expedition":1},{"id":"r_lanternhouse","in":["W","lantern","lantern","stone","stone"],"keep":["W"],"time":12,"out":["lanternhouse"]},{"id":"r_airbell","in":["W","glass","glass","glass","scrap","scrap","rope","rope"],"keep":["W"],"time":20,"out":["airbell"]}],"packs":[{"id":"lagoon","price":3,"count":3,"zone":"lagoon","fr":"Paquet du Lagon","en":"Lagoon pack","art":[2,8],"odds":[["rock",14],["seabed",12],["sandbank",14],["coralpatch",12],["wreck",12],["musselbed",8],["seaweed",10],["stone",6],["driftwood",6],["diver",4],["oxygen",2]]},{"id":"reef","price":8,"count":3,"zone":"reef","fr":"Paquet du Récif","en":"Reef pack","art":[2,9],"odds":[["coralpatch",14],["musselbed",12],["wreck",10],["crab",10],["octopus",8],["seahorse",8],["sponge",10],["pearl",8],["glass",8],["vent",6],["diver",6]]},{"id":"trench","price":15,"count":4,"zone":"trench","fr":"Paquet de la Fosse","en":"Trench pack","art":[2,10],"odds":[["crystal",14],["urchin",14],["turtle",8],["puffer",8],["vent",10],["scrap",14],["oldcoin",10],["chest",8],["pearl",8],["wreck",6]]}],"zones":{"lagoon":{"fr":"Le Lagon","en":"The Lagoon"},"reef":{"fr":"Le Récif","en":"The Reef"},"trench":{"fr":"La Fosse","en":"The Trench"}},"goals":[{"k":"make","c":"seaweed","n":2,"shells":2},{"k":"make","c":"kelpcake","n":1,"shells":2},{"k":"make","c":"stone","n":2,"shells":2},{"k":"make","c":"hut","n":1,"shells":3},{"k":"buy","n":1,"shells":2},{"k":"make","c":"workshop","n":1,"shells":3},{"k":"make","c":"rope","n":2,"shells":3},{"k":"make","c":"kitchen","n":1,"shells":3},{"k":"make","c":"net","n":1,"shells":3},{"k":"make","c":"glassworks","n":1,"shells":4},{"k":"make","c":"glass","n":3,"shells":4},{"k":"make","c":"airpump","n":1,"shells":5},{"k":"make","c":"market","n":1,"shells":5},{"k":"make","c":"school","n":1,"shells":5},{"k":"pop","n":4,"shells":6},{"k":"make","c":"lantern","n":2,"shells":6},{"k":"make","c":"lanternhouse","n":1,"shells":10},{"k":"make","c":"dock","n":1,"shells":8},{"k":"make","c":"pearlfarm","n":1,"shells":8},{"k":"recipes","n":25,"shells":10},{"k":"make","c":"airbell","n":1,"shells":20},{"k":"make","c":"starcoral","n":1,"shells":20},{"k":"pop","n":8,"shells":15}],"quests":[{"id":"make","target":15,"shells":3},{"id":"discover","target":1,"shells":3},{"id":"tides","target":3,"shells":4},{"id":"sell","target":10,"shells":3},{"id":"buy","target":2,"shells":3}],"login":[{"shells":3},{"card":"oxygen"},{"shells":5},{"card":"chest"},{"shells":8},{"card":"pearl"},{"shells":15}],"store":[{"id":"starter","price":"1,99 €","cards":["octopus","crab","turtle","seahorse"],"once":true},{"id":"theme","price":"2,99 €","theme":"night","once":true},{"id":"noads","price":"3,99 €","noAds":true,"once":true}]};window.CS_VERSION="1.0";window.CS_SPR={"anim_clown": "assets/anim_clown.png", "anim_jelly": "assets/anim_jelly.png", "anim_octopus": "assets/anim_octopus.png", "anim_turtle": "assets/anim_turtle.png", "anim_yellow": "assets/anim_yellow.png", "art_0_00": "assets/art_0_00.png", "art_0_01": "assets/art_0_01.png", "art_0_02": "assets/art_0_02.png", "art_0_03": "assets/art_0_03.png", "art_0_04": "assets/art_0_04.png", "art_0_05": "assets/art_0_05.png", "art_0_06": "assets/art_0_06.png", "art_0_07": "assets/art_0_07.png", "art_0_08": "assets/art_0_08.png", "art_0_09": "assets/art_0_09.png", "art_0_10": "assets/art_0_10.png", "art_0_11": "assets/art_0_11.png", "art_0_12": "assets/art_0_12.png", "art_0_13": "assets/art_0_13.png", "art_0_14": "assets/art_0_14.png", "art_0_15": "assets/art_0_15.png", "art_0_16": "assets/art_0_16.png", "art_0_17": "assets/art_0_17.png", "art_0_18": "assets/art_0_18.png", "art_0_19": "assets/art_0_19.png", "art_0_20": "assets/art_0_20.png", "art_0_21": "assets/art_0_21.png", "art_0_22": "assets/art_0_22.png", "art_0_23": "assets/art_0_23.png", "art_1_00": "assets/art_1_00.png", "art_1_01": "assets/art_1_01.png", "art_1_02": "assets/art_1_02.png", "art_1_03": "assets/art_1_03.png", "art_1_04": "assets/art_1_04.png", "art_1_05": "assets/art_1_05.png", "art_1_06": "assets/art_1_06.png", "art_1_07": "assets/art_1_07.png", "art_1_08": "assets/art_1_08.png", "art_1_09": "assets/art_1_09.png", "art_1_10": "assets/art_1_10.png", "art_1_11": "assets/art_1_11.png", "art_1_12": "assets/art_1_12.png", "art_1_13": "assets/art_1_13.png", "art_1_14": "assets/art_1_14.png", "art_1_15": "assets/art_1_15.png", "art_1_16": "assets/art_1_16.png", "art_1_17": "assets/art_1_17.png", "art_1_18": "assets/art_1_18.png", "art_1_19": "assets/art_1_19.png", "art_1_20": "assets/art_1_20.png", "art_1_21": "assets/art_1_21.png", "art_1_22": "assets/art_1_22.png", "art_1_23": "assets/art_1_23.png", "art_2_00": "assets/art_2_00.png", "art_2_01": "assets/art_2_01.png", "art_2_02": "assets/art_2_02.png", "art_2_03": "assets/art_2_03.png", "art_2_04": "assets/art_2_04.png", "art_2_05": "assets/art_2_05.png", "art_2_06": "assets/art_2_06.png", "art_2_07": "assets/art_2_07.png", "art_2_08": "assets/art_2_08.png", "art_2_09": "assets/art_2_09.png", "art_2_10": "assets/art_2_10.png", "art_2_11": "assets/art_2_11.png", "art_2_12": "assets/art_2_12.png", "art_2_13": "assets/art_2_13.png", "board": "assets/board.png", "frame_building": "assets/frame_building.png", "frame_creature": "assets/frame_creature.png", "frame_node": "assets/frame_node.png", "frame_rare": "assets/frame_rare.png", "frame_res": "assets/frame_res.png", "hero": "assets/hero.png", "logo": "assets/logo.png", "ui_arrows": "assets/ui_arrows.png", "ui_avatar": "assets/ui_avatar.png", "ui_bar": "assets/ui_bar.png", "ui_book": "assets/ui_book.png", "ui_deck": "assets/ui_deck.png", "ui_gear": "assets/ui_gear.png", "ui_pill": "assets/ui_pill.png", "ui_plus": "assets/ui_plus.png", "ui_refresh": "assets/ui_refresh.png", "ui_scroll": "assets/ui_scroll.png", "ui_slot": "assets/ui_slot.png", "ui_tide": "assets/ui_tide.png"};window.CS_PRIVACY="<h4>Politique de confidentialité — Coral Stack</h4>\n<p><b>En bref :</b> aucun compte, aucune inscription. Ta progression reste sur ton appareil, les achats passent par l’App Store ou Google Play, et le jeu affiche des publicités Google AdMob que tu peux refuser.</p>\n<h4>Ta sauvegarde reste sur ton appareil</h4>\n<p>Niveaux, objets et réglages sont enregistrés uniquement sur ton appareil. Nous ne les recevons jamais. Supprimer le jeu efface la sauvegarde.</p>\n<h4>Achats intégrés</h4>\n<p>Les paiements sont gérés par Apple (App Store) ou Google (Google Play). Nous ne recevons ni coordonnées bancaires ni identité, seulement la liste des produits que tu possèdes. « Restaurer les achats » te permet de les récupérer sur un autre appareil. Aucun achat ne donne d’objet tiré au hasard, et il n’y a aucun abonnement.</p>\n<h4>Publicité (Google AdMob)</h4>\n<p>Des publicités plein écran apparaissent entre deux parties, et des vidéos bonus sont proposées si tu le veux. L’achat « Sans pub » retire les publicités plein écran. Le SDK Google Mobile Ads peut collecter l’identifiant publicitaire de l’appareil (sur iPhone l’IDFA, seulement si tu l’autorises dans la demande d’Apple « Autoriser le suivi » ; sur Android l’identifiant publicitaire, que tu peux réinitialiser ou supprimer dans les réglages Android), ainsi que des données techniques et d’interaction avec les annonces. Dans l’EEE, au Royaume-Uni et en Suisse, un écran de consentement de Google (UMP) te permet d’accepter, de refuser ou de gérer tes choix. Si tu refuses, seules des publicités non personnalisées s’affichent. Tu peux changer d’avis à tout moment dans Réglages → Choix publicitaires. Comment Google utilise ces données : <a href=\"https://policies.google.com/technologies/ads\" target=\"_blank\" rel=\"noopener\">https://policies.google.com/technologies/ads</a></p>\n<h4>Mesure d’audience et plantages (Google Firebase)</h4>\n<p>Le jeu utilise Google Firebase Analytics et Firebase Crashlytics pour savoir comment il est joué (niveaux, durée des parties, écrans ouverts) et corriger les plantages. Ils collectent un identifiant d’installation aléatoire (pas l’identifiant publicitaire), le modèle d’appareil, la version du système, la langue, le pays déduit de l’adresse IP, des événements de jeu et, en cas de plantage, un rapport technique. Ces données ne servent pas à la publicité et ne sont pas reliées à ton identité : <a href=\"https://firebase.google.com/support/privacy\" target=\"_blank\" rel=\"noopener\">https://firebase.google.com/support/privacy</a></p>\n<h4>Ce que nous ne faisons pas</h4>\n<p>Aucun autre outil tiers que Google AdMob et Google Firebase, aucun profil, aucune vente de données, aucun accès aux contacts, photos, micro, caméra ou position GPS.</p>\n<h4>Enfants</h4>\n<p>Coral Stack s’adresse à un public général. Nous ne collectons sciemment aucune donnée d’enfant, et les publicités excluent les contenus sensibles.</p>\n<h4>Tes droits et contact</h4>\n<p>Nous ne détenons aucune donnée qui t’identifie : il n’y a donc rien à consulter ni à supprimer chez nous. Tu peux effacer ta partie dans les Réglages. Les données publicitaires se gèrent avec Réglages → Choix publicitaires ou les outils de Google. Pour toute question : <a href=\"mailto:contact@zackvision.fr\" target=\"_blank\">contact@zackvision.fr</a>. Politique complète : <a href=\"https://zackvision.fr/jeux/confidentialite/\" target=\"_blank\" rel=\"noopener\">https://zackvision.fr/jeux/confidentialite/</a></p>\n<hr>\n<h4>Privacy policy — Coral Stack</h4>\n<p><b>In short:</b> no account, no sign-up. Your progress stays on your device, purchases go through the App Store or Google Play, and the game shows Google AdMob ads that you can decline.</p>\n<p><b>Your save stays on your device:</b> levels, items and settings are kept only on your device. We never receive them. Deleting the game erases the save.</p>\n<p><b>In-app purchases:</b> payments are handled by Apple (App Store) or Google (Google Play). We receive no payment or identity details, only which products you own. Restore purchases lets you get them back on another device. No purchase gives a random item, and there is no subscription.</p>\n<p><b>Advertising (Google AdMob):</b> full-screen ads appear between games, and bonus videos are offered if you want them. The “No ads” purchase removes full-screen ads. The Google Mobile Ads SDK may collect your device’s advertising identifier (on iPhone the IDFA, only if you allow it in Apple’s prompt “Allow tracking”; on Android the advertising ID, which you can reset or delete in Android settings), as well as technical data and ad interaction data. In the EEA, the UK and Switzerland, Google’s consent screen (UMP) lets you accept, decline or manage your choices. If you decline, only non-personalised ads are shown. Change your mind any time in Settings → Ad choices. How Google uses this data: <a href=\"https://policies.google.com/technologies/ads\" target=\"_blank\" rel=\"noopener\">https://policies.google.com/technologies/ads</a></p>\n<p><b>Analytics and crash reports (Google Firebase):</b> the game uses Google Firebase Analytics and Firebase Crashlytics to understand how it is played (levels, session length, screens opened) and to fix crashes. They collect a random installation identifier (not the advertising identifier), device model, system version, language, the country inferred from the IP address, game events and, if the game crashes, a technical report. This data is not used for advertising and is not linked to your identity: <a href=\"https://firebase.google.com/support/privacy\" target=\"_blank\" rel=\"noopener\">https://firebase.google.com/support/privacy</a></p>\n<p><b>What we don’t do:</b> no third-party tools other than Google AdMob and Google Firebase, no profiles, no data sales, no access to contacts, photos, microphone, camera or GPS location.</p>\n<p><b>Children:</b> Coral Stack is meant for a general audience. We do not knowingly collect children’s data, and ads exclude sensitive content.</p>\n<p><b>Your rights and contact:</b> we hold no data that identifies you, so there is nothing to access or delete on our side. You can erase your progress in Settings. Ad data is managed with Settings → Ad choices or Google’s tools. Questions: <a href=\"mailto:contact@zackvision.fr\" target=\"_blank\">contact@zackvision.fr</a>. Full policy: <a href=\"https://zackvision.fr/jeux/confidentialite/\" target=\"_blank\" rel=\"noopener\">https://zackvision.fr/jeux/confidentialite/</a></p>\n";</script>
+<script>/* zvads.js : module de pubs commun aux jeux ZVision (04/12/2026), repris de Girouette v1204-1030 (validé testeur + Expert).
+ * Modèle : jarvis-kb/modele-pubs-jeux.md. Pont natif : window.webkit.messageHandlers.ads (iOS NativeAds.swift, Android AdsBridge.kt).
+ *
+ *   ZVADS.setup({ jeu:'shelfsort', defauts:{...}, pause:on=>{}, menus:['title','end'], estNouveau:()=>bool, enJeu:()=>bool })
+ *   ZVADS.inter(raison)        -> Promise<bool> interstitielle si les règles l'autorisent (sinon false, sans attendre)
+ *   ZVADS.video()              -> Promise<bool> vidéo récompensée, true seulement si la récompense est gagnée
+ *   ZVADS.ok()                 -> le SDK est prêt (sinon cacher les boutons vidéo)
+ *   ZVADS.banniere()           -> à appeler à chaque changement d'écran : bannière sur les menus seulement, zone sûre, jamais en jeu
+ *   ZVADS.choix()              -> formulaire « choix publicitaires » (réglages)
+ *   ZVADS.jouer(dt)            -> compteur de temps de jeu (protection du nouveau joueur)
+ * Règles (Expert 04/12) : interstitielle seulement si le tutoriel est fini, 3 min de jeu cumulées, partie/niveau >= premier,
+ * 75 s entre deux pubs (remis à zéro par une vidéo), jamais pendant le jeu. Réglages à distance : docs/ads/<jeu>.json.
+ * La bannière : les menus s'arrêtent au-dessus (html.ban + --ban), marge 44 px, compacte (html.tight) puis rien si ça ne tient pas. */
+(function (W) {
+  'use strict';
+  var D = W.document, DE = D.documentElement;
+  var Z = W.ZVADS = { prets: false, occupe: false, dernier: 0 };
+  var C = { jeu: 'jeu', defauts: {}, pause: function () {}, menus: [], estNouveau: function () { return false; }, enJeu: function () { return false; } };
+  var ADC = {}, CLE = '', PT = 0, BAN = false, BANH = 0, tk = 0;
+  function NH(n) { return W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers[n]; }
+  function natif(n, m) { var h = NH(n); return h ? Promise.resolve(h.postMessage(m)).catch(function () { return false; }) : Promise.resolve(null); }
+  Z.natif = natif; Z.NH = NH;
+  Z.setup = function (cfg) {
+    for (var k in cfg) C[k] = cfg[k];
+    CLE = 'zvads.' + C.jeu;
+    ADC = Object.assign({ gap: 75, premier: 4, minPlay: 180, between: true }, C.defauts);
+    try { Object.assign(ADC, JSON.parse(localStorage.getItem(CLE + '.adc') || '{}')); PT = +localStorage.getItem(CLE + '.pt') || 0; } catch (e) {}
+    try {
+      fetch('https://zackvision-dotcom.github.io/zack-games-ios/ads/' + C.jeu + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || typeof j !== 'object') return; var k2 = {};
+        for (var n in j) if (typeof j[n] === 'number' || typeof j[n] === 'boolean') k2[n] = j[n];
+        Object.assign(ADC, k2); try { localStorage.setItem(CLE + '.adc', JSON.stringify(k2)); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+    var go = function () { if (!NH('ads') || Z.lance) return; Z.lance = true;
+      natif('ads', { op: 'init' }).then(function (r) { Z.prets = !!r; if (Z.prets) Z.banniere(); return natif('ads', { op: 'status' }); })
+        .then(function (st) { Z.statut = st || null; if (C.statut) C.statut(st); }); };
+    W.addEventListener('pointerdown', go, { capture: true, once: true });
+    setTimeout(go, 1200);   // the shell also starts UMP + ATT at launch (iOS 7cac684)
+    W.addEventListener('resize', function () { if (Z.prets) Z.banniere(); });
+    return ADC;
+  };
+  Z.reglages = function () { return ADC; };
+  Z.ok = function () { return Z.prets; };
+  Z.jouer = function (dt) { PT += dt; if (Math.random() < 0.02) try { localStorage.setItem(CLE + '.pt', String(Math.round(PT))); } catch (e) {} };
+  function pause(on) {   /* tester 04/12: the game music must stop during the ad (it mixed with the ad sound) */
+    Z.occupe = on; try { C.pause(on); } catch (e) {}
+    try { var c = W.ZVK && W.ZVK.audio && W.ZVK.audio(); if (c) { if (on) c.suspend(); else c.resume(); } } catch (e) {}
+  }
+  Z.peutInter = function (n) {   // n = numéro de partie / niveau atteint
+    if (!Z.prets || C.estNouveau() || PT < ADC.minPlay || Date.now() - Z.dernier < ADC.gap * 1000) return false;
+    return (n || 0) >= ADC.premier;
+  };
+  Z.inter = function (n) {
+    if (!Z.peutInter(n)) return Promise.resolve(false);
+    pause(true);
+    return natif('ads', { op: 'interstitial' }).then(function (r) { pause(false); if (r) Z.dernier = Date.now(); return r; });
+  };
+  Z.video = function () {
+    if (!Z.prets || Z.occupe) return Promise.resolve(false);
+    pause(true);
+    return natif('ads', { op: 'rewarded' }).then(function (r) { pause(false); if (r === true) Z.dernier = Date.now(); return r === true; });
+  };
+  Z.choix = function () { return natif('ads', { op: 'consentForm' }); };
+  /* banner : the visible menu overlay must still fit above it, else no banner */
+  function menuVisible() { for (var i = 0; i < C.menus.length; i++) { var e = D.getElementById(C.menus[i]); if (e && !e.hidden) return e; } return null; }
+  function fits() { var m = menuVisible(); return !m || m.scrollHeight <= m.clientHeight + 1; }
+  function layout(h) {
+    DE.style.setProperty('--ban', h + 'px'); DE.classList.toggle('ban', h > 0); DE.classList.remove('tight');
+    if (h > 0 && !fits()) { DE.classList.add('tight'); if (!fits()) { DE.classList.remove('ban', 'tight'); DE.style.setProperty('--ban', '0px'); return false; } }
+    return true;
+  }
+  function check() { if (BAN && !(BANH > 0 && layout(BANH))) { layout(0); BAN = false; natif('ads', { op: 'banner', show: false }); } }
+  Z.banniere = function () {
+    if (!NH('ads') || !Z.prets) { if (DE.classList.contains('ban')) layout(0); return; }   // no SDK (web) or not ready yet: no reserved space
+    var show = !C.enJeu() && !!menuVisible() && W.innerHeight >= 600;
+    show = show && layout(BANH > 0 ? BANH : (W.innerWidth >= 728 ? 90 : 62));
+    if (!show) layout(0);
+    if (BAN === show) { if (BAN && show) check(); return; }
+    BAN = show; var t = ++tk;
+    natif('ads', { op: 'banner', show: show }).then(function (h) { if (!show || !BAN || t !== tk) return; BANH = h; check(); });
+  };
+  Z.recheck = check;
+})(window);
+</script>
+<script>// BETA IA — a simulated player inside the game, for tests and in-game video capture (spec: ZVisionAI/partage/spec-mode-beta-ia.md).
+// Shared by every game: copy this file into <game>/src/beta.js, load it BEFORE the game scripts, and register the game's
+// scenes after them with BETA.game({...}) (see <game>/src/beta-game.js).
+// Turned on only by the address (?beta=ia) and never inside the iOS app (the native store handler is present there).
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.store);
+  const ON = !NATIVE && Q.get('beta') === 'ia';
+  const num = (k, d) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : d; };
+  const opts = {
+    scene: Q.get('scene') || 'boucle', style: Q.get('style') || 'pro', seed: num('seed', 0), save: Q.get('save') || 'neuf',
+    vitesse: num('vitesse', 1), doigt: Q.get('doigt') !== '0', ui: Q.get('ui') || 'normal', duree: num('duree', 0),
+    format: Q.get('format') || '', log: Q.get('log') === '1', auto: Q.get('auto') !== '0',
+  };
+
+  // ---- seeded randomness: same seed, same game (needed to redo a take) ----
+  let rnd = Math.random;
+  function seedRandom(seed) {
+    let a = (seed >>> 0) || 1;
+    rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    Math.random = rnd;
+  }
+
+  // ---- game clock ----
+  // Normal mode: time runs ×1 to ×20 (performance.now, Date.now, requestAnimationFrame stamps and timers all follow).
+  // Capture mode (?capture=1, used by tools/beta-record.mjs): time stands still and only moves with BETA.step(ms),
+  // timers and animation frames included, so a slow PC still gives a perfect 30 frames per second video.
+  let scale = 1;
+  const CAPTURE = Q.get('capture') === '1';
+  const realPerf = performance.now.bind(performance), realDate = Date.now, realRaf = requestAnimationFrame.bind(window), realCaf = cancelAnimationFrame.bind(window);
+  const realSetTimeout = setTimeout.bind(window), realSetInterval = setInterval.bind(window), realClearTimeout = clearTimeout.bind(window), realClearInterval = clearInterval.bind(window);
+  let pBase = realPerf(), pV = pBase, dV = realDate();
+  const vPerf = () => CAPTURE ? pV : pV + (realPerf() - pBase) * scale;
+  function setSpeed(s) { if (CAPTURE) { scale = Math.max(0.1, s); return; } const now = realPerf(); pV = pV + (now - pBase) * scale; dV = dV + (now - pBase) * scale; pBase = now; scale = Math.max(0.1, s); }
+  let vAcc = 0;   // capture mode: milliseconds of video stepped so far
+  const videoNow = () => CAPTURE ? vAcc : realPerf();
+  // capture-mode scheduler
+  let tid = 1e6; const timers = new Map(); let rafs = [];
+  function installClock() {
+    performance.now = vPerf;
+    Date.now = () => Math.round(dV0 + (vPerf() - pV0));
+    if (!CAPTURE) {
+      window.requestAnimationFrame = cb => realRaf(() => cb(vPerf()));
+      window.setTimeout = (f, ms, ...a) => realSetTimeout(f, (ms || 0) / scale, ...a);
+      window.setInterval = (f, ms, ...a) => realSetInterval(f, (ms || 0) / scale, ...a);
+      return;
+    }
+    window.requestAnimationFrame = cb => { const id = ++tid; rafs.push([id, cb]); return id; };
+    window.cancelAnimationFrame = id => { rafs = rafs.filter(r => r[0] !== id); };
+    window.setTimeout = (f, ms, ...a) => { const id = ++tid; timers.set(id, { at: pV + Math.max(0, ms || 0), f, a, every: 0 }); return id; };
+    window.setInterval = (f, ms, ...a) => { const id = ++tid; const every = Math.max(1, ms || 0); timers.set(id, { at: pV + every, f, a, every }); return id; };
+    window.clearTimeout = window.clearInterval = id => { timers.delete(id); };
+  }
+  const pV0 = pV, dV0 = dV;
+  // Moves the game clock by ms (game time = ms × speed), runs due timers in order, then one animation frame, then lets the page paint.
+  async function step(ms) {
+    vAcc += ms; const target = pV + ms * scale;
+    // timers due now; one set from inside a callback waits for the next step (like a new browser task), so long jobs can slice themselves
+    const due = [...timers].filter(([, t]) => t.at <= target).sort((x, y) => x[1].at - y[1].at);
+    for (const [id, t] of due) {
+      if (timers.get(id) !== t) continue; pV = Math.max(pV, t.at);
+      if (t.every) { t.at += t.every; if (t.at <= target) t.at = target + 1e-3; } else timers.delete(id);
+      try { typeof t.f === 'function' ? t.f(...t.a) : null; } catch (e) { B.errors.push(String(e)); }
+      await Promise.resolve();
+    }
+    pV = target;
+    const q = rafs; rafs = []; for (const [, cb] of q) { try { cb(pV); } catch (e) { B.errors.push(String(e)); } }
+    for (const an of document.getAnimations ? document.getAnimations() : []) { try { if (an.playState === 'running') an.pause(); if (an.__bt == null) an.__bt = 0; an.__bt += ms * scale; an.currentTime = an.__bt; } catch (e) {} }
+    await new Promise(r => realRaf(() => realRaf(r)));   // two real frames: the canvas and the DOM are painted
+  }
+
+  // ---- journal ----
+  const t0 = () => (videoNow() - B.startedAt) / 1000;   // seconds of VIDEO since the scene started (what the editor cuts on), whatever the game speed
+  const B = {
+    on: ON, opts, log: [], marqueurs: [], sons: [], errors: [], running: false, startedAt: 0, scene: null, fps: 0, rnd: () => rnd(),
+    ev(type, data) { const e = { t: +t0().toFixed(2), type, ...(data || {}) }; B.log.push(e); if (opts.log) console.log('[BETA]', JSON.stringify(e)); return e; },
+    mark(label) { const m = { t: +t0().toFixed(2), label }; B.marqueurs.push(m); B.ev('moment', { label }); return m; },
+    state() { return { on: ON, running: B.running, ready: !!B.ready, scene: B.scene, t: +t0().toFixed(2), fps: B.fps, actions: B.log.filter(e => e.type === 'action').length, errors: B.errors.length, marqueurs: B.marqueurs, stuck: B.stuck || false }; },
+  };
+  window.BETA = B;
+  if (!ON) { B.start = B.stop = () => {}; B.game = () => {}; return; }
+
+  // synthetic touches have no real pointer behind them: capturing one must not throw inside the game's handler
+  for (const m of ['setPointerCapture', 'releasePointerCapture']) { const f = Element.prototype[m]; Element.prototype[m] = function (id) { try { return f.call(this, id); } catch (e) {} }; }
+  if (opts.seed) seedRandom(opts.seed);
+  installClock(); setSpeed(opts.vitesse);
+  // ---- sound in capture mode (?capture=1&audio=N seconds): every AudioContext the game creates is one OfflineAudioContext whose clock
+  // is the video clock, so each note and sound lands at its exact video time; BETA.renderAudio() then gives the soundtrack as a WAV ----
+  const AUDIO_LEN = CAPTURE ? num('audio', 0) : 0;
+  // The buffer only covers the clip itself (not the preparation, which can last minutes of game time): the audio clock stays at 0
+  // until the recording starts, then runs from LEAD seconds. Whatever the preparation played is stacked before LEAD and muted by
+  // a master gain, so the render is short (rendering 150 s of unused preparation made 30 s clips time out).
+  let offCtx = null, audioOrigin = null;
+  const LEAD = 1;
+  if (AUDIO_LEN > 0 && window.OfflineAudioContext) {
+    const RATE = 48000;   // the App Store previews are 48 kHz
+    offCtx = new OfflineAudioContext(1, Math.ceil((AUDIO_LEN + LEAD) * RATE), RATE);   // mono keeps memory low on an 8 GB PC
+    const realDest = offCtx.destination, master = offCtx.createGain();
+    master.gain.setValueAtTime(0, 0); master.gain.setValueAtTime(1, LEAD); master.connect(realDest);
+    Object.defineProperty(offCtx, 'destination', { get: () => master });
+    Object.defineProperty(offCtx, 'currentTime', { get: () => {
+      if (audioOrigin == null) { if (!B.ready) return 0; audioOrigin = B.startedAt; }
+      return LEAD + Math.max(0, videoNow() - audioOrigin) / 1000; } });
+    Object.defineProperty(offCtx, 'state', { get: () => 'running' });
+    offCtx.resume = () => Promise.resolve(); offCtx.suspend = () => Promise.resolve(); offCtx.close = () => Promise.resolve();
+    offCtx.outputLatency = 0; offCtx.baseLatency = 0;
+    // a source started or stopped "now" (no time, or a time already past on the video clock) would play from the very start of the
+    // offline buffer: the game's sound would sit at full level under the whole clip. Clamp those times to the video clock.
+    for (const P of [AudioScheduledSourceNode.prototype, AudioBufferSourceNode.prototype]) {
+      if (!Object.prototype.hasOwnProperty.call(P, 'start')) continue; const st = P.start, sp = P.stop;
+      P.start = function (when, ...a) { if (this.context === offCtx) { const now = offCtx.currentTime; if (!(when > now)) when = now; } return st.call(this, when, ...a); };
+      if (Object.prototype.hasOwnProperty.call(P, 'stop')) P.stop = function (when) { if (this.context === offCtx) { const now = offCtx.currentTime; if (!(when > now)) when = now; } return sp.call(this, when); };
+    }
+    const Fake = function () { return offCtx; };
+    window.AudioContext = Fake; window.webkitAudioContext = Fake;
+  }
+  // renders the soundtrack and returns `dur` seconds from the start of the recording, as a 16-bit stereo WAV in base64
+  B.renderAudio = async (from, dur) => {
+    if (!offCtx) return '';
+    const buf = await offCtx.startRendering(), r = buf.sampleRate, a = Math.floor(LEAD * r), n = Math.min(buf.length - a, Math.floor(dur * r));
+    const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, out = new DataView(new ArrayBuffer(44 + n * 4));
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) out.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+    out.setUint32(24, r, true); out.setUint32(28, r * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 4, true);
+    // peak limiter at -1 dBFS (instant attack, 150 ms release): no clipping even when many sounds start together
+    const CEIL = 0.89, rel = Math.exp(-1 / (0.15 * r)); let gain = 1;
+    for (let i = 0; i < n; i++) { const pk = Math.max(Math.abs(L[a + i]), Math.abs(R[a + i])), need = pk * gain > CEIL ? CEIL / pk : 1;
+      gain = need < gain ? need : Math.min(1, need, 1 - (1 - gain) * rel);
+      out.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[a + i] * gain)) * 32767, true); out.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[a + i] * gain)) * 32767, true); }
+    const bytes = new Uint8Array(out.buffer); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  addEventListener('error', e => { B.errors.push(String(e.message)); B.ev('erreur', { msg: String(e.message) }); });
+  addEventListener('unhandledrejection', e => { B.errors.push(String(e.reason)); B.ev('erreur', { msg: String(e.reason) }); });
+  // FPS (real frames per real second)
+  (() => { let n = 0, last = realPerf(); const f = () => { n++; const now = realPerf(); if (now - last >= 1000) { B.fps = Math.round(n * 1000 / (now - last)); n = 0; last = now; } realRaf(f); }; realRaf(f); })();
+
+  // ---- the finger and the real gestures ----
+  const css = `#beta-finger{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;z-index:2147483646;
+    background:radial-gradient(circle,rgba(255,255,255,.95) 0 30%,rgba(255,255,255,.55) 31% 60%,rgba(255,255,255,0) 61%);box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform .08s, opacity .2s;opacity:0}
+    #beta-finger.down{transform:scale(.78)}#beta-finger.on{opacity:1}
+    .beta-ring{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid rgba(255,255,255,.9);pointer-events:none;z-index:2147483645;animation:betaRing .45s ease-out forwards}
+    @keyframes betaRing{to{transform:scale(3.2);opacity:0}}
+    #beta-end{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(10,10,20,.82);color:#fff;font:900 28px system-ui;text-align:center;animation:betaFade .5s}
+    #beta-end img{max-width:72%;max-height:40%}@keyframes betaFade{from{opacity:0}}
+    body.beta-propre .beta-hide{display:none!important}`;
+  let finger = null, fx = innerWidth / 2, fy = innerHeight * 0.75;
+  function ensureUI() {
+    if (finger || !document.body) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    finger = document.createElement('div'); finger.id = 'beta-finger'; document.body.appendChild(finger);
+    if (opts.ui === 'propre') document.body.classList.add('beta-propre');
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));           // game-time ms (follows the speed)
+  const realWait = ms => new Promise(r => setTimeout(r, ms * scale));   // gesture timing (a finger moves at human speed whatever the game speed)
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  const jitter = (a, b) => a + (b - a) * rnd();
+  const pace = () => opts.style === 'rapide' ? [250, 550] : opts.style === 'debutant' ? [900, 2200] : [600, 1400];
+  function place(x, y) { fx = x; fy = y; if (finger) finger.style.transform = '', finger.style.left = x + 'px', finger.style.top = y + 'px'; }
+  async function moveTo(x, y) {
+    ensureUI(); if (finger && opts.doigt) finger.classList.add('on');
+    const sx = fx, sy = fy, d = Math.hypot(x - sx, y - sy), dur = Math.min(350, 150 + d * 0.5) * scale, t = performance.now();
+    const cx = (sx + x) / 2 + (sy - y) * 0.18, cy = (sy + y) / 2 + (x - sx) * 0.18;   // gentle curve
+    while (true) { const k = Math.min(1, (performance.now() - t) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const px = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * cx + e * e * x, py = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * cy + e * e * y; place(px, py);
+      if (k >= 1) break; await frame(); }
+  }
+  function fire(type, x, y, target) {
+    const el = target || document.elementFromPoint(x, y) || document.body;
+    const common = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, button: 0, buttons: type.endsWith('down') || type.endsWith('move') ? 1 : 0, view: window };
+    if (type.startsWith('pointer')) el.dispatchEvent(new PointerEvent(type, { ...common, pointerId: 7, pointerType: 'touch', isPrimary: true }));
+    else el.dispatchEvent(new MouseEvent(type, common));
+    return el;
+  }
+  function ring(x, y) { if (!opts.doigt || !document.body) return; const r = document.createElement('div'); r.className = 'beta-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 500 * scale); }
+  // A tap where a finger would land: pointer + mouse events, then a click on the element under it.
+  async function tap(x, y, label) {
+    if (!B.running) return; await moveTo(x, y); await realWait(jitter(40, 110));
+    if (finger) finger.classList.add('down'); ring(x, y);
+    const el = fire('pointerdown', x, y); fire('mousedown', x, y, el); await realWait(jitter(50, 90));
+    fire('pointerup', x, y, el); fire('mouseup', x, y, el); el.click && el.click();
+    if (finger) finger.classList.remove('down');
+    B.ev('action', { action: 'tap', x: Math.round(x), y: Math.round(y), cible: label || describe(el) });
+  }
+  async function drag(x1, y1, x2, y2, label, ms = 420) {
+    if (!B.running) return; await moveTo(x1, y1); await realWait(jitter(60, 120)); if (finger) finger.classList.add('down');
+    const el = fire('pointerdown', x1, y1); fire('mousedown', x1, y1, el); const t = performance.now(); let k = 0; ms *= scale;
+    while (k < 1) { k = Math.min(1, (performance.now() - t) / ms); const e = 1 - Math.pow(1 - k, 3), x = x1 + (x2 - x1) * e, y = y1 + (y2 - y1) * e; place(x, y); fire('pointermove', x, y, el); fire('mousemove', x, y, el); await frame(); }
+    const end = document.elementFromPoint(x2, y2) || el; fire('pointerup', x2, y2, end); fire('mouseup', x2, y2, end); if (finger) finger.classList.remove('down');
+    B.ev('action', { action: 'glisser', x: Math.round(x1), y: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2), cible: label || describe(el) });
+  }
+  const describe = el => el ? (el.dataset && Object.keys(el.dataset).length ? Object.entries(el.dataset).map(([k, v]) => k + '=' + v).join(',') : (el.id || el.tagName.toLowerCase())) : '';
+  // Tap a DOM element by selector (its visible centre). Returns false when it is not on screen.
+  async function tapEl(sel, label) {
+    const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el) return false;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) { el.scrollIntoView && el.scrollIntoView({ block: 'center' }); await realWait(150); }
+    const q = el.getBoundingClientRect(); if (!q.width) return false;
+    await tap(q.left + q.width * jitter(0.4, 0.6), q.top + q.height * jitter(0.4, 0.6), label); return true;
+  }
+  const think = () => wait(jitter(...pace()));   // the pause a person takes between two actions
+
+  // ---- sounds: the game passes its SFX object; every call is logged with its time (the Monteur re-syncs the track) ----
+  // only what is on camera (after 'pret'), one entry per sound name every 60 ms, at most 4000 (a time-lapse plays thousands of sounds)
+  const lastSon = {};
+  function logSon(k) { if (!B.ready || B.sons.length >= 4000) return; const t = t0(); if (lastSon[k] != null && t - lastSon[k] < 0.06) return; lastSon[k] = t; B.sons.push({ t: +t.toFixed(3), son: k }); }
+  // a fast-forward (an ellipsis, speed > 1) can fire a dozen sounds in the same 130 ms: they add up and clip. On camera, the same sound
+  // plays at most once every 90 ms and at most 5 sounds start in any 130 ms window (testeur, 23/11: Crumble Crew progression at 0 dB).
+  const lastPlay = {}, recent = [];
+  function allowSon(k) { const t = performance.now(); if (lastPlay[k] != null && t - lastPlay[k] < 90) return false;
+    while (recent.length && t - recent[0] > 130) recent.shift(); if (recent.length >= 5) return false; recent.push(t); lastPlay[k] = t; return true; }
+  function wrapSfx(sfx) { if (!sfx) return; for (const k of Object.keys(sfx)) { const f = sfx[k]; if (typeof f !== 'function') continue; sfx[k] = function (...a) { if (!allowSon(k)) return; logSon(k); return f.apply(this, a); }; } }
+
+  // ---- stuck detection: no progress for 60 s of game time ----
+  function watchStuck(progress) {
+    let last = null, since = performance.now();
+    const iv = setInterval(() => { if (!B.running) return clearInterval(iv); let p; try { p = JSON.stringify(progress()); } catch (e) { p = 'err'; }
+      if (p !== last) { last = p; since = performance.now(); B.stuck = false; }
+      else if (performance.now() - since > 60000 && !B.stuck) { B.stuck = true; B.ev('blocage', { etat: p }); } }, 1000);
+  }
+
+  // ---- end card ----
+  function endCard() {
+    if (!G.logo && !G.endText) return;
+    const el = document.createElement('div'); el.id = 'beta-end';
+    el.innerHTML = (G.logo ? `<img src="${G.logo()}" alt="">` : '') + `<div>${G.endText ? G.endText() : 'Joue gratuitement'}</div>`;
+    document.body.appendChild(el); if (finger) finger.classList.remove('on');
+  }
+
+  // ---- scenes ----
+  let G = {};
+  const api = { tap, drag, tapEl, wait, think, realWait, mark: B.mark, ev: B.ev, rnd: () => rnd(), jitter, opts, running: () => B.running, speed: setSpeed };
+  B.game = def => { G = def || {}; wrapSfx(G.sfx); if (opts.auto) { const go = () => setTimeout(() => B.start(), 300); document.readyState === 'complete' ? go() : addEventListener('load', go); } };
+  B.start = async (o = {}) => {
+    Object.assign(opts, o); if (o.vitesse) setSpeed(o.vitesse); if (o.seed) seedRandom(o.seed);
+    ensureUI(); if (B.running) return; const fn = G.scenes && G.scenes[opts.scene];
+    if (!fn) { B.ev('erreur', { msg: 'scène inconnue : ' + opts.scene }); return; }
+    B.running = true; B.ready = false; B.scene = opts.scene; B.log.length = 0; B.marqueurs.length = 0; B.sons.length = 0; B.startedAt = videoNow();
+    B.ev('debut', { scene: opts.scene, style: opts.style, seed: opts.seed, save: opts.save, vitesse: opts.vitesse });
+    if (G.progress) watchStuck(G.progress);
+    const stopAt = opts.duree ? opts.duree * 1000 : 0;   // video time, counted from 'pret'
+    if (stopAt) (async () => { while (B.running && !(B.ready && videoNow() - B.startedAt >= stopAt)) await wait(100); if (B.running) { B.stop(); endCard(); } })();
+    try { if (G.prepare) await G.prepare(opts.save, api);
+      B.startedAt = videoNow(); B.marqueurs.length = 0; B.sons.length = 0; B.ready = true; B.ev('pret');   // recording starts here
+      await fn(api); }
+    catch (e) { if (B.running) { B.errors.push(String(e)); B.ev('erreur', { msg: String(e && e.message || e) }); } }
+    if (B.running && opts.scene !== 'idle') { B.stop(); if (opts.duree) endCard(); }
+  };
+  B.stop = () => { if (!B.running) return; B.running = false; B.ev('fin', { fps: B.fps, erreurs: B.errors.length }); if (finger) finger.classList.remove('on'); };
+  B.api = api; B.step = step; B.capture = CAPTURE;
+})();
+</script>
+<script>// Coral Stack — UI texts in 6 languages; card names come from cards.json (FR/EN, others fall back to EN).
+window.I18N = (() => {
+  const L = ['fr', 'en', 'es', 'de', 'pt', 'it'];
+  const T = {
+    subtitle: ['Bâtis ta colonie sous la mer', 'Build an Undersea Colony', 'Construye tu colonia submarina', 'Bau deine Unterwasserkolonie', 'Construa sua colônia submarina', 'Costruisci la tua colonia sottomarina'],
+    play: ['Plonger', 'Dive in', 'Sumergirse', 'Abtauchen', 'Mergulhar', 'Tuffati'],
+    cont: ['Continuer', 'Continue', 'Continuar', 'Weiter', 'Continuar', 'Continua'],
+    tide: ['Marée', 'Tide', 'Marea', 'Gezeit', 'Maré', 'Marea'],
+    tideEnd: ['Fin de la marée', 'End of the tide', 'Fin de la marea', 'Ende der Gezeit', 'Fim da maré', 'Fine della marea'],
+    fed: ['Habitants nourris', 'Residents fed', 'Habitantes alimentados', 'Bewohner versorgt', 'Moradores alimentados', 'Abitanti nutriti'],
+    asleep: ['endormi', 'asleep', 'dormido', 'schläft', 'dormindo', 'addormentato'],
+    sleepers: ['{n} habitant(s) se sont endormis : il manquait de l’oxygène ou un repas. Ils feront une sieste au début de la prochaine marée.', '{n} resident(s) fell asleep: they lacked oxygen or a meal. They will nap at the start of the next tide.', '{n} habitante(s) se durmieron por falta de oxígeno o comida.', '{n} Bewohner sind eingeschlafen: Sauerstoff oder Essen fehlte.', '{n} morador(es) adormeceram: faltou oxigênio ou comida.', '{n} abitante/i si sono addormentati: mancava ossigeno o cibo.'],
+    allFed: ['Tout le monde a respiré et mangé !', 'Everyone breathed and ate!', '¡Todos respiraron y comieron!', 'Alle haben geatmet und gegessen!', 'Todos respiraram e comeram!', 'Tutti hanno respirato e mangiato!'],
+    oxygen: ['Oxygène', 'Oxygen', 'Oxígeno', 'Sauerstoff', 'Oxigênio', 'Ossigeno'],
+    food: ['Repas', 'Meals', 'Comida', 'Essen', 'Refeições', 'Pasti'],
+    residents: ['Habitants', 'Residents', 'Habitantes', 'Bewohner', 'Moradores', 'Abitanti'],
+    nextTide: ['Marée suivante', 'Next tide', 'Siguiente marea', 'Nächste Gezeit', 'Próxima maré', 'Marea successiva'],
+    packs: ['Paquets de cartes', 'Card packs', 'Sobres de cartas', 'Kartenpacks', 'Pacotes de cartas', 'Pacchetti di carte'],
+    buy: ['Acheter', 'Buy', 'Comprar', 'Kaufen', 'Comprar', 'Compra'],
+    odds: ['Chances', 'Odds', 'Probabilidades', 'Chancen', 'Chances', 'Probabilità'],
+    lockedZone: ['Débloqué par : {s}', 'Unlocked by: {s}', 'Se desbloquea con: {s}', 'Freigeschaltet durch: {s}', 'Desbloqueado por: {s}', 'Sbloccato da: {s}'],
+    freePack: ['Paquet gratuit', 'Free pack', 'Sobre gratis', 'Gratis-Pack', 'Pacote grátis', 'Pacchetto gratis'],
+    wake: ['Réveiller les dormeurs', 'Wake the sleepers', 'Despertar a los dormidos', 'Schläfer wecken', 'Acordar quem dorme', 'Sveglia chi dorme'],
+    finishNow: ['Finir tout de suite', 'Finish now', 'Terminar ya', 'Sofort fertig', 'Terminar já', 'Finisci subito'],
+    watch: ['Pub', 'Ad', 'Anuncio', 'Werbung', 'Anúncio', 'Pub'],
+    testAd: ['Publicité de test', 'Test advert', 'Anuncio de prueba', 'Testwerbung', 'Anúncio de teste', 'Pubblicità di prova'],
+    book: ['Recettes', 'Recipes', 'Recetas', 'Rezepte', 'Receitas', 'Ricette'],
+    bookTitle: ['Livre de recettes', 'Recipe book', 'Libro de recetas', 'Rezeptbuch', 'Livro de receitas', 'Libro delle ricette'],
+    wornOut: ["{s} est épuisé", "{s} is used up", "{s} se agotó", "{s} ist erschöpft", "{s} se esgotou", "{s} è esaurito"],
+    lastUse: ["{s} : dernière récolte !", "{s}: last harvest!", "{s}: ¡última cosecha!", "{s}: letzte Ernte!", "{s}: última colheita!", "{s}: ultimo raccolto!"],
+    noMatch: ["Rien ne se passe…", "Nothing happens…", "No pasa nada…", "Nichts passiert…", "Nada acontece…", "Non succede niente…"],
+    tryWith: ["Essaie {a} avec {b}.", "Try {a} with {b}.", "Prueba {a} con {b}.", "Versuch {a} mit {b}.", "Tente {a} com {b}.", "Prova {a} con {b}."],
+    aWorker: ["un habitant", "a worker", "un habitante", "einen Bewohner", "um morador", "un abitante"],
+    newTag: ["NOUVEAU !", "NEW!", "¡NUEVO!", "NEU!", "NOVO!", "NUOVO!"],
+    tutClock: ["Le chrono attend la fin du tutoriel", "The clock waits for the tutorial", "El reloj espera al tutorial", "Die Uhr wartet auf das Tutorial", "O relógio espera o tutorial", "Il timer aspetta il tutorial"],
+    hint: ['Indice', 'Hint', 'Pista', 'Tipp', 'Dica', 'Indizio'],
+    shop: ['Boutique', 'Shop', 'Tienda', 'Shop', 'Loja', 'Negozio'],
+    quests: ['Défis', 'Challenges', 'Retos', 'Aufgaben', 'Desafios', 'Sfide'],
+    drawer: ['Tiroir', 'Drawer', 'Cajón', 'Schublade', 'Gaveta', 'Cassetto'],
+    drawerHint: ['Glisse une carte ici pour la ranger', 'Drop a card here to store it', 'Suelta una carta aquí para guardarla', 'Karte hier ablegen zum Aufbewahren', 'Solte uma carta aqui para guardar', 'Trascina qui una carta per riporla'],
+    settings: ['Réglages', 'Settings', 'Ajustes', 'Einstellungen', 'Ajustes', 'Impostazioni'],
+    sound: ['Sons', 'Sounds', 'Sonidos', 'Töne', 'Sons', 'Suoni'], music: ['Musique', 'Music', 'Música', 'Musik', 'Música', 'Musica'],
+    vibration: ['Vibrations', 'Vibration', 'Vibración', 'Vibration', 'Vibração', 'Vibrazione'], language: ['Langue', 'Language', 'Idioma', 'Sprache', 'Idioma', 'Lingua'],
+    buyFail: ['L’achat n’a pas abouti. Rien n’a été payé.', 'The purchase did not go through. Nothing was charged.', 'La compra no se completó. No se cobró nada.', 'Der Kauf ist fehlgeschlagen. Es wurde nichts berechnet.', 'A compra não foi concluída. Nada foi cobrado.', 'L’acquisto non è andato a buon fine. Nessun addebito.'],
+    buyPending: ['Achat en attente de validation', 'Purchase waiting for approval', 'Compra pendiente de aprobación', 'Kauf wartet auf Genehmigung', 'Compra aguardando aprovação', 'Acquisto in attesa di approvazione'],
+    restore: ['Restaurer les achats', 'Restore purchases', 'Restaurar compras', 'Käufe wiederherstellen', 'Restaurar compras', 'Ripristina acquisti'],
+    restored: ['Achats restaurés', 'Purchases restored', 'Compras restauradas', 'Käufe wiederhergestellt', 'Compras restauradas', 'Acquisti ripristinati'],
+    privacy: ['Confidentialité', 'Privacy', 'Privacidad', 'Datenschutz', 'Privacidade', 'Privacy'],
+    adChoices: ['Choix publicitaires', 'Ad choices', 'Opciones de anuncios', 'Werbe-Einstellungen', 'Escolhas de anúncios', 'Scelte pubblicitarie'],
+    reset: ['Effacer la partie', 'Erase progress', 'Borrar partida', 'Spielstand löschen', 'Apagar progresso', 'Cancella partita'],
+    resetSure: ['Tout effacer ? C’est définitif.', 'Erase everything? This cannot be undone.', '¿Borrar todo? No se puede deshacer.', 'Alles löschen? Endgültig.', 'Apagar tudo? Não tem volta.', 'Cancellare tutto? È definitivo.'],
+    close: ['Fermer', 'Close', 'Cerrar', 'Schließen', 'Fechar', 'Chiudi'], cancel: ['Annuler', 'Cancel', 'Cancelar', 'Abbrechen', 'Cancelar', 'Annulla'], ok: ['OK', 'OK', 'OK', 'OK', 'OK', 'OK'],
+    consentTitle: ['Tes données, ton choix', 'Your data, your choice', 'Tus datos, tu elección', 'Deine Daten, deine Wahl', 'Seus dados, sua escolha', 'I tuoi dati, la tua scelta'],
+    consentText: ['Coral Stack est gratuit grâce à quelques pubs, toujours au choix sauf entre deux marées. Acceptes-tu des pubs personnalisées ? Tu peux changer d’avis dans les réglages.', 'Coral Stack is free thanks to a few ads, always optional except between two tides. Do you accept personalised ads? You can change this in settings.', 'Coral Stack es gratis gracias a algunos anuncios, siempre opcionales salvo entre mareas. ¿Aceptas anuncios personalizados?', 'Coral Stack ist dank weniger Werbung kostenlos, freiwillig außer zwischen den Gezeiten. Personalisierte Werbung erlauben?', 'Coral Stack é grátis graças a alguns anúncios, opcionais exceto entre marés. Aceita anúncios personalizados?', 'Coral Stack è gratis grazie a poche pubblicità, facoltative tranne tra le maree. Accetti pubblicità personalizzate?'],
+    accept: ['Accepter', 'Accept', 'Aceptar', 'Akzeptieren', 'Aceitar', 'Accetta'], refuse: ['Refuser', 'Decline', 'Rechazar', 'Ablehnen', 'Recusar', 'Rifiuta'],
+    newRecipe: ['Nouvelle recette : {s} !', 'New recipe: {s}!', '¡Nueva receta: {s}!', 'Neues Rezept: {s}!', 'Nova receita: {s}!', 'Nuova ricetta: {s}!'],
+    goal: ['Objectif', 'Goal', 'Objetivo', 'Ziel', 'Objetivo', 'Obiettivo'],
+    gMake: ['Fabrique {n} × {s}', 'Make {n} × {s}', 'Fabrica {n} × {s}', 'Stelle {n} × {s} her', 'Faça {n} × {s}', 'Crea {n} × {s}'],
+    gBuy: ['Ouvre un paquet de cartes', 'Open a card pack', 'Abre un sobre', 'Öffne ein Kartenpack', 'Abra um pacote', 'Apri un pacchetto'],
+    gPop: ['Atteins {n} habitants', 'Reach {n} residents', 'Llega a {n} habitantes', 'Erreiche {n} Bewohner', 'Chegue a {n} moradores', 'Raggiungi {n} abitanti'],
+    gRecipes: ['Découvre {n} recettes', 'Discover {n} recipes', 'Descubre {n} recetas', 'Entdecke {n} Rezepte', 'Descubra {n} receitas', 'Scopri {n} ricette'],
+    goalDone: ['Objectif réussi ! +{n} coquillages', 'Goal done! +{n} shells', '¡Objetivo! +{n} conchas', 'Ziel erreicht! +{n} Muscheln', 'Objetivo! +{n} conchas', 'Obiettivo! +{n} conchiglie'],
+    freeMode: ['Mode libre : bâtis la colonie de tes rêves', 'Free mode: build your dream colony', 'Modo libre', 'Freies Spiel', 'Modo livre', 'Modalità libera'],
+    zoneOpen: ['Nouvelle zone : {s} ! Ses paquets sont en vente.', 'New zone: {s}! Its packs are on sale.', '¡Nueva zona: {s}!', 'Neue Zone: {s}!', 'Nova zona: {s}!', 'Nuova zona: {s}!'],
+    noShells: ['Pas assez de coquillages', 'Not enough shells', 'No hay conchas', 'Nicht genug Muscheln', 'Conchas insuficientes', 'Conchiglie insufficienti'],
+    tapOpen: ['Touche pour ouvrir', 'Tap to open', 'Toca para abrir', 'Zum Öffnen tippen', 'Toque para abrir', 'Tocca per aprire'],
+    sold: ['Vendu : +{n}', 'Sold: +{n}', 'Vendido: +{n}', 'Verkauft: +{n}', 'Vendido: +{n}', 'Venduto: +{n}'],
+    tu_diver: ['Touche un plongeur', 'Tap a diver', 'Toca un buzo', 'Tippe einen Taucher an', 'Toque num mergulhador', 'Tocca un sub'],
+    tu_seabed: ['Puis le champ d’algues', 'Then the seaweed bed', 'Luego el campo de algas', 'Dann das Algenfeld', 'Depois o campo de algas', 'Poi il campo di alghe'],
+    tu_cake: ['Plongeur + 2 algues = galette !', 'Diver + 2 seaweeds = kelp cake!', 'Buzo + 2 algas = galleta', 'Taucher + 2 Algen = Kuchen', 'Mergulhador + 2 algas = bolacha', 'Sub + 2 alghe = galletta'],
+    skip: ['Passer', 'Skip', 'Saltar', 'Überspringen', 'Pular', 'Salta'], tuReplay: ['Revoir le tutoriel', 'Replay the tutorial', 'Ver el tutorial', 'Tutorial ansehen', 'Rever o tutorial', 'Rivedi il tutorial'],
+    tut3: ['Fin de marée : chacun veut oxygène et repas !', 'Tide end: everyone needs oxygen and food!', 'Al final de la marea, cada uno necesita oxígeno y comida.', 'Am Ende der Gezeit braucht jeder Sauerstoff und Essen.', 'No fim da maré, todos precisam de oxigênio e comida.', 'A fine marea servono ossigeno e cibo.'],
+    login: ['Cadeau du jour', 'Daily gift', 'Regalo diario', 'Tagesgeschenk', 'Presente do dia', 'Regalo del giorno'], claim: ['Récupérer', 'Claim', 'Recoger', 'Abholen', 'Pegar', 'Ritira'],
+    day: ['Jour', 'Day', 'Día', 'Tag', 'Dia', 'Giorno'], done: ['Fait', 'Done', 'Hecho', 'Erledigt', 'Feito', 'Fatto'],
+    qmake: ['Fabriquer {n} cartes', 'Make {n} cards', 'Fabricar {n} cartas', '{n} Karten herstellen', 'Fazer {n} cartas', 'Crea {n} carte'],
+    qdiscover: ['Découvrir une recette', 'Discover a recipe', 'Descubrir una receta', 'Ein Rezept entdecken', 'Descobrir uma receita', 'Scopri una ricetta'],
+    qtides: ['Finir {n} marées', 'Finish {n} tides', 'Terminar {n} mareas', '{n} Gezeiten beenden', 'Terminar {n} marés', 'Finisci {n} maree'],
+    qsell: ['Gagner {n} coquillages au marché', 'Earn {n} shells at the market', 'Ganar {n} conchas en el mercado', '{n} Muscheln am Markt verdienen', 'Ganhar {n} conchas no mercado', 'Guadagna {n} conchiglie al mercato'],
+    qbuy: ['Ouvrir {n} paquets', 'Open {n} packs', 'Abrir {n} sobres', '{n} Packs öffnen', 'Abrir {n} pacotes', 'Apri {n} pacchetti'],
+    testBuy: ['Achat de test : aucun paiement réel. Valider ?', 'Test purchase: no real payment. Confirm?', 'Compra de prueba: sin pago real. ¿Confirmar?', 'Testkauf: keine echte Zahlung. Bestätigen?', 'Compra de teste: sem pagamento. Confirmar?', 'Acquisto di prova: nessun pagamento. Confermi?'],
+    owned: ['Acquis', 'Owned', 'Comprado', 'Gekauft', 'Comprado', 'Acquistato'],
+    sStarter: ['Pack de démarrage', 'Starter pack', 'Pack inicial', 'Starterpaket', 'Pacote inicial', 'Pacchetto iniziale'],
+    oxyGone: ['Les bulles en trop sont remontées à la surface', 'Spare bubbles floated up to the surface', 'Las burbujas sobrantes subieron', 'Überschüssige Blasen sind aufgestiegen', 'As bolhas extras subiram', 'Le bolle in più sono risalite'],
+    sStarterSub: ['4 créatures fixes, aucun tirage', '4 set creatures, no random draw', '4 criaturas fijas, sin sorteo', '4 feste Kreaturen, keine Zufallsziehung', '4 criaturas fixas, sem sorteio', '4 creature fisse, nessuna estrazione'],
+    sTheme: ['Thème « Nuit bioluminescente »', '“Bioluminescent night” theme', 'Tema noche bioluminiscente', 'Thema „Leuchtende Nacht“', 'Tema noite bioluminescente', 'Tema notte bioluminescente'],
+    sNoAds: ['Sans pub', 'No ads', 'Sin anuncios', 'Werbefrei', 'Sem anúncios', 'Senza pubblicità'],
+    sNoAdsSub: ['Plus de pubs entre les marées, plus de bannière (les bonus restent)', 'No more ads between tides, no more banner (bonuses stay)', 'Sin anuncios entre mareas ni banner', 'Keine Werbung zwischen Gezeiten, kein Banner', 'Sem anúncios entre marés nem banner', 'Niente pubblicità tra le maree né banner'],
+    bonusT: ['Coquillages gratuits', 'Free shells', 'Conchas gratis', 'Gratis-Muscheln', 'Conchas grátis', 'Conchiglie gratis'],
+    bonusSub: ['Regarde une vidéo : +{n} coquillages', 'Watch a video: +{n} shells', 'Mira un vídeo: +{n} conchas', 'Schau ein Video: +{n} Muscheln', 'Assista a um vídeo: +{n} conchas', 'Guarda un video: +{n} conchiglie'],
+    bonusDone: ['Reviens demain pour d’autres coquillages', 'Come back tomorrow for more shells', 'Vuelve mañana para más conchas', 'Komm morgen für mehr Muscheln wieder', 'Volte amanhã para mais conchas', 'Torna domani per altre conchiglie'],
+    webNote: ['Version de test', 'Test version', 'Versión de prueba', 'Testversion', 'Versão de teste', 'Versione di prova'],
+    paused: ['Pause', 'Paused', 'Pausa', 'Pause', 'Pausa', 'Pausa'],
+    sellHere: ['Pose des cartes sur le marché pour les vendre', 'Drop cards on the market to sell them', 'Suelta cartas en el mercado para venderlas', 'Karten auf den Markt legen zum Verkaufen', 'Solte cartas no mercado para vender', 'Metti le carte sul mercato per venderle'],
+    boardFull: ['Plateau plein : vends au marché ou range des cartes dans le tiroir', 'Board full: sell at the market or store cards in the drawer', 'Tablero lleno: vende o guarda cartas', 'Brett voll: verkaufen oder in die Schublade legen', 'Tabuleiro cheio: venda ou guarde cartas', 'Tavolo pieno: vendi o riponi carte'],
+    level: ['Niveau', 'Level', 'Nivel', 'Level', 'Nível', 'Livello'],
+    auto: ['Remplir une rangée', 'Fill a row', 'Llenar una fila', 'Reihe füllen', 'Preencher uma fileira', 'Riempi una fila'],
+    rowLock: ['Construis un atelier pour ouvrir cette rangée', 'Build a workshop to open this row', 'Construye un taller para abrir esta fila', 'Baue eine Werkstatt für diese Reihe', 'Construa uma oficina para abrir esta fileira', 'Costruisci un laboratorio per aprire questa fila'],
+    popFull: ['Plus de place : construis une cabane', 'No room: build a hut', 'Sin sitio: construye una cabaña', 'Kein Platz: baue eine Hütte', 'Sem espaço: construa uma cabana', 'Niente posto: costruisci una capanna'],
+    noRow: ['Toutes les rangées sont occupées', 'Every row is busy', 'Todas las filas están ocupadas', 'Alle Reihen sind belegt', 'Todas as fileiras estão ocupadas', 'Tutte le file sono occupate'],
+    noRecipe: ['Aucune recette possible avec ta main', 'No recipe possible with your hand', 'Ninguna receta posible', 'Kein Rezept möglich', 'Nenhuma receita possível', 'Nessuna ricetta possibile'],
+    putTable: ['Poser sur la table', 'Put on the table', 'Poner en la mesa', 'Auf den Tisch legen', 'Pôr na mesa', 'Metti sul tavolo'],
+    sellOne: ['Vendre', 'Sell', 'Vender', 'Verkaufen', 'Vender', 'Vendi'],
+    endTideNow: ['Finir la marée maintenant ? Chaque habitant va respirer et manger.', 'End the tide now? Every resident will breathe and eat.', '¿Terminar la marea ahora?', 'Gezeit jetzt beenden?', 'Terminar a maré agora?', 'Finire la marea ora?'],
+    tableHint: ['Glisse des cartes de ta main sur la table', 'Drag cards from your hand onto the table', 'Arrastra cartas a la mesa', 'Zieh Karten auf den Tisch', 'Arraste cartas para a mesa', 'Trascina le carte sul tavolo'],
+    xmas: ['Noël sous la mer', 'Christmas under the sea', 'Navidad bajo el mar', 'Weihnachten unter Wasser', 'Natal no fundo do mar', 'Natale sotto il mare']
+  };
+  let lang = 'fr'; const idx = () => L.indexOf(lang);
+  const pick = (row, i) => row ? (row[i] ?? row[1] ?? row[0]) : '';
+  function t(key, vars) { let s = pick(T[key], idx()) || key; if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]); return s; }
+  return { langs: L, names: { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português', it: 'Italiano' },
+    set(l) { if (L.includes(l)) lang = l; }, get lang() { return lang; },
+    detect() { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); return L.includes(n) ? n : 'en'; },
+    t, name: c => (lang === 'fr' ? c.fr : c.en) };
+})();
+</script>
+<script>// Coral Stack — painted assets cut from the ChatGPT sheets (window.CS_SPR = { name: url }).
+// art_<sheet>_<index>, frame_<family>, board, logo. Everything falls back to drawn cards when missing.
+window.CSART = (() => {
+  const IMG = {}; let ready = false;
+  function load(done) {
+    const map = window.CS_SPR || {}, names = Object.keys(map); let left = names.length;
+    if (!left) { done && done(); return; }
+    names.forEach(n => { const im = new Image(); im.onload = () => { IMG[n] = im; fin(); }; im.onerror = fin; im.src = map[n]; });
+    function fin() { if (--left === 0) { ready = true; done && done(); } }
+  }
+  const art = id => { const c = window.CARDS.cards[id]; return c && c.art && IMG[`art_${c.art[0]}_${String(c.art[1]).padStart(2, '0')}`] || null; };
+  const frame = fam => IMG['frame_' + fam] || null;
+  const board = () => IMG.board || null;
+  let LOGO = null;
+  const logoURL = () => (window.CS_SPR || {}).logo || null;
+  const heroURL = () => (window.CS_SPR || {}).hero || null;
+  const frameURL = fam => (window.CS_SPR || {})['frame_' + fam] || null;
+  const anim = k => IMG['anim_' + k] || null;
+  return { load, art, frame, board, logoURL, heroURL, frameURL, anim, get ready() { return ready; } };
+})();
+</script>
+<script>// Shared "juice": flying coins, confetti, pops, dust and hearts (DOM + CSS only, cheap on phones).
+window.JUICE = (() => {
+  const css = `
+.jz{position:fixed;z-index:60;pointer-events:none;left:0;top:0;will-change:transform,opacity}
+.jz-coin{width:26px;height:26px;object-fit:contain;transition:transform .7s cubic-bezier(.55,-0.25,.4,1),opacity .7s}
+.jz-conf{width:8px;height:12px;border-radius:2px;animation:jzfall var(--d) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes jzfall{0%{transform:translate(var(--x0),var(--y0)) rotate(0)}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0}}
+.jz-dust{width:10px;height:10px;border-radius:50%;background:rgba(255,248,230,.95);animation:jzdust .6s ease-out forwards}
+@keyframes jzdust{0%{transform:translate(var(--x0),var(--y0)) scale(.6);opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1.8);opacity:0}}
+.jz-heart{font-size:20px;animation:jzheart 1.1s ease-out forwards}
+@keyframes jzheart{0%{transform:translate(var(--x0),var(--y0)) scale(.4);opacity:0}25%{opacity:1;transform:translate(var(--x0),calc(var(--y0) - 14px)) scale(1.2)}100%{transform:translate(var(--x0),calc(var(--y0) - 54px)) scale(1);opacity:0}}
+.jz-pop{animation:jzpop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes jzpop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+.jz-bump{animation:jzbump .35s ease-out}@keyframes jzbump{40%{transform:scale(1.25)}}
+.jz-flash{position:fixed;inset:0;z-index:58;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,240,180,.75),rgba(255,240,180,0) 45%);animation:jzflash .7s ease-out forwards}@keyframes jzflash{to{opacity:0}}
+`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const center = el => { if (!el) return [innerWidth / 2, innerHeight / 2]; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const mk = (cls, html = '') => { const d = document.createElement(html === 'img' ? 'img' : 'div'); d.className = 'jz ' + cls; if (html && html !== 'img') d.innerHTML = html; document.body.appendChild(d); return d; };
+  // coins (or any icon) flying from an element to a counter, which bumps on arrival
+  function fly(fromEl, toEl, src, n = 6, done) {
+    const [x0, y0] = center(fromEl), [x1, y1] = center(toEl);
+    for (let i = 0; i < n; i++) {
+      const c = mk('jz-coin', 'img'); c.src = src; const ox = (Math.random() - 0.5) * 50, oy = (Math.random() - 0.5) * 40;
+      c.style.transform = `translate(${x0 - 13 + ox}px,${y0 - 13 + oy}px) scale(.6)`;
+      setTimeout(() => { c.style.transform = `translate(${x1 - 13}px,${y1 - 13}px) scale(.9)`; c.style.opacity = '.4'; }, 30 + i * 55);
+      setTimeout(() => { c.remove(); if (i === n - 1) { bump(toEl); done && done(); } }, 780 + i * 55);
+    }
+  }
+  function bump(el) { if (!el) return; el.classList.remove('jz-bump'); void el.offsetWidth; el.classList.add('jz-bump'); }
+  function confetti(n = 70) {
+    const cols = ['#f0705a', '#ffd34d', '#2b9db0', '#7ef0c0', '#f4a0b4', '#b7a3d8'];
+    for (let i = 0; i < n; i++) {
+      const c = mk('jz-conf'); const x0 = innerWidth / 2 + (Math.random() - 0.5) * 80, y0 = innerHeight * 0.35;
+      c.style.background = cols[i % cols.length];
+      c.style.setProperty('--x0', x0 + 'px'); c.style.setProperty('--y0', y0 + 'px');
+      c.style.setProperty('--x1', x0 + (Math.random() - 0.5) * innerWidth * 1.1 + 'px'); c.style.setProperty('--y1', y0 + innerHeight * (0.4 + Math.random() * 0.5) + 'px');
+      c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg'); c.style.setProperty('--d', (1.2 + Math.random() * 1.1) + 's');
+      setTimeout(() => c.remove(), 2600);
+    }
+  }
+  function dust(el, n = 10) {
+    const [x, y] = center(el);
+    for (let i = 0; i < n; i++) { const d = mk('jz-dust'), a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 30;
+      d.style.setProperty('--x0', x - 5 + 'px'); d.style.setProperty('--y0', y + 10 + 'px'); d.style.setProperty('--x1', x - 5 + Math.cos(a) * r + 'px'); d.style.setProperty('--y1', y + 10 + Math.sin(a) * r * 0.5 + 'px'); setTimeout(() => d.remove(), 650); }
+  }
+  function heart(x, y, ch = '❤️') { const h = mk('jz-heart', ch); h.style.setProperty('--x0', x - 10 + 'px'); h.style.setProperty('--y0', y + 'px'); setTimeout(() => h.remove(), 1150); }
+  function pop(el) { if (!el) return; el.classList.remove('jz-pop'); void el.offsetWidth; el.classList.add('jz-pop'); }
+  function flash(el) { const [x, y] = center(el); const f = mk('jz-flash'); f.style.setProperty('--fx', x + 'px'); f.style.setProperty('--fy', y + 'px'); setTimeout(() => f.remove(), 750); }
+  return { fly, bump, confetti, dust, heart, pop, flash };
+})();
+</script>
+<script>// First-run tutorial overlay: an animated hand at the exact spot of the gesture, a very short bubble,
+// a dimmed veil with a hole on the useful area, and a Skip button. No images: the hand is the ☝️ emoji with a shadow.
+// The game drives the steps: TUTO.show(step) for each step, TUTO.hide() at the end; the game decides when a gesture is done.
+// step = { rect: () => {x, y, w, h} | Element, at: () => [x, y] (hand point, default: rect centre), gesture: 'tap'|'hold'|'swipe',
+//          swipe: () => [dx, dy], text, round (hole radius, px), pad (px), bubble: 'above'|'below' }
+// TUTO.config({ skip: 'Passer', skipTop: () => px, onSkip }) — colours come from --tu-bg, --tu-ink, --tu-line, --tu-accent.
+window.TUTO = (() => {
+  const css = `
+#tuto{position:fixed;inset:0;z-index:28;pointer-events:none}
+#tuto .tu-v{position:fixed;left:0;top:0;width:0;height:0;background:rgba(8,4,12,.62)}
+#tuto .tu-hole{position:fixed;left:0;top:0;border-radius:18px}
+#tuto .tu-hole::after{content:'';position:absolute;inset:-5px;border-radius:inherit;border:3px solid var(--tu-accent,#ffcf33);animation:tuRing 1.1s ease-out infinite}
+#tuto .tu-hole.none::after{display:none}
+@keyframes tuRing{from{opacity:.95;transform:scale(.97)}to{opacity:0;transform:scale(1.1)}}
+#tuto .tu-hand{position:fixed;left:0;top:0;width:0;height:0}
+#tuto .tu-hand i{position:absolute;left:-27px;top:-3px;font-size:54px;line-height:1;font-style:normal;filter:drop-shadow(0 5px 3px rgba(0,0,0,.55));transform-origin:50% 0}
+#tuto .tu-hand.tap i{animation:tuTap 1s ease-in-out infinite}
+@keyframes tuTap{0%,100%{transform:translate(10px,20px) rotate(-10deg)}45%,60%{transform:translate(0,0) scale(.88)}}
+#tuto .tu-hand.hold i{animation:tuHold 1.4s ease-in-out infinite}
+@keyframes tuHold{0%{transform:translate(8px,18px) rotate(-8deg)}22%,86%{transform:translate(0,0) scale(.86)}100%{transform:translate(8px,18px) rotate(-8deg)}}
+#tuto .tu-hand.hold::before{content:'';position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:var(--tu-accent,#ffcf33);animation:tuPulse 1.4s ease-out infinite}
+@keyframes tuPulse{0%,22%{transform:scale(.3);opacity:.8}86%,100%{transform:scale(1.5);opacity:0}}
+#tuto .tu-hand.swipe i{animation:tuSwipe 1.5s ease-in-out infinite}
+@keyframes tuSwipe{0%{transform:translate(0,0);opacity:.4}14%{transform:translate(0,0) scale(.9);opacity:1}72%{transform:translate(var(--dx),var(--dy)) scale(.9);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:.4}}
+#tuto .tu-bub{position:fixed;left:0;top:0;max-width:min(80vw,300px);background:var(--tu-bg,#fff);color:var(--tu-ink,#222);border:3px solid var(--tu-line,#222);border-radius:16px;padding:8px 14px;font-weight:900;font-size:18px;line-height:1.2;text-align:center;box-shadow:0 4px 0 var(--tu-line,#222);white-space:normal}
+#tuto .tu-bub.in{animation:tuIn .3s cubic-bezier(.3,1.6,.5,1)}@keyframes tuIn{from{transform:scale(.6);opacity:0}}
+#tuto .tu-skip{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:0;min-width:96px;min-height:46px;padding:8px 18px;border-radius:999px;background:var(--tu-bg,#fff);color:var(--tu-ink,#222);border:3px solid var(--tu-line,#222);box-shadow:0 3px 0 var(--tu-line,#222);font:inherit;font-weight:900;font-size:16px;pointer-events:auto;cursor:pointer}
+#tuto .tu-skip:active{transform:translateY(2px)}`;
+  let root = null, veil = [], hole, hand, bub, skip, step = null, cfg = {}, raf = 0, lastText = '';
+  function build() {
+    if (root) return;
+    const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+    root = document.createElement('div'); root.id = 'tuto';
+    root.innerHTML = '<div class="tu-v"></div><div class="tu-v"></div><div class="tu-v"></div><div class="tu-v"></div><div class="tu-hole"></div><div class="tu-hand"><i>☝️</i></div><div class="tu-bub"></div><button class="tu-skip"></button>';
+    veil = [...root.querySelectorAll('.tu-v')]; hole = root.querySelector('.tu-hole'); hand = root.querySelector('.tu-hand'); bub = root.querySelector('.tu-bub'); skip = root.querySelector('.tu-skip');
+    skip.addEventListener('pointerdown', e => e.stopPropagation());
+    skip.addEventListener('click', e => { e.stopPropagation(); const f = cfg.onSkip; hide(); if (f) f(); });
+  }
+  const rectOf = r => { if (!r) return null; if (r instanceof Element) { if (!r.isConnected || !r.offsetParent && getComputedStyle(r).position !== 'fixed') return null; const b = r.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; } return r; };
+  function place() {
+    raf = 0; if (!step) return; raf = requestAnimationFrame(place);
+    const r = rectOf(typeof step.rect === 'function' ? step.rect() : step.rect), W = innerWidth, H = innerHeight;
+    root.style.display = ''; skip.style.top = Math.round(cfg.skipTop ? cfg.skipTop() : 12) + 'px';
+    const box = (el, x, y, w, h) => Object.assign(el.style, { transform: `translate(${x}px,${y}px)`, width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
+    if (!r) { hole.style.opacity = hand.style.opacity = bub.style.opacity = 0; box(veil[0], 0, 0, W, H); veil.slice(1).forEach(v => box(v, 0, 0, 0, 0)); return; }
+    hole.style.opacity = hand.style.opacity = bub.style.opacity = 1;
+    const p = step.pad == null ? 8 : step.pad, rad = step.round == null ? 18 : step.round;
+    hole.classList.toggle('none', !!step.noHole);
+    const x0 = r.x - p, y0 = r.y - p, x1 = r.x + r.w + p, y1 = r.y + r.h + p;   // the veil: four panels around the useful area
+    if (step.noHole) veil.forEach(v => box(v, 0, 0, 0, 0));
+    else { box(veil[0], 0, 0, W, y0); box(veil[1], 0, y1, W, H - y1); box(veil[2], 0, y0, x0, y1 - y0); box(veil[3], x1, y0, W - x1, y1 - y0); }
+    Object.assign(hole.style, { width: r.w + 2 * p + 'px', height: r.h + 2 * p + 'px', borderRadius: rad + 'px', transform: `translate(${r.x - p}px,${r.y - p}px)` });
+    const at = step.at ? step.at() : [r.x + r.w / 2, r.y + r.h / 2];
+    const down = at[1] > H - 100;   // near the bottom edge the hand comes from above (turned over) so it stays on screen
+    hand.style.transform = `translate(${at[0]}px,${at[1]}px)` + (down ? ' rotate(180deg)' : '');
+    if (step.gesture === 'swipe') { const d = step.swipe ? step.swipe() : [0, -80]; hand.style.setProperty('--dx', (down ? -d[0] : d[0]) + 'px'); hand.style.setProperty('--dy', (down ? -d[1] : d[1]) + 'px'); }
+    const bw = bub.offsetWidth, bh = bub.offsetHeight, cx = at[0];
+    const above = step.bubble ? step.bubble === 'above' : at[1] > H * 0.5;
+    let y = above ? Math.min(r.y - p, at[1] - (down ? 72 : 10)) - bh - 14 : Math.max(r.y + r.h + p, at[1] + 70) + 12;
+    y = Math.max(8, Math.min(H - bh - 8, y));
+    const x = Math.max(8, Math.min(W - bw - 8, cx - bw / 2));
+    bub.style.transform = `translate(${x}px,${y}px)`;
+  }
+  function show(s) {
+    build(); if (!root.isConnected) document.body.appendChild(root);
+    step = s; skip.textContent = cfg.skip || 'Skip';
+    hand.className = 'tu-hand ' + (s.gesture || 'tap'); hand.style.display = s.noHand ? 'none' : '';
+    if (s.text !== lastText) { bub.textContent = s.text || ''; bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in'); lastText = s.text; }
+    bub.style.display = s.text ? '' : 'none';
+    if (!raf) place();
+  }
+  function hide() { step = null; lastText = ''; if (raf) cancelAnimationFrame(raf); raf = 0; if (root && root.isConnected) root.remove(); }
+  return { config: c => { cfg = Object.assign(cfg, c); if (skip) skip.textContent = cfg.skip || 'Skip'; }, show, hide, active: () => !!step, step: () => step };
+})();
+</script>
+<script>// Coral Stack — stack cards to build an undersea colony. Plain canvas + DOM, no dependencies.
+(() => {
+'use strict';
+const D = window.CARDS, I = window.I18N, t = I.t, CARD = D.cards;
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const isXmas = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) || /xmas/.test(location.search); };
+const FAM = { creature: ['#f08a6b', '#b8503a'], res: ['#f2d79a', '#b48a4a'], node: ['#8fc98a', '#4c8a4a'], building: ['#6cc3c9', '#2b7f86'], item: ['#b9a6e0', '#6c5aa0'], rare: ['#f4d36b', '#b08a1c'], pack: ['#5fb3d6', '#2a6f96'] };
+const PACKCARD = Object.fromEntries(D.packs.map(p => ['pack_' + p.id, { fam: 'pack', fr: p.fr, en: p.en, art: p.art, pack: p.id }]));
+Object.assign(CARD, PACKCARD);
+const name = id => I.name(CARD[id]);
+const isCreature = id => CARD[id].fam === 'creature';
+
+// ---------- save ----------
+const KEY = 'coralstack.save.v2';
+let uid = 1;
+function fresh() {
+  return { v: 1, tide: 1, tideT: 0, shells: D.start.shells, hand: [], rows: [], discovered: {}, made: {}, goal: 0, goalProg: 0, packsOpened: 0,
+    zones: { lagoon: true }, lang: I.detect(), sound: true, music: true, vib: true, consent: null, tut: 0, tuto: 1, quests: null, login: { last: '', streak: 0, pending: false },
+    owned: {}, theme: '', bonus: { day: '', n: 0, at: 0 }, freePackTide: 0, totals: { tides: 0, made: 0 } };
+}
+let S;
+function load() { try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(fresh(), raw || {}); if (raw && raw.tuto == null) { S.tut = Math.max(S.tut || 0, 3); S.tuto = 1; } } catch (e) { S = fresh(); } }   // saves from before the guided tutorial: already seen
+load(); I.set(S.lang);
+const track = (ev, data) => { try { if (window.ZV && ZV.available) ZV.event(ev, data); } catch (e) {} try { (window.GSAnalytics || console.debug)('[ga]', ev, data || ''); } catch (e) {} };
+
+// ---------- audio (synthesised) ----------
+const AU = { ctx: null, master: null, music: null, next: 0, step: 0 };
+function audioInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  try { AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  AU.master = AU.ctx.createGain(); AU.master.gain.value = 0.5; AU.master.connect(AU.ctx.destination);
+  AU.music = AU.ctx.createGain(); AU.music.gain.value = 0.14; AU.music.connect(AU.master);
+}
+function tone(f, dur, type = 'sine', vol = 0.2, when = 0, dest) {
+  if (!AU.ctx) return; const c = AU.ctx, o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + when;
+  o.type = type; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  o.connect(g); g.connect(dest || AU.master); o.start(t0); o.stop(t0 + dur + 0.05); return o;
+}
+const SFX = {
+  plop() { if (!S.sound) return; const o = tone(320, 0.14, 'sine', 0.22); if (o) o.frequency.exponentialRampToValueAtTime(720, AU.ctx.currentTime + 0.1); },
+  bubble() { if (!S.sound) return; [0, 0.06, 0.12].forEach((w, i) => { const o = tone(500 + i * 180, 0.1, 'sine', 0.1, w); if (o) o.frequency.exponentialRampToValueAtTime(900 + i * 200, AU.ctx.currentTime + w + 0.08); }); },
+  chime() { if (S.sound) [784, 988, 1319, 1568].forEach((f, i) => tone(f, 0.5, 'triangle', 0.13, i * 0.08)); },
+  coin() { if (S.sound) { tone(1320, 0.12, 'triangle', 0.15); tone(1760, 0.18, 'triangle', 0.12, 0.06); } },
+  pick() { if (S.sound) tone(540, 0.06, 'sine', 0.1); },
+  sad() { if (S.sound) { tone(330, 0.25, 'sine', 0.1); tone(262, 0.35, 'sine', 0.1, 0.15); } }
+};
+const SCALE = [392, 440, 523, 587, 659, 784];
+function musicTick() {
+  if (!AU.ctx || !S.music) return; const c = AU.ctx; if (AU.next < c.currentTime) AU.next = c.currentTime + 0.05;
+  while (AU.next < c.currentTime + 0.5) { const st = AU.step++, pat = [0, 2, 4, 3, 1, 4, 5, 2]; tone(SCALE[pat[st % 8]] / (st % 16 < 8 ? 2 : 1), 1.4, 'sine', 0.5, AU.next - c.currentTime, AU.music); if (st % 4 === 0) tone(SCALE[0] / 4, 2.2, 'triangle', 0.3, AU.next - c.currentTime, AU.music); AU.next += 0.7; }
+}
+const buzz = ms => { if (S.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+// ---------- ads & purchases (AdMob + StoreKit through the native shell, test overlays on the web) ----------
+// Ads: games-kit/zvads.js (ZVADS, rules of jarvis-kb/modele-pubs-jeux.md) over the shell's `ads` message handler
+// (test units unless the build sets ADS_TEST=0); remote settings in zack-games-ios/ads/coralstack.json. On the web there is no
+// handler: no interstitial, no banner, and the labelled test advert stands in for the rewarded videos.
+const NADS = () => window.webkit?.messageHandlers?.ads;
+const adOk = () => !NADS() || ZVADS.ok();   /* a rewarded button only when a video can really play */
+
+// ---------- studio kit (ios/Shared/NativeKit.swift): rating after a moment of joy, share, our other games, house ad ----------
+const ZVK = () => window.ZV && ZV.available ? ZV : null;
+const zvLang = () => String((typeof S !== 'undefined' && S && S.lang) || document.documentElement.lang || 'fr');
+const zvEn = () => zvLang().startsWith('en');
+const zvJoy = tag => { const z = ZVK(); if (z) z.joy(tag); };   // NEVER after a failure
+const zvButtons = () => ZVK() ? `${ZVK().others ? `<button class="b2" data-zvmore>${zvEn() ? 'Our other games' : 'Nos autres jeux'}</button>` : ''}<button class="b2" data-zvshare>${zvEn() ? 'Share the game' : 'Partager le jeu'}</button>` : '';
+const zvBind = root => { const m = root && root.querySelector('[data-zvmore]'), s = root && root.querySelector('[data-zvshare]');
+  if (m) m.onclick = () => ZVK().moreGames(zvLang()).then(ok => { if (!ok) { m.textContent = zvEn() ? 'Coming soon!' : 'Bientôt !'; m.disabled = true; } });
+  if (s) s.onclick = () => ZVK().share((zvEn() ? 'I’m playing ' : 'Je joue à ') + 'Coral Stack'); };
+const Ads = {
+  // rewarded videos are always chosen by the player; the tide clock is frozen while one plays
+  async rewarded(kind) { track('ad_rewarded', { kind }); if (NADS()) return ZVADS.video(); G.adPause = true; try { return await testAd(); } finally { G.adPause = false; } },
+  // interstitial: only when a tide's results are left (or "between" below), never while the tide runs, never with "No ads",
+  // never right after a level reached, and at least one tide played since the last one; ZVADS adds the rest
+  // (tutorial done + 3 min of real play, from the 2nd tide, 75 s apart)
+  async interstitial(why, opt = {}) {
+    if ((G.phase === 'play' && !opt.menu) || S.owned.noads || opt.rec || !ZVADS.peutInter(S.tide) || (G.joues || 0) <= (G.adAtPlays || 0)) return false;
+    track('ad_interstitial', { why }); const r = await ZVADS.inter(S.tide); G.adAtPlays = G.joues || 0;
+    if (!r && ZVK()) { ZVADS.dernier = Date.now(); G.adPause = true; await ZVK().houseAd(zvLang()); G.adPause = false; }   /* no AdMob fill: our own house ad, same spacing */
+    return r;
+  },
+  // closing a menu (book, quests, shop, settings) during a tide: only if the remote settings turn it on (off by default),
+  // the tide clock frozen during the ad (ZVADS pause), and still one tide played since the last ad
+  between(why) { return ZVADS.reglages().between ? this.interstitial(why, { menu: true }) : Promise.resolve(false); }
+};
+// the banner follows the screens: title and tide results only, never during a tide or with "No ads" (see ZVADS.setup)
+function adScreen() { const e = $('#title'); if (e) e.hidden = !e.classList.contains('on'); ZVADS.banniere(); }
+function testAd() { return new Promise(res => { const el = div('adov', `<div class="adbox"><div class="adtag">${t('testAd')}</div><div class="adart">🫧🐙🫧</div><div class="adcount">3</div></div>`); document.body.appendChild(el); let n = 3; const iv = setInterval(() => { n--; el.querySelector('.adcount').textContent = n > 0 ? n : '✓'; if (n <= 0) { clearInterval(iv); setTimeout(() => { el.remove(); res(true); }, 300); } }, 800); }); }
+// Real purchases go through Apple (StoreKit 2) via the iOS shell's `store` message handler (ios/Shared/NativeStore.swift);
+// on the web there is no handler and a test box stands in (nothing is charged).
+const IAP = window.webkit?.messageHandlers?.store, PID = id => 'com.zvisionclub.coralstack.' + id;
+const iap = (op, a) => IAP.postMessage(Object.assign({ op }, a));
+const Store = {
+  prices: {},
+  price(it) { return this.prices[it.id] || it.price; },
+  async init() {
+    if (!IAP || this.ready) return; this.ready = true;
+    window.nativeStoreUpdate = pid => this.deliver(pid);
+    try { for (const p of await iap('products', { ids: D.store.map(x => PID(x.id)) })) this.prices[p.id.split('.').pop()] = p.price; } catch (e) {}
+    try { this.own(await iap('owned')); for (const pid of await iap('drain')) this.deliver(pid); } catch (e) {}
+  },
+  deliver(pid) { const it = D.store.find(x => PID(x.id) === pid); if (it && !(it.once && S.owned[it.id])) grant(it); },
+  // restoring a non-consumable gives back what lasts (no ads, theme), not the starter cards a second time.
+  // Shells are never sold (no paid random draw, even indirectly): packs and chests are opened only with shells earned in play
+  own(pids) { for (const pid of pids || []) { const it = D.store.find(x => PID(x.id) === pid); if (it && it.once && !S.owned[it.id]) { S.owned[it.id] = true; if (it.noAds) S.owned.noads = true; if (it.theme) S.theme = it.theme; save(); } } },
+  async buy(it) {
+    track('iap_start', { id: it.id });
+    if (!IAP) { const ok = await confirmBox(t('testBuy') + `<br><b>${storeName(it)} — ${it.price}</b>`); if (ok) grant(it); return ok; }
+    try { const r = await iap('buy', { id: PID(it.id) }); if (r.ok) { track('iap_done', { id: it.id }); grant(it); return true; }
+      if (r.err === 'pending') toast(t('buyPending')); else if (r.err !== 'cancel') toast(t('buyFail')); } catch (e) { toast(t('buyFail')); }
+    return false;
+  },
+  async restore() { if (IAP) { try { this.own(await iap('restore')); } catch (e) { toast(t('buyFail')); return; } } toast(t('restored')); renderAll(); }
+};
+const storeName = it => ({ starter: t('sStarter'), theme: t('sTheme'), noads: t('sNoAds') }[it.id] || it.id);
+function grant(it) { if (it.shells) S.shells += it.shells; (it.cards || []).forEach(id => spawn(id, null)); if (it.theme) S.theme = it.theme; if (it.noAds) S.owned.noads = true; if (it.once) S.owned[it.id] = true; save(); SFX.chime(); renderAll(); if (it.noAds) adScreen(); }
+
+// ---------- state: the hand of cards and the crafting table ----------
+const G = { phase: 'title', t: 0, rowT: [0, 0, 0], rowNeed: [0, 0, 0], rowKey: ['', '', ''], pt: {}, fx: [], bubbles: [], paused: false, tideOver: false, combo: 0, comboT: 0, drag: null };
+let nextUid = 1;
+const mkCard = (id, extra = {}) => Object.assign({ id, uid: nextUid++, uses: CARD[id].uses || 0, asleep: 0 }, extra);
+const ROWS = 3;
+function restore() {
+  const L = c => mkCard(c.id, { uses: c.uses, asleep: c.asleep });
+  if (S.hand && (S.hand.length || (S.rows || []).some(r => r.a.length || r.b.length))) { S.hand = S.hand.map(L); S.rows = (S.rows || []).map(r => ({ a: r.a.map(L), b: r.b.map(L) })); }
+  else { S.hand = D.start.cards.map(id => mkCard(id)); S.rows = []; }
+  while (S.rows.length < ROWS) S.rows.push({ a: [], b: [] });
+}
+function save() { try { const P = c => ({ id: c.id, uses: c.uses, asleep: c.asleep || 0 }); const o = Object.assign({}, S, { hand: S.hand.map(P), rows: S.rows.map(r => ({ a: r.a.map(P), b: r.b.map(P) })) }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+const allCards = () => S.hand.concat(...S.rows.map(r => r.a.concat(r.b)));
+const countCreatures = () => allCards().filter(c => isCreature(c.id)).length;
+const capacity = () => 3 + allCards().reduce((a, c) => a + (c.id === 'hut' ? 2 : c.id === 'school' ? 2 : c.id === 'airbell' ? 3 : 0), 0);
+const rowsOpen = () => 2 + (S.made.workshop || allCards().some(c => c.id === 'workshop') ? 1 : 0);
+function toHand(id, fromEl) { const c = mkCard(id); S.hand.push(c); flyToHand(id, fromEl); return c; }
+
+// ---------- recipes on a table row ----------
+function match(cs) {
+  if (cs.length < 2) return null;
+  if (cs.some(c => c.id === 'market')) { const rest = cs.filter(c => c.id !== 'market'); return rest.length && rest.every(c => sellable(c.id)) ? { market: true, time: 1.2 } : null; }
+  for (const r of D.recipes) {
+    if (r.in.length !== cs.length) continue;
+    const pool = cs.slice(); let worker = null, ok = true;
+    for (const tok of r.in) {
+      let k = tok === 'W' ? pool.findIndex(c => isCreature(c.id) && !c.asleep && !r.in.includes(c.id)) : pool.findIndex(c => c.id === tok && !(isCreature(c.id) && c.asleep));
+      if (k < 0) { ok = false; break; }
+      if (tok === 'W' || isCreature(tok)) worker = worker || pool[k];
+      pool.splice(k, 1);
+    }
+    if (!ok) continue;
+    if (r.id === 'r_baby' && countCreatures() >= capacity()) return { blocked: 'full' };
+    return { r, worker, time: r.time / (worker ? (CARD[worker.id].worker || 1) : 1) };
+  }
+  return null;
+}
+const sellable = id => !isCreature(id) && (CARD[id].sell || CARD[id].coin) && CARD[id].fam !== 'pack';
+function pickOut(out) { if (typeof out === 'string') return out; const tot = out.reduce((a, o) => a + o[1], 0); let x = Math.random() * tot; for (const o of out) { x -= o[1]; if (x <= 0) return o[0]; } return out[0][0]; }
+function complete(i, m) {
+  const row = S.rows[i], cs = row.a.concat(row.b), resEl = document.querySelector(`[data-row="${i}"] .res`);
+  if (m.market) { let n = 0; for (const c of cs) if (c.id !== 'market') n += CARD[c.id].sell || CARD[c.id].coin || 0; row.a = row.a.filter(c => c.id === 'market'); row.b = row.b.filter(c => c.id === 'market'); S.shells += n; floatText(resEl, t('sold', { n }) + ' 🐚'); SFX.coin(); flyShells(resEl, n); questProg('sell', n); return; }
+  const r = m.r, keep = r.keep.slice(), kept = new Set();
+  for (const c of cs) { const k = keep.findIndex(tok => tok === c.id || (tok === 'W' && isCreature(c.id))); if (k >= 0) { keep.splice(k, 1); kept.add(c); } }
+  for (const c of kept) if (CARD[c.id].fam === 'node' && CARD[c.id].uses) { c.uses--; if (c.uses <= 0) { kept.delete(c); toast('🪨 ' + t('wornOut', { s: name(c.id) })); } else if (c.uses === 1) toast('⚠️ ' + t('lastUse', { s: name(c.id) })); }
+  row.a = row.a.filter(c => kept.has(c)); row.b = row.b.filter(c => kept.has(c));
+  const n = r.count || 1;
+  for (let k = 0; k < n; k++) { const id = pickOut(r.out.length === 1 ? r.out[0] : r.out); setTimeout(() => { toHand(id, resEl); made(id); }, k * 180); }
+  // combos: crafts chained within a few seconds
+  G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 4; if (G.combo >= 2) showCombo(G.combo);
+  if (!S.discovered[r.id]) { S.discovered[r.id] = 1; const out = typeof r.out[0] === 'string' ? r.out[0] : r.out[0][0]; reveal(out); questProg('discover', 1); track('recipe', { id: r.id }); }
+  else SFX.bubble();
+  if (window.JUICE) JUICE.dust(resEl);
+  buzz(12);
+}
+function made(id) { tutMade(id); S.made[id] = (S.made[id] || 0) + 1; S.totals.made++; questProg('make', 1); if (CARD[id].unlock && !S.zones[CARD[id].unlock]) { S.zones[CARD[id].unlock] = true; G.recTide = true; toast('🌊 ' + t('zoneOpen', { s: I.name(D.zones[CARD[id].unlock]) })); } checkGoal(); renderAll(); }
+
+// ---------- goals & quests ----------
+function goalText(g) { return g.k === 'make' ? t('gMake', { n: g.n, s: name(g.c) }) : g.k === 'buy' ? t('gBuy') : g.k === 'pop' ? t('gPop', { n: g.n }) : t('gRecipes', { n: g.n }); }
+function goalValue(g) { return g.k === 'make' ? (S.made[g.c] || 0) - (S.goalBase || 0) : g.k === 'buy' ? S.packsOpened : g.k === 'pop' ? countCreatures() : Object.keys(S.discovered).length; }
+function checkGoal() {
+  const g = D.goals[S.goal]; if (!g) return;
+  if (goalValue(g) >= g.n) { S.shells += g.shells; toast('⭐ ' + t('goalDone', { n: g.shells })); SFX.chime(); if (window.JUICE) { JUICE.confetti(60); setTimeout(() => flyShells($('.level'), g.shells), 300); } buzz([20, 40, 20]); S.goal++; G.recTide = true; const ng = D.goals[S.goal]; S.goalBase = ng && ng.k === 'make' ? (S.made[ng.c] || 0) : 0; save(); renderHud(); }
+}
+function ensureQuests() {
+  if (S.quests && S.quests.date === today()) return;
+  S.quests = { date: today(), list: D.quests.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(q => ({ id: q.id, p: 0, claimed: false })) };
+  if (S.login.last !== today()) { const y = new Date(Date.now() - 864e5), ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate(); S.login.streak = S.login.last === ys ? (S.login.streak % 7) + 1 : 1; S.login.last = today(); S.login.pending = true; }
+}
+function questProg(id, n) { if (S.quests) for (const q of S.quests.list) if (q.id === id && !q.claimed) q.p += n; }
+
+// ---------- time: rows craft, buildings produce, tides turn ----------
+function update(dt) {
+  if (G.phase !== 'play' || G.paused || G.adPause) return;
+  const tutWait = TUTO.active() || (S.tide === 1 && S.tut < 2 && (G.tutT = (G.tutT || 0) + dt) < 120);   // the tide waits during the tutorial: nobody can lose
+  if (!tutWait) S.tideT += dt; if (G.comboT > 0) G.comboT -= dt;
+  let woke = 0; for (const c of allCards()) if (c.asleep && c.sleepT != null) { c.sleepT -= dt; if (c.sleepT <= 0) { c.asleep = 0; c.sleepT = null; woke++; } }
+  if (woke) { toast('☀️ ' + (woke > 1 ? woke + ' × ' : '') + name('diver')); renderAll(); }
+  const full = allCards().length >= (D.start.maxCards || 120); if (full && !G.fullWarned) { G.fullWarned = true; toast('🫧 ' + t('boardFull')); } else if (!full) G.fullWarned = false;
+  for (let i = 0; i < ROWS; i++) {
+    const row = S.rows[i], cs = row.a.concat(row.b), m = i < rowsOpen() ? match(cs) : null, key = cs.map(c => c.uid).join(',');
+    if (m && !m.blocked && (!full || m.market)) { if (G.rowKey[i] !== key) { G.rowKey[i] = key; G.rowT[i] = 0; } G.rowT[i] += dt; G.rowNeed[i] = m.time; if (G.rowT[i] >= m.time) { G.rowT[i] = 0; G.rowKey[i] = ''; complete(i, m); renderTable(); } }
+    else { if (G.rowKey[i] !== key && i < rowsOpen() && row.a.length && row.b.length && !m && !fitsPartial(cs)) noMatch(i, cs); G.rowT[i] = 0; G.rowNeed[i] = 0; G.rowKey[i] = key; }
+  }
+  for (const c of allCards()) { const p = CARD[c.id].produce; if (!p || full) continue; G.pt[c.uid] = (G.pt[c.uid] || 0) + dt; if (G.pt[c.uid] >= p[1]) { G.pt[c.uid] = 0; toHand(p[0], document.querySelector(`[data-uid="${c.uid}"]`)); renderHand(); renderHud(); } }
+  if (S.tideT >= D.tide.seconds && !G.tideOver) endTide();
+}
+function endTide() {
+  G.tideOver = true; G.phase = 'tide'; G.joues = (G.joues || 0) + 1;   /* a tide played: the next interstitial may come when its results are left */
+  const all = allCards(), creatures = all.filter(c => isCreature(c.id)), need = creatures.length, used = new Set();
+  const spend = prop => { let got = 0; for (const c of all.filter(c => CARD[c.id][prop] && !isCreature(c.id)).sort((a, b) => CARD[a.id][prop] - CARD[b.id][prop])) { if (got >= need) break; got += CARD[c.id][prop]; used.add(c); } return got; };
+  const oxy = spend('oxy'), food = spend('food');
+  for (const c of all) if (c.id === 'oxygen' && !used.has(c)) used.add(c);
+  S.hand = S.hand.filter(c => !used.has(c)); S.rows.forEach(r => { r.a = r.a.filter(c => !used.has(c)); r.b = r.b.filter(c => !used.has(c)); });
+  const ok = Math.min(oxy, food, need); let sleepers = 0;
+  creatures.forEach((c, i) => { if (i < ok) c.asleep = 0; else { c.asleep = 1; sleepers++; } });
+  S.shells += D.tide.shellsPerTide; S.totals.tides++; questProg('tides', 1);
+  sleepers ? SFX.sad() : SFX.chime(); track('tide_end', { tide: S.tide, creatures: need, sleepers }); if (!sleepers && S.tide > 2) zvJoy('tide');
+  save(); renderAll(); tideModal(need, ok, sleepers, oxy, food);
+}
+async function nextTide() { closeModal(); await Ads.interstitial('tide', { rec: G.recTide }); G.recTide = false; for (const c of allCards()) { if (c.id === 'vent') c.uses = CARD.vent.uses; if (c.asleep) c.sleepT = 30; } S.tide++; S.tideT = 0; G.tideOver = false; G.phase = 'play'; save(); renderAll(); adScreen(); }
+
+// ---------- packs ----------
+const zoneOpen = z => !!S.zones[z];
+function buyPack(p, free) { if (!free) { if (S.shells < p.price) return toast(t('noShells')); S.shells -= p.price; } toHand('pack_' + p.id, document.querySelector('.deck')); questProg('buy', 1); save(); renderAll(); track('pack_buy', { id: p.id, free: !!free }); }
+function openPack(card, el) {
+  const p = D.packs.find(x => 'pack_' + x.id === card.id); S.hand.splice(S.hand.indexOf(card), 1);
+  for (let i = 0; i < p.count; i++) setTimeout(() => { toHand(pickOut(p.odds), el); renderHand(); }, 150 + i * 220);
+  if (isXmas() && Math.random() < 0.25) setTimeout(() => { toHand(Math.random() < 0.5 ? 'santahat' : 'garland', el); renderHand(); }, 150 + p.count * 220);
+  S.packsOpened++; checkGoal(); SFX.chime(); save(); renderAll();
+}
+function openChest(card, el) { S.hand.splice(S.hand.indexOf(card), 1); for (let i = 0; i < 3; i++) setTimeout(() => { toHand(pickOut(CARD.chest.open.map(id => [id, 1])), el); renderHand(); }, 150 + i * 220); SFX.chime(); renderAll(); }
+
+// ---------- background scene with animated sea life ----------
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let dpr = 1, SW = 390, SH = 844;
+function resize() { dpr = Math.min(3, devicePixelRatio || 1); SW = innerWidth; SH = innerHeight; cv.width = SW * dpr; cv.height = SH * dpr; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; }
+addEventListener('resize', resize);
+const A = () => window.CSART;
+const FISH = [];
+function draw() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = A() && A().board();
+  if (bg) { const k = Math.max(SW / bg.width, SH / bg.height), w = bg.width * k, h = bg.height * k; cx.drawImage(bg, (SW - w) / 2, (SH - h) / 2, w, h); }
+  else { const gr = cx.createLinearGradient(0, 0, 0, SH); gr.addColorStop(0, '#3fb3c4'); gr.addColorStop(0.5, '#8fd6cc'); gr.addColorStop(1, '#e8d9a8'); cx.fillStyle = gr; cx.fillRect(0, 0, SW, SH); }
+  if (S.theme === 'night') { cx.fillStyle = 'rgba(5,20,45,.5)'; cx.fillRect(0, 0, SW, SH); }
+  // god rays
+  cx.save(); cx.globalAlpha = 0.07 + 0.03 * Math.sin(G.t * 0.7); cx.fillStyle = '#fff';
+  for (let k = 0; k < 4; k++) { const x = 30 + k * 100 + Math.sin(G.t * 0.25 + k) * 24; cx.beginPath(); cx.moveTo(x, -10); cx.lineTo(x + 50, -10); cx.lineTo(x + 160, SH); cx.lineTo(x + 80, SH); cx.closePath(); cx.fill(); }
+  cx.restore();
+  // animated animals: sprite sheets when ChatGPT's are there, otherwise the card illustrations brought to life
+  drawCritters();
+  if (G.bubbles.length < 30) G.bubbles.push({ x: Math.random() * SW, y: SH + 10, v: rnd(14, 34), r: rnd(1.5, 4.5), w: Math.random() * 6 });
+  cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 1.2;
+  for (const b of G.bubbles) { b.y -= b.v / 60; b.x += Math.sin(G.t * 2 + b.w) * 0.3; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, TAU); cx.stroke(); }
+  G.bubbles = G.bubbles.filter(b => b.y > -10);
+}
+const CRIT = [
+  { kind: 'turtle', y: 0.62, speed: 12, size: 74, dir: 1 }, { kind: 'octopus', x: 0.86, y: 0.58, size: 66, sit: 1 },
+  { kind: 'clown', y: 0.3, speed: 30, size: 26, dir: -1 }, { kind: 'yellow', y: 0.36, speed: 38, size: 22, dir: 1 }, { kind: 'jelly', x: 0.12, y: 0.42, size: 34, float: 1 }
+];
+CRIT.forEach((c, i) => { c.px = c.x != null ? c.x : Math.random(); c.ph = i * 1.7; });
+function drawCritters() {
+  for (const c of CRIT) {
+    const sheet = A() && A().anim && A().anim(c.kind), frame = Math.floor(G.t * 6 + c.ph) % 4;
+    if (!c.sit && !c.float) { c.px += c.dir * c.speed / SW / 60; if (c.px > 1.15) c.px = -0.15; if (c.px < -0.15) c.px = 1.15; }
+    const x = c.px * SW, y = c.y * SH + Math.sin(G.t * (c.float ? 0.8 : 1.6) + c.ph) * (c.float ? 14 : 4) + (c.float ? -((G.t * 6) % 40) * 0 : 0);
+    cx.save(); cx.translate(x, y); if (c.dir < 0) cx.scale(-1, 1);
+    if (sheet) { const fw = sheet.width / 4, fh = sheet.height, h = c.size, w = h * fw / fh; cx.drawImage(sheet, frame * fw, 0, fw, fh, -w / 2, -h / 2, w, h); }
+    else {
+      const id = c.kind === 'turtle' ? 'turtle' : c.kind === 'octopus' ? 'octopus' : c.kind === 'jelly' ? null : 'fish', im = id && A() && A().art(id);
+      if (im) { const h = c.size, w = h * im.width / im.height, sq = c.sit ? 1 + Math.sin(G.t * 2.4 + c.ph) * 0.05 : 1, rot = c.sit ? Math.sin(G.t * 1.2) * 0.05 : Math.sin(G.t * 3 + c.ph) * 0.06; cx.rotate(rot); cx.scale(c.kind === 'turtle' || c.kind === 'yellow' || c.kind === 'clown' ? -1 : 1, 1); cx.drawImage(im, -w / 2, -h / 2 * sq, w, h * (2 - sq)); }
+      else if (c.kind === 'jelly') { const p = 1 + Math.sin(G.t * 3) * 0.12; cx.fillStyle = 'rgba(230,180,255,.55)'; cx.beginPath(); cx.ellipse(0, 0, 14 * p, 10 / p, 0, Math.PI, 0); cx.fill(); cx.strokeStyle = 'rgba(230,180,255,.5)'; cx.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { cx.beginPath(); cx.moveTo(k * 5, 0); cx.quadraticCurveTo(k * 5 + Math.sin(G.t * 3 + k) * 4, 12, k * 5, 24); cx.stroke(); } }
+    }
+    cx.restore();
+  }
+}
+G.floats = [];
+function floatText(el, s) { const r = el ? el.getBoundingClientRect() : { left: SW / 2, top: SH / 2, width: 0 }; const f = div('float', s); f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1300); }
+function flyToHand(id, fromEl) {
+  const hand = $('#hand'); if (!hand || !fromEl) return;
+  const a = fromEl.getBoundingClientRect(), b = hand.getBoundingClientRect(), u = artURL(id); if (!u) return;
+  const f = document.createElement('img'); f.className = 'fly'; f.src = u; f.style.left = a.left + a.width / 2 - 24 + 'px'; f.style.top = a.top + a.height / 2 - 24 + 'px';
+  document.body.appendChild(f); requestAnimationFrame(() => { f.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + 20 - a.top - a.height / 2}px) scale(.6)`; f.style.opacity = '0.2'; });
+  setTimeout(() => f.remove(), 650);
+}
+function showCombo(n) { const el = $('#combo'); if (!el) return; el.innerHTML = `<b>×${n}</b><span>Combo !</span>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); SFX.chime(); }
+function flyShells(fromEl, n) { const to = $('#hs'), u = artURL('shell'); if (window.JUICE && to && u && n > 0) JUICE.fly(fromEl, to, u, Math.min(8, Math.max(3, n))); }
+
+// one tap: the card goes to the row where it completes or continues a recipe, else to the first empty row
+function fitsPartial(cs) {
+  return D.recipes.some(r => { if (cs.length >= r.in.length) return false; const need = r.in.slice();
+    return cs.every(c => { const k = need.findIndex(tok => tok === c.id || (tok === 'W' && isCreature(c.id) && !r.in.includes(c.id))); if (k < 0) return false; need.splice(k, 1); return true; }); });
+}
+function quickPlace(c, el) {
+  const rows = S.rows.map((r, i) => i).filter(i => i < rowsOpen()), slotFor = i => { const r = S.rows[i]; return !r.a.length ? 'a' : !r.b.length ? 'b' : r.a.some(x => x.id === c.id) ? 'a' : 'b'; };
+  const rowCards = i => S.rows[i].a.concat(S.rows[i].b), cand = cs => cs.concat([c]);
+  let i = rows.find(i => { const cs = rowCards(i); return cs.length && !match(cs) && match(cand(cs)); });
+  if (i == null) i = rows.find(i => { const cs = rowCards(i); return cs.length && !match(cs) && fitsPartial(cand(cs)); });
+  if (i == null) i = rows.find(i => !rowCards(i).length);
+  if (i == null) { if (window.JUICE) JUICE.bump(el); return toast(t('noRow')); }
+  place(c.uid, i, slotFor(i));
+  const sl = document.querySelector(`.slot[data-row="${i}"][data-slot="${S.rows[i].a.includes(c) ? 'a' : 'b'}"]`); if (window.JUICE && sl) JUICE.pop(sl);
+}
+// two piles that make nothing: the row shakes and gives a clue
+function noMatch(i, cs) {
+  const rowEl = document.querySelector(`.row[data-row="${i}"]`); if (rowEl) { rowEl.classList.remove('nope'); void rowEl.offsetWidth; rowEl.classList.add('nope'); }
+  SFX.bubble(); buzz(6);
+  const ids = cs.map(c => c.id), has = x => ids.includes(x) || (x === 'W' && ids.some(isCreature));
+  const r = D.recipes.find(r => !S.discovered[r.id] && r.in.some(x => x !== 'W' && ids.includes(x))) || D.recipes.find(r => r.in.some(x => x !== 'W' && ids.includes(x)));
+  if (!r) return toast('💡 ' + t('noMatch'));
+  const key = r.in.find(x => x !== 'W' && ids.includes(x)), rest = r.in.slice(); rest.splice(rest.indexOf(key), 1);
+  const other = rest.map(x => x === 'W' ? t('aWorker') : (S.made[x] || D.start.cards.includes(x) ? name(x) : '❔'));
+  toast('💡 ' + t('noMatch') + ' ' + t('tryWith', { a: name(key), b: other.join(' + ') }));
+}
+// the big moment of the genre: a new recipe flips in the middle of the screen, then flies into the book
+function reveal(id) {
+  SFX.chime(); buzz([15, 30, 15]);
+  const u = artURL(id), el = div('reveal', `<div class="rv-rays"></div><div class="rv-card">${cardHTML({ id, uid: 'rv', uses: CARD[id].uses || 0 })}</div><div class="rv-new">${t('newTag')}</div><div class="rv-name">${t('newRecipe', { s: name(id) })}</div>`);
+  document.body.appendChild(el); if (window.JUICE) { JUICE.flash(el.querySelector('.rv-card')); JUICE.confetti(30); }
+  setTimeout(() => { const book = document.querySelector('.rb.book'); if (window.JUICE && u && book) JUICE.fly(el.querySelector('.rv-card'), book, u, 1); el.classList.add('out'); }, 1500);
+  setTimeout(() => el.remove(), 1900);
+}
+
+// ---------- DOM ----------
+const $ = s => document.querySelector(s);
+function div(cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
+const ARTURL = new Map();
+function artURL(id) { const c = CARD[id]; return (c && c.art && (window.CS_SPR || {})[`art_${c.art[0]}_${String(c.art[1]).padStart(2, '0')}`]) || null; }
+const FRAMEOF = { creature: 'creature', res: 'res', node: 'node', building: 'building', item: 'rare', rare: 'rare', pack: 'building' };
+function cardHTML(c, extra = '', n = 1) {
+  const fam = CARD[c.id].fam, u = artURL(c.id), fr = A() && A().frameURL && A().frameURL(FRAMEOF[fam]);
+  return `<div class="cc f-${fam}${c.asleep ? ' zz' : ''}" data-uid="${c.uid}" data-id="${c.id}" ${extra} ${fr ? `style="background-image:url(${fr})"` : ''}>
+    <div class="art">${u ? `<img src="${u}" alt="">` : `<span>${EMO[c.id] || '❔'}</span>`}</div><div class="nm">${name(c.id)}</div>
+    ${CARD[c.id].food ? `<i class="bf">${CARD[c.id].food}</i>` : ''}${CARD[c.id].oxy ? `<i class="bo">${CARD[c.id].oxy}</i>` : ''}${CARD[c.id].uses && fam === 'node' ? `<i class="bu ${c.uses <= 1 ? 'last' : ''}">×${c.uses}</i><i class="wear" style="--w:${clamp(c.uses / CARD[c.id].uses, 0, 1)}"></i>` : ''}${n > 1 ? `<i class="bn">×${n}</i>` : ''}${c.asleep ? '<i class="z">Zz</i>' : ''}</div>`;
+}
+const hud = $('#hud');
+function renderAll() { renderHud(); renderTable(); renderHand(); }
+function renderHud() {
+  if (G.phase === 'title') { hud.innerHTML = ''; return; }
+  const all = allCards(), pop = countCreatures(), oxy = all.reduce((a, c) => a + (CARD[c.id].oxy || 0), 0), food = all.reduce((a, c) => a + (!isCreature(c.id) && CARD[c.id].food || 0), 0);
+  const g = D.goals[S.goal], k = g ? clamp(goalValue(g) / g.n, 0, 1) : 1, left = Math.max(0, Math.ceil(D.tide.seconds - S.tideT));
+  hud.innerHTML = `
+  <div class="topbar">
+    <div class="avatar">${A() && A().heroURL && A().heroURL() ? `<img src="${A().heroURL()}" alt="">` : '🤿'}</div>
+    <div class="cnt"><span class="ic">${artURL('diver') ? `<img src="${artURL('diver')}" alt="">` : '👥'}</span><b>${pop}/${capacity()}</b></div>
+    <div class="cnt ${oxy < pop ? 'low' : ''}"><span class="ic">${artURL('oxygen') ? `<img src="${artURL('oxygen')}" alt="">` : '🫧'}</span><b>${oxy}/${pop}</b></div>
+    <div class="cnt ${food < pop ? 'low' : ''}"><span class="ic">${artURL('kelpcake') ? `<img src="${artURL('kelpcake')}" alt="">` : '🍽️'}</span><b>${food}/${pop}</b></div>
+    <div class="cnt shells"><span class="ic">${artURL('shell') ? `<img src="${artURL('shell')}" alt="">` : '🐚'}</span><b id="hs">${S.shells}</b><button class="plus" data-a="shop" title="${t('shop')}" aria-label="${t('shop')}">🛒</button></div>
+  </div>
+  <div class="level" data-a="goal"><span class="lv">${t('level')} ${S.goal + 1}</span><div class="bar"><i style="width:${k * 100}%"></i>${[1, 2, 3].map(s => `<em class="${k >= s / 3 ? 'on' : ''}" style="left:${s * 33.3 - 6}%">★</em>`).join('')}</div></div>
+  <div class="goaltip">${g ? goalText(g) + ` <small>(${Math.min(goalValue(g), g.n)}/${g.n})</small>` : t('freeMode')}</div>
+  <div id="combo"></div>
+  <div class="botbar">
+    <button class="rb" data-a="settings"><img src="assets/ui_gear.png" alt="${t('settings')}"></button><button class="rb book" data-a="book"><img src="assets/ui_book.png" alt="${t('book')}">${questBadge()}</button>
+    <button class="deck" data-a="packs"><img src="assets/ui_deck.png" alt=""><b>${t('packs').split(' ')[0]}</b></button>
+    <button class="rb" data-a="auto" title="${t('auto')}"><img src="assets/ui_refresh.png" alt="${t('auto')}"></button>
+    <button class="tidebtn ${S.tide === 1 && S.tut < 2 && (G.tutT || 0) < 120 ? 'wait' : ''}" data-a="tide" title="${S.tide === 1 && S.tut < 2 ? t('tutClock') : ''}"><span class="hg"></span><span><small>${t('tide')} ${S.tide}</small><b id="ht">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b></span></button>
+  </div>${tutHtml()}`;
+}
+function questBadge() { const n = (S.quests?.list || []).filter(q => !q.claimed && q.p >= D.quests.find(x => x.id === q.id).target).length + (S.login.pending ? 1 : 0); return n ? `<span class="badge">${n}</span>` : ''; }
+function renderTable() {
+  const el = $('#table'); if (!el || G.phase === 'title') return;
+  el.innerHTML = S.rows.map((r, i) => {
+    const open = i < rowsOpen(), cs = r.a.concat(r.b), m = open ? match(cs) : null, out = m && !m.blocked && !m.market ? (typeof m.r.out[0] === 'string' ? m.r.out[0] : m.r.out[0][0]) : null;
+    const known = m && m.r && S.discovered[m.r.id];
+    const pile = (list, slot) => `<div class="slot ${slot}" data-row="${i}" data-slot="${slot}">${list.length ? list.slice(-3).map((c, k) => `<div class="pl" style="--k:${k}">${cardHTML(c, `data-row="${i}" data-slot="${slot}"`)}</div>`).join('') + (list.length > 3 ? `<i class="more">+${list.length - 3}</i>` : '') : '<div class="empty"></div>'}</div>`;
+    return `<div class="row ${open ? '' : 'locked'} ${m && !m.blocked ? 'ready' : ''}" data-row="${i}">
+      ${open ? pile(r.a, 'a') + '<img class="op" src="assets/ui_plus.png" alt="+">' + pile(r.b, 'b') + '<img class="op ar" src="assets/ui_arrows.png" alt="»">' : `<div class="lockmsg">🔒 ${t('rowLock')}</div>`}
+      ${open ? `<div class="res ${m && !m.blocked ? 'glow' : ''}" style="--p:${G.rowNeed[i] ? clamp(G.rowT[i] / G.rowNeed[i], 0, 1) : 0}">${m && m.market ? '<div class="sell">🐚</div>' : out ? (known ? cardHTML({ id: out, uid: 'r' + i, uses: CARD[out].uses || 0 }) : '<div class="unk">?</div>') : m && m.blocked ? `<div class="unk small">${t('popFull')}</div>` : '<div class="empty"></div>'}<i class="ring"></i></div>` : ''}
+    </div>`;
+  }).join('');
+}
+function renderHand() {
+  const el = $('#hand'); if (!el || G.phase === 'title') return;
+  const groups = new Map(); for (const c of S.hand) { const k = c.id + (c.asleep ? 'z' : '') + (CARD[c.id].uses ? '-' + c.uses : ''); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+  const order = { creature: 0, node: 1, building: 2, res: 3, item: 4, rare: 5, pack: 6 };
+  el.innerHTML = [...groups.values()].sort((a, b) => order[CARD[a[0].id].fam] - order[CARD[b[0].id].fam]).map(g => `<div class="hc">${cardHTML(g[0], 'data-hand="1"', g.length)}</div>`).join('');
+}
+function tutHtml() { return S.tut === 2 && G.phase === 'play' ? `<div class="tut">👉 ${t('tut3')}</div>` : ''; }
+// ---------- first-run tutorial: 1) a diver + the seaweed bed on a row, 2) diver + 2 seaweeds = kelp cake. A hand shows the card to tap; Skip at top right ----------
+TUTO.config({ skipTop: () => { const g = document.querySelector('#hud .goaltip') || document.querySelector('#hud .level'); return g ? g.getBoundingClientRect().bottom + 8 : 120; }, onSkip: () => { S.tut = 3; save(); renderHud(); track('tuto_skip'); } });
+const rowIds = i => S.rows[i].a.concat(S.rows[i].b).map(c => c.id);
+function tutCheck() {
+  if (S.tut === 0 && S.rows.some((r, i) => { const ids = rowIds(i); return ids.includes('seabed') && ids.some(isCreature); })) { S.tut = 1; renderHud(); }
+  if (S.tut === 1 && S.rows.some(r => { const m = match(r.a.concat(r.b)); return m && m.r && m.r.id === 'r_cake'; })) tutDone();
+  tutoShow();
+}
+function tutDone() { S.tut = 2; TUTO.hide(); save(); renderHud(); track('tuto_done'); setTimeout(() => { if (S.tut === 2) { S.tut = 3; renderHud(); } }, 9000); }
+function tutMade(id) { if (S.tut <= 1 && id === 'kelpcake') tutDone(); }
+// the card the player should tap next (read from the board: works in any order, and with drags too)
+function tutNeed() {
+  if (S.tut === 0) { const lone = S.rows.findIndex((r, i) => rowIds(i).length === 1), has = lone >= 0 ? rowIds(lone)[0] : null; return has && isCreature(has) ? 'seabed' : 'diver'; }
+  const i = S.rows.findIndex((r, k) => { const ids = rowIds(k); return k < rowsOpen() && ids.length && !ids.includes('seabed') && ids.every(id => id === 'seaweed' || isCreature(id)); });
+  const ids = i >= 0 ? rowIds(i) : []; return ids.length && !ids.some(isCreature) ? 'diver' : 'seaweed';
+}
+function tutoShow() {
+  if (S.tut >= 2 || G.phase !== 'play') return TUTO.hide();
+  const id = tutNeed(), sel = `#hand .cc[data-id="${id}"]:not(.zz)`, el = document.querySelector(sel);
+  if (!el) return tutDone();   // the card is not in hand (replay on a late save): end quietly
+  TUTO.config({ skip: t('skip') });
+  if (!TUTO.step() || TUTO.step().need !== id) el.scrollIntoView({ inline: 'center', block: 'nearest' });
+  TUTO.show({ need: id, gesture: 'tap', text: t(S.tut === 0 ? (id === 'seabed' ? 'tu_seabed' : 'tu_diver') : 'tu_cake'), rect: () => document.querySelector(sel), round: 12, pad: 5, bubble: 'above' });
+}
+function tutoReplay() { closeModal(); for (let i = 0; i < ROWS; i++) for (const c of S.rows[i].a.concat(S.rows[i].b)) place(c.uid, 0, 'hand'); S.tut = 0; save(); renderAll(); tutoShow(); }
+
+// ---------- moving cards: drag from the hand to a slot, tap to inspect, tap a slot card to take it back ----------
+function findCard(uid) { const h = S.hand.find(c => c.uid == uid); if (h) return { c: h, from: 'hand' }; for (let i = 0; i < ROWS; i++) for (const s of ['a', 'b']) { const c = S.rows[i][s].find(c => c.uid == uid); if (c) return { c, from: s, row: i }; } return null; }
+function detach(f) { if (f.from === 'hand') S.hand.splice(S.hand.indexOf(f.c), 1); else { const l = S.rows[f.row][f.from]; l.splice(l.indexOf(f.c), 1); } }
+function place(uid, row, slot) {
+  const f = findCard(uid); if (!f || row >= rowsOpen()) return false;
+  detach(f); if (slot === 'hand') S.hand.push(f.c); else S.rows[row][slot].push(f.c);
+  SFX.plop(); buzz(8); tutCheck(); renderAll(); return true;
+}
+function autoFill() {
+  // put the next known recipe whose cards are all in hand on a free row
+  const free = S.rows.findIndex((r, i) => i < rowsOpen() && !r.a.length && !r.b.length); if (free < 0) return toast(t('noRow'));
+  const known = D.recipes.filter(r => S.discovered[r.id]).concat(D.recipes.filter(r => !S.discovered[r.id] && r.in.length <= 2));
+  for (const r of known) {
+    const pool = S.hand.slice(), picks = [];
+    for (const tok of r.in) { const k = pool.findIndex(c => tok === 'W' ? isCreature(c.id) && !c.asleep : c.id === tok); if (k < 0) { picks.length = 0; break; } picks.push(pool.splice(k, 1)[0]); }
+    if (!picks.length) continue;
+    picks.forEach((c, k) => { S.hand.splice(S.hand.indexOf(c), 1); S.rows[free][k === 0 ? 'a' : 'b'].push(c); });
+    SFX.plop(); renderAll(); return;
+  }
+  toast(t('noRecipe'));
+}
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const card = e.target.closest('.cc[data-uid]'); if (!card || G.phase !== 'play' || card.closest('.res') || card.closest('#modal') || card.closest('#sheet')) return;
+  audioInit(); drag = { uid: card.dataset.uid, sx: e.clientX, sy: e.clientY, moved: false, el: card };
+  const d0 = drag; d0.lp = setTimeout(() => { if (drag === d0 && !d0.moved) { drag = null; const f = findCard(d0.uid); if (f) { buzz(15); infoSheet(f.c); } } }, 450);
+});
+document.addEventListener('pointercancel', () => { if (!drag) return; clearTimeout(drag.lp); if (drag.ghost) { drag.ghost.remove(); drag.el.classList.remove('lifting'); } drag = null; document.querySelectorAll('.slot.hot,#hand.hot').forEach(x => x.classList.remove('hot')); renderAll(); });
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { drag.moved = true; clearTimeout(drag.lp); const g = drag.el.cloneNode(true); g.classList.add('ghost'); document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('lifting'); SFX.pick(); }
+  if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; const tgt = document.elementFromPoint(e.clientX, e.clientY); document.querySelectorAll('.slot.hot,#hand.hot').forEach(x => x.classList.remove('hot')); const s = tgt && (tgt.closest('.slot') || tgt.closest('#hand')); if (s) s.classList.add('hot'); }
+}, { passive: true });
+document.addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null; clearTimeout(d.lp); document.querySelectorAll('.slot.hot,#hand.hot').forEach(x => x.classList.remove('hot'));
+  if (d.ghost) { d.ghost.remove(); d.el.classList.remove('lifting'); const tgt = document.elementFromPoint(e.clientX, e.clientY), slot = tgt && tgt.closest('.slot'), hand = tgt && tgt.closest('#hand');
+    if (slot) place(d.uid, +slot.dataset.row, slot.dataset.slot); else if (hand) place(d.uid, 0, 'hand'); else renderAll(); return; }
+  const f = findCard(d.uid); if (!f) return;
+  if (f.from !== 'hand') { place(d.uid, 0, 'hand'); return; }
+  tapCard(f.c, d.el);
+});
+function tapCard(c, el) {
+  if (CARD[c.id].pack) return openPack(c, el);
+  if (c.id === 'chest') return openChest(c, el);
+  if (CARD[c.id].coin) { S.hand.splice(S.hand.indexOf(c), 1); S.shells += CARD[c.id].coin; floatText(el, '+' + CARD[c.id].coin + ' 🐚'); SFX.coin(); flyShells(el, CARD[c.id].coin); renderAll(); return; }
+  quickPlace(c, el);
+}
+const sheet = $('#sheet'), modal = $('#modal');
+function toast(s) { const box = $('#toasts'); while (box.children.length >= 3) box.firstChild.remove(); const el = div('toast', s); box.appendChild(el); setTimeout(() => el.classList.add('out'), 2300); setTimeout(() => el.remove(), 2800); }
+function openSheet(html) { sheet.innerHTML = '<div class="grip"></div>' + html; sheet.classList.add('on'); }
+function closeSheet() { sheet.classList.remove('on'); }
+function openModal(html, cls = '') { modal.innerHTML = `<div class="card ${cls}" id="mcard">${html}</div>`; modal.classList.add('on'); adScreen(); }
+function closeModal() { modal.classList.remove('on'); modal.innerHTML = ''; adScreen(); }
+const closeMenu = why => { closeModal(); Ads.between(why); };
+function confirmBox(html) { return new Promise(res => { const el = div('confirm', `<div class="card"><p>${html}</p><div class="row2"><button class="b2" data-v="0">${t('cancel')}</button><button class="b1" data-v="1">${t('ok')}</button></div></div>`); el.onclick = e => { const v = e.target.dataset.v; if (v != null) { el.remove(); res(v === '1'); } }; document.body.appendChild(el); }); }
+const cardImg = id => { const u = artURL(id); return u ? `<img class="ci" src="${u}" alt="">` : `<span class="ci ce">${EMO[id] || '❔'}</span>`; };
+const spawn = id => toHand(id, document.querySelector('.deck'));
+function infoSheet(c) {
+  const k = CARD[c.id], uses = D.recipes.filter(r => S.discovered[r.id] && r.in.includes(c.id));
+  openSheet(`<div class="info">${cardImg(c.id)}<div><h3>${name(c.id)}${c.asleep ? ' · 💤 ' + t('asleep') : ''}</h3>
+    <p>${k.food ? '🍽️ ' + k.food + ' ' : ''}${k.oxy ? '🫧 ' + k.oxy + ' ' : ''}${k.uses ? '⛏️ ×' + c.uses + ' ' : ''}${k.produce ? '⏱️ ' + name(k.produce[0]) + ' / ' + k.produce[1] + ' s' : ''}</p>
+    <div class="row2"><button class="b1" data-put>${t('putTable')}</button>${sellable(c.id) ? `<button class="b2" data-sell>${t('sellOne')} +${k.sell || k.coin} 🐚</button>` : ''}</div>
+    ${uses.length ? `<div class="mini">${uses.map(r => recipeRow(r)).join('')}</div>` : ''}</div></div>`);
+  sheet.querySelector('[data-put]').onclick = () => { const free = S.rows.findIndex((r, i) => i < rowsOpen() && (!r.a.length || !r.b.length)); if (free < 0) return toast(t('noRow')); place(c.uid, free, S.rows[free].a.length ? 'b' : 'a'); closeSheet(); };
+  const sb = sheet.querySelector('[data-sell]'); if (sb) sb.onclick = () => { S.hand.splice(S.hand.indexOf(c), 1); const n = k.sell || k.coin; S.shells += n; questProg('sell', n); SFX.coin(); closeSheet(); renderAll(); flyShells(document.querySelector('#hand'), n); };
+}
+hud.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; audioInit(); SFX.pick();
+  if (a === 'packs') packsSheet(); if (a === 'book') bookModal(); if (a === 'shop') storeModal(); if (a === 'settings') settingsModal(); if (a === 'auto') autoFill();
+  if (a === 'goal') questsModal();
+  if (a === 'tide') confirmBox(t('endTideNow')).then(ok => { if (ok && G.phase === 'play') { S.tideT = D.tide.seconds; } });
+});
+
+const EMO = { diver: '🤿', crab: '🦀', octopus: '🐙', seahorse: '🐴', turtle: '🐢', puffer: '🐡', rock: '🪨', seabed: '🌿', coralpatch: '🪸', sandbank: '🏖️', wreck: '⚓', musselbed: '🦪', vent: '♨️', seaweed: '🌱', coral: '🪸', stone: '🧱', sand: '⏳', pearl: '⚪', oxygen: '🫧', kelpcake: '🥮', fish: '🐟', sponge: '🧽', driftwood: '🪵', rope: '🪢', glass: '🔷', scrap: '🔩', ink: '🖋️', urchin: '🦔', mussel: '🦪', crystal: '💎', shell: '🐚', hut: '🛖', airpump: '⛽', kelpfarm: '🌾', workshop: '🔨', kitchen: '🍳', glassworks: '🏺', dock: '🛳️', pearlfarm: '🦪', school: '🏫', market: '🏪', lanternhouse: '🏮', airbell: '🔔', net: '🥅', lantern: '🏮', jar: '🫙', helmet: '⛑️', flippers: '🩴', tank: '🧯', wrap: '🌯', soup: '🍲', goldpearl: '🟡', chest: '🧰', oldcoin: '🪙', starcoral: '🌟', submarine: '🚢', santahat: '🎅', garland: '🎄', pack_lagoon: '🎁', pack_reef: '🎁', pack_trench: '🎁' };
+function recipeRow(r, hidden) {
+  const ins = r.in.map(i => i === 'W' ? '<span class="w">🤿</span>' : (hidden && !S.made[i] && !D.start.cards.includes(i) ? '❔' : cardImg(i))).join('<i>+</i>');
+  const out = typeof r.out[0] === 'string' ? r.out[0] : r.out[0][0];
+  return `<div class="rrow">${ins}<i>→</i>${hidden ? '❔' : cardImg(out)}</div>`;
+}
+function bookModal() {
+  const known = D.recipes.filter(r => S.discovered[r.id]), next = D.recipes.find(r => !S.discovered[r.id] && r.in.every(i => i === 'W' || S.made[i] || D.start.cards.includes(i) || isCreature(i)));
+  openModal(`<h2>${t('bookTitle')} · ${known.length}/${D.recipes.length}</h2>
+    ${next ? `<div class="hintbox"><b>${t('hint')}</b>${recipeRow(next, true)}</div>` : ''}
+    <div class="book">${known.map(r => recipeRow(r)).join('') || '…'}</div><button class="b2 big" data-close>${t('close')}</button>`, 'wide');
+  modal.querySelector('[data-close]').onclick = () => closeMenu('book');
+}
+function packsSheet() {
+  const rows = D.packs.map(p => { const open = zoneOpen(p.zone), tot = p.odds.reduce((a, o) => a + o[1], 0);
+    return `<div class="pack ${open ? '' : 'off'}">${cardImg('pack_' + p.id)}<div class="pi"><b>${I.name(p)}</b><small>${open ? p.count + ' ' + t('packs').split(' ')[0].toLowerCase() + ' · ' + t('odds') + ' : ' + p.odds.map(o => name(o[0]) + ' ' + Math.round(o[1] / tot * 100) + ' %').join(', ') : t('lockedZone', { s: name(p.zone === 'reef' ? 'lanternhouse' : 'airbell') })}</small></div>
+    <button class="b1" data-buy="${p.id}" ${open ? '' : 'disabled'}>${p.price} 🐚</button></div>`; }).join('');
+  openSheet(`<h3>${t('packs')}</h3>${rows}`);
+  sheet.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { buyPack(D.packs.find(p => p.id === b.dataset.buy)); closeSheet(); });
+}
+function tideModal(n, ok, sleepers, oxy, food) {
+  const canFree = S.freePackTide !== S.tide;
+  openModal(`<h2>${t('tideEnd')} ${S.tide}</h2>
+    <div class="stats"><div>🤿 ${t('residents')}<b>${n}</b></div><div>🫧 ${t('oxygen')}<b>${Math.min(oxy, n)}/${n}</b></div><div>🍽️ ${t('food')}<b>${Math.min(food, n)}/${n}</b></div><div>✅ ${t('fed')}<b>${ok}/${n}</b></div></div>
+    <p class="msg">${sleepers ? '💤 ' + t('sleepers', { n: sleepers }) : '🎉 ' + t('allFed')} · +${D.tide.shellsPerTide} 🐚</p>
+    <div class="ads">${canFree && adOk() ? `<button class="b2" data-ad="pack">▶ ${t('watch')} · ${t('freePack')}</button>` : ''}${sleepers && adOk() ? `<button class="b2" data-ad="wake">▶ ${t('watch')} · ${t('wake')}</button>` : ''}</div>
+    <h3>${t('packs')}</h3><div class="packrow">${D.packs.filter(p => zoneOpen(p.zone)).map(p => `<button class="b2" data-buy="${p.id}">${cardImg('pack_' + p.id)}<span>${p.price} 🐚</span></button>`).join('')}</div>
+    <button class="b1 big" data-next>${t('nextTide')} ▶</button>`, 'tidecard');
+  modal.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buyPack(D.packs.find(p => p.id === b.dataset.buy)));
+  modal.querySelectorAll('[data-ad]').forEach(b => b.onclick = async () => {
+    b.disabled = true; if (!(await Ads.rewarded(b.dataset.ad))) { b.disabled = false; return; }
+    if (b.dataset.ad === 'pack') { S.freePackTide = S.tide; buyPack(D.packs.filter(p => zoneOpen(p.zone)).pop(), true); }
+    if (b.dataset.ad === 'wake') { for (const c of allCards()) c.asleep = 0; toast('☀️'); }
+    b.remove(); save();
+  });
+  modal.querySelector('[data-next]').onclick = nextTide;
+}
+function questsModal() {
+  ensureQuests(); const L = D.login, k = S.login.streak;
+  const loginRow = L.map((r, i) => `<div class="lg ${i < k - (S.login.pending ? 1 : 0) ? 'got' : ''} ${i === k - 1 && S.login.pending ? 'now' : ''}"><small>${t('day')} ${i + 1}</small>${r.shells ? r.shells + '🐚' : EMO[r.card]}</div>`).join('');
+  const qs = S.quests.list.map((q, i) => { const d = D.quests.find(x => x.id === q.id), done = q.p >= d.target; return `<div class="quest"><span>${t('q' + q.id, { n: d.target })}<small>${Math.min(q.p, d.target)}/${d.target}</small></span>${q.claimed ? `<b>${t('done')}</b>` : `<button class="b1" data-q="${i}" ${done ? '' : 'disabled'}>${d.shells}🐚</button>`}</div>`; }).join('');
+  openModal(`<h2>${t('login')}</h2><div class="login">${loginRow}</div>${S.login.pending ? `<button class="b1" data-login>${t('claim')}</button>` : ''}<h2>${t('quests')}</h2>${qs}<button class="b2 big" data-close>${t('close')}</button>`);
+  const lb = modal.querySelector('[data-login]'); if (lb) lb.onclick = () => { const r = L[k - 1]; if (r.shells) S.shells += r.shells; if (r.card) spawn(r.card, null); S.login.pending = false; save(); SFX.chime(); renderAll(); questsModal(); };
+  modal.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = S.quests.list[+b.dataset.q], d = D.quests.find(x => x.id === q.id); q.claimed = true; S.shells += d.shells; save(); SFX.coin(); renderAll(); questsModal(); });
+  modal.querySelector('[data-close]').onclick = () => closeMenu('quests');
+}
+function storeModal() {
+  const items = D.store.map(it => { const own = it.once && S.owned[it.id]; const sub = it.id === 'starter' ? `${it.cards.map(c => EMO[c] + ' ' + name(c)).join(', ')} · ${t('sStarterSub')}` : it.id === 'noads' ? t('sNoAdsSub') : it.id === 'theme' ? '🌌' : '';
+    return `<div class="sitem"><span>${storeName(it)}<small>${sub}</small></span>${own ? `<b>${t('owned')}</b>` : `<button class="b1" data-buy="${it.id}">${Store.price(it)}</button>`}</div>`; }).join('');
+  openModal(`<h2 data-shop>${t('shop')}</h2>${IAP ? '' : `<div class="note">${t('webNote')} · ${t('testBuy').split(':')[0]}</div>`}${bonusHtml()}${items}<button class="b2" data-restore>${t('restore')}</button><button class="b2 big" data-close>${t('close')}</button>`);
+  modal.querySelector('[data-restore]').onclick = async () => { await Store.restore(); storeModal(); };
+  modal.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => { if (await Store.buy(D.store.find(x => x.id === b.dataset.buy))) storeModal(); });
+  const bn = modal.querySelector('[data-bonus]'); if (bn) bn.onclick = async () => { if (bonusWait() !== 0) { SFX.sad(); return; } bn.disabled = true;
+    if (await Ads.rewarded('bonus')) { S.bonus.n++; S.bonus.at = Date.now(); S.shells += D.ads.bonusShells; save(); SFX.coin(); if (window.JUICE) JUICE.confetti(30); renderAll(); } if (modal.querySelector('[data-shop]')) storeModal(); };
+  modal.querySelector('[data-close]').onclick = () => closeMenu('shop');
+}
+// free shells for a video (by choice, in the shop): +3 (one lagoon pack), one every 10 min, 5 a day (cards.json "ads"),
+// so the shells earned by playing keep their meaning
+const bonusWait = () => { const b = S.bonus || (S.bonus = { day: '', n: 0, at: 0 }); if (b.day !== today()) { b.day = today(); b.n = 0; } return b.n >= D.ads.bonusPerDay ? -1 : Math.max(0, b.at + D.ads.bonusEverySec * 1000 - Date.now()) / 1000; };
+const fmtWait = s => Math.floor(s / 60) + ':' + String(Math.ceil(s % 60) % 60).padStart(2, '0');
+function bonusHtml() {
+  if (!adOk()) return ''; const w = bonusWait();
+  return `<div class="sitem beta-hide"><span>${t('bonusT')}<small>${w < 0 ? t('bonusDone') : t('bonusSub', { n: D.ads.bonusShells })}</small></span><button class="b1 ${w ? 'off' : ''}" data-bonus ${w ? 'disabled' : ''}>${w < 0 ? '✓' : w > 0 ? fmtWait(w) : '▶ +' + D.ads.bonusShells + ' 🐚'}</button></div>`;
+}
+function settingsModal() {
+  const sw = (k, l) => `<label class="sw"><span>${l}</span><input type="checkbox" data-k="${k}" ${S[k] ? 'checked' : ''}></label>`;
+  openModal(`<h2>${t('settings')}</h2>${sw('sound', t('sound'))}${sw('music', t('music'))}${sw('vib', t('vibration'))}
+    <label class="sw"><span>${t('language')}</span><select data-lang>${I.langs.map(l => `<option value="${l}" ${l === S.lang ? 'selected' : ''}>${I.names[l]}</option>`).join('')}</select></label>
+    ${S.owned.theme ? `<label class="sw"><span>${t('sTheme')}</span><input type="checkbox" data-theme ${S.theme === 'night' ? 'checked' : ''}></label>` : ''}
+    <button class="b2" data-tuto>${t('tuReplay')}</button><button class="b2" data-restore>${t('restore')}</button><button class="b2" data-consent>${t('adChoices')}</button>${zvButtons()}<button class="b2" data-privacy>${t('privacy')}</button>
+    <button class="b3" data-reset>${t('reset')}</button><button class="b2 big" data-close>${t('close')}</button><div class="ver">Coral Stack ${window.CS_VERSION || ''}</div>`);
+  modal.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { S[c.dataset.k] = c.checked; save(); });
+  modal.querySelector('[data-lang]').onchange = e => { S.lang = e.target.value; I.set(S.lang); ARTURL.clear(); save(); renderAll(); settingsModal(); };
+  const th = modal.querySelector('[data-theme]'); if (th) th.onchange = () => { S.theme = th.checked ? 'night' : ''; save(); };
+  modal.querySelector('[data-restore]').onclick = () => Store.restore();
+  modal.querySelector('[data-tuto]').onclick = tutoReplay;
+  modal.querySelector('[data-consent]').onclick = () => consentModal(true);
+  modal.querySelector('[data-privacy]').onclick = () => { openModal(`<div class="legal">${window.CS_PRIVACY || ''}</div><button class="b2 big" data-close>${t('close')}</button>`, 'wide'); modal.querySelector('[data-close]').onclick = settingsModal; };
+  zvBind(modal);
+  modal.querySelector('[data-reset]').onclick = async () => { if (await confirmBox(t('resetSure'))) { localStorage.removeItem(KEY); location.reload(); } };
+  modal.querySelector('[data-close]').onclick = () => closeMenu('settings');
+}
+function consentModal(fromSettings) {
+  if (NADS() && fromSettings) return ZVADS.choix();   /* native: "Ad choices" reopens Google’s consent form */
+  openModal(`<h2>${t('consentTitle')}</h2><p>${t('consentText')}</p><div class="row"><button class="b2" data-c="0">${t('refuse')}</button><button class="b1" data-c="1">${t('accept')}</button></div>`);
+  modal.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.consent = b.dataset.c === '1'; save(); fromSettings ? settingsModal() : (closeModal(), startPlay()); });
+  if (NADS()) modal.querySelector('[data-c="1"]').onclick();   // iOS: no in-game box, the shell asks (Google form if required, then ATT)
+}
+
+
+// ---------- title & loop ----------
+function titleScreen() {
+  G.phase = 'title'; renderHud(); $('#game').classList.remove('on');
+  const el = $('#title'), logo = A() && A().logoURL && A().logoURL(), hero = A() && A().heroURL && A().heroURL();
+  el.innerHTML = `<div class="logo">${logo ? `<img src="${logo}" alt="Coral Stack">` : `<h1>Coral<br>Stack</h1>`}<p>${t('subtitle')}</p></div>${hero ? `<img class="hero" src="${hero}" alt="">` : ''}<button class="b1 big" data-play>${S.totals.tides || (S.hand && S.hand.length) ? t('cont') : t('play')}</button>${isXmas() ? `<div class="evt">🎄 ${t('xmas')}</div>` : ''}`;
+  el.classList.add('on'); adScreen();
+  el.querySelector('[data-play]').onclick = () => { audioInit(); SFX.chime(); el.classList.remove('on'); S.consent == null ? consentModal(false) : startPlay(); };
+}
+function startPlay() { Store.init(); ensureQuests(); restore(); G.phase = 'play'; G.recTide = false; $('#title').classList.remove('on'); $('#game').classList.add('on'); renderAll(); adScreen(); if (S.tut < 2) setTimeout(tutoShow, 500); if (S.login.pending && S.totals.tides) setTimeout(questsModal, 500); track('session_start', { tide: S.tide }); }
+document.addEventListener('visibilitychange', () => { G.paused = document.hidden; if (document.hidden && G.phase === 'play') save(); });
+let last = performance.now(), tick = 0, saveT = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; G.t += dt;
+  update(dt * (G.speed || 1)); musicTick(); draw();
+  if (G.phase === 'play' && !G.paused && !G.adPause && !document.hidden) ZVADS.jouer(dt);   /* the new-player protection counts real play only */
+  if (G.phase === 'play' && (tick += dt) > 0.25) { tick = 0;
+    for (let i = 0; i < ROWS; i++) { const r = document.querySelector(`.row[data-row="${i}"] .res`); if (r) r.style.setProperty('--p', G.rowNeed[i] ? clamp(G.rowT[i] / G.rowNeed[i], 0, 1) : 0); }
+    const left = Math.max(0, Math.ceil(D.tide.seconds - S.tideT)), ht = $('#ht'); if (ht) ht.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    const hs = $('#hs'); if (hs) hs.textContent = S.shells; }
+  if (G.phase === 'play' && (saveT += dt) > 10) { saveT = 0; save(); }
+  requestAnimationFrame(frame);
+}
+// ads: interstitial from the 2nd tide, 75 s apart, after the tutorial and 3 min played; banner on the title and the tide results only
+ZVADS.setup({ jeu: 'coralstack', defauts: { gap: 75, premier: 2, minPlay: 180, between: false }, menus: ['mcard', 'title'],
+  pause: on => { G.adPause = on; const c = AU.ctx; if (c) (on ? c.suspend() : c.resume()).catch(() => {}); },   /* no game sound and a frozen tide under an ad */
+  estNouveau: () => S.tut < 2, enJeu: () => G.phase === 'play' || !!S.owned.noads });
+resize(); titleScreen(); requestAnimationFrame(frame);
+if (A() && A().load) A().load(() => { ARTURL.clear(); if (G.phase === 'title') titleScreen(); else renderAll(); });
+window.CS = { S: () => S, G, D, storeModal, startPlay, endTide, nextTide, place, match, complete, save, rows: () => S.rows, hand: () => S.hand, rowsOpen, autoFill, tapCard, checkGoal, adOk, speed: v => { G.speed = v; },
+  // for the BETA IA simulated player (src/beta-game.js): sounds to log, and what it needs to read the board and build a starting save
+  SFX, step: update, mkCard, findCard, allCards, fitsPartial, renderAll };
+})();
+</script>
+<script>// Coral Stack scenes for the BETA IA simulated player (shared core: beta.js, spec: ZVisionAI/partage/spec-mode-beta-ia.md).
+// Every action is a real gesture on screen: drag a card from the hand onto a row slot, tap a row card to take it back,
+// tap a pack / chest / coin in the hand, the deck button, the tide window buttons. The game's own rules then craft.
+(() => {
+  if (!window.BETA || !BETA.on) return;
+  const CS = window.CS, G = CS.G, D = CS.D, C = D.cards, S = () => CS.S();
+  const isC = id => C[id].fam === 'creature';
+  const nm = id => (window.I18N && I18N.name(C[id])) || id;
+  const vis = sel => { const e = document.querySelector(sel); return e && e.offsetParent !== null ? e : null; };
+  // ui=propre: no ad overlay, no real-money "+" next to the shells, no rewarded-ad buttons in the tide window
+  if (BETA.opts.ui === 'propre') { const st = document.createElement('style'); st.textContent = '.adov{display:none!important}#hud .plus{display:none!important}#modal .ads{display:none!important}'; document.head.appendChild(st); }
+
+  // ---------- reading the board ----------
+  const ONE = { r_hut: 2, r_workshop: 1, r_kitchen: 1, r_glassworks: 1, r_airpump: 1, r_kelpfarm: 1, r_market: 1, r_school: 1, r_dock: 1, r_pearlfarm: 1, r_lanternhouse: 1, r_airbell: 1 };
+  const GEN = /^r_(stone|seaweed|coral|sand|wreck|mussel|oxygen|fish)$/;
+  const outOf = r => typeof r.out[0] === 'string' ? r.out[0] : r.out[0][0];
+  function needs() {
+    const all = CS.allCards(), pop = all.filter(c => isC(c.id)).length;
+    const food = all.reduce((a, c) => a + ((!isC(c.id) && C[c.id].food) || 0), 0), oxy = all.reduce((a, c) => a + (C[c.id].oxy || 0), 0);
+    return { all, pop, foodLow: food < pop + 1, oxyLow: oxy < pop + 1, cnt: id => all.filter(c => c.id === id).length };
+  }
+  // how much a player would like to start this recipe now (0 = never)
+  function score(r, n, running) {
+    if (r.id === 'r_baby' || r.id === 'r_sub' && n.pop < 4) return 0;
+    if (ONE[r.id] && n.cnt(outOf(r)) >= ONE[r.id]) return 0;
+    let s = GEN.test(r.id) ? 20 : ONE[r.id] ? 50 : 30;
+    if (S().tut === 0 && r.id === 'r_seaweed') s = 100;
+    if (S().tut === 1 && r.id === 'r_cake') s = 100;
+    if (n.foodLow && /^r_(cake|wrap|soup|urchin|fish)$/.test(r.id)) s = Math.max(s, 60);
+    if (n.foodLow && r.id === 'r_seaweed') s = Math.max(s, 45);
+    if (n.oxyLow && r.id === 'r_oxygen') s = Math.max(s, 55);
+    if (!S().discovered[r.id]) s += 40;                       // discoveries are the best thing to watch
+    if (GEN.test(r.id) && running.includes(r.id)) s -= 15;    // one of each harvester is enough
+    return s;
+  }
+  // the cards (from this pool) that make recipe r, the worker last so a half-built row never crafts something else
+  function picks(r, pool) {
+    const p = pool.slice(), got = [];
+    for (const tok of r.in) {
+      const k = tok === 'W' ? p.findIndex(c => isC(c.id) && !c.asleep && !r.in.includes(c.id)) : p.findIndex(c => c.id === tok && !(isC(c.id) && c.asleep));
+      if (k < 0) return null; got.push(p.splice(k, 1)[0]);
+    }
+    const m = CS.match(got); if (!m || m.blocked) return null;
+    return got.sort((a, b) => (isC(a.id) ? 1 : 0) - (isC(b.id) ? 1 : 0));
+  }
+  const rowCards = i => S().rows[i].a.concat(S().rows[i].b);
+  const rowRecipe = i => { const m = CS.match(rowCards(i)); return m && !m.blocked ? m : null; };
+  // the best (row, recipe) move: an empty row first, else replace a harvester for something much better
+  function plan() {
+    const n = needs(), open = [...Array(CS.rowsOpen()).keys()], running = open.map(i => rowRecipe(i)).filter(m => m && m.r).map(m => m.r.id);
+    let best = null;
+    for (const i of open) {
+      const cs = rowCards(i), m = rowRecipe(i);
+      if (cs.length && !m) continue;                                   // dead rows are cleared first
+      if (cs.length) { const cur = m.market ? 40 : score(m.r, n, []); if (cur >= 30 || (G.rowNeed[i] && G.rowT[i] / G.rowNeed[i] > 0.45)) continue; }
+      const pool = S().hand.concat(cs);
+      for (const r of D.recipes) {
+        const s = score(r, n, running); if (s <= 0 || (cs.length && s < 45)) continue;
+        const p = picks(r, pool); if (!p) continue;
+        const v = s - (cs.length ? 10 : 0) + BETA.rnd() * 6;
+        if (!best || v > best.v) best = { v, i, r, cards: p, clear: cs.length > 0 };
+      }
+    }
+    return best;
+  }
+
+  // ---------- gestures ----------
+  const center = (el, A, k = 0.12) => { const q = el.getBoundingClientRect(); return [q.left + q.width * A.jitter(0.5 - k, 0.5 + k), q.top + q.height * A.jitter(0.5 - k, 0.5 + k)]; };
+  const handEl = (id, asleep) => [...document.querySelectorAll('#hand .cc[data-hand]')].find(e => e.dataset.id === id && e.classList.contains('zz') === !!asleep);
+  // bring a card of the hand into view (the hand scrolls sideways when it is long)
+  async function showInHand(A, el) {
+    const hand = document.querySelector('#hand'); if (!hand || !el) return;
+    const r = el.getBoundingClientRect(), h = hand.getBoundingClientRect();
+    if (r.left >= h.left + 6 && r.right <= h.right - 6) return;
+    const from = hand.scrollLeft, to = Math.max(0, from + (r.left + r.width / 2) - (h.left + h.width / 2));
+    for (let k = 1; k <= 8; k++) { hand.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k / 8, 3)); await A.wait(30); }
+  }
+  // drag one card of the hand onto a row slot
+  async function dragTo(A, id, row) {
+    let el = handEl(id); if (!el) return false;
+    await showInHand(A, el); el = handEl(id); if (!el) return false;
+    const slot = S().rows[row].a.length ? 'b' : 'a', sl = vis(`.slot[data-row="${row}"][data-slot="${slot}"]`); if (!sl) return false;
+    const before = rowCards(row).length, [x1, y1] = center(el, A), [x2, y2] = center(sl, A, 0.1);
+    await A.drag(x1, y1, x2, y2, `${nm(id)} → rangée ${row + 1}`, A.jitter(420, 620)); await A.wait(220);
+    return rowCards(row).length > before;
+  }
+  // tap the top card of a row pile: it goes back to the hand
+  async function takeBack(A, row) {
+    for (const s of ['b', 'a']) {
+      const pile = [...document.querySelectorAll(`.slot[data-row="${row}"][data-slot="${s}"] .pl .cc`)]; if (!pile.length) continue;
+      const [x, y] = center(pile[pile.length - 1], A, 0.08); await A.tap(x, y, `reprendre (rangée ${row + 1})`); await A.wait(260); return true;
+    }
+    return false;
+  }
+  async function clearRow(A, row) { for (let k = 0; k < 12 && rowCards(row).length && A.running(); k++) { if (!(await takeBack(A, row))) break; await A.realWait(A.jitter(120, 260)); } }
+
+  // ---------- popups (the tide window, consent, a stray sheet or confirm) ----------
+  async function popups(A) {
+    const conf = vis('.confirm [data-v="0"]'); if (conf) { await A.think(); await A.tapEl(conf, 'annuler'); return true; }
+    if (vis('.adov')) { await A.wait(800); return true; }
+    const c = vis('#modal [data-c]'); if (c) { await A.think(); await A.tapEl(A.opts.ui === 'propre' ? '#modal [data-c="0"]' : '#modal [data-c="1"]', 'consentement'); await A.wait(600); return true; }
+    const next = vis('#modal [data-next]');
+    if (next) {
+      await A.wait(A.jitter(1400, 2000));    // let the tide numbers be read
+      const packs = [...document.querySelectorAll('#modal [data-buy]')].map(b => [b, D.packs.find(p => p.id === b.dataset.buy)]).filter(([, p]) => p && p.price <= S().shells - 2);
+      if (packs.length && needs().all.length < 70) { await A.tapEl(packs[packs.length - 1][0], 'paquet (coquillages)'); await A.wait(700); }
+      await A.think(); await A.tapEl(vis('#modal [data-next]'), 'marée suivante'); await A.wait(900); return true;
+    }
+    const lg = vis('#modal [data-login]'); if (lg) { await A.think(); await A.tapEl(lg, 'cadeau du jour'); await A.wait(800); return true; }
+    const close = vis('#modal [data-close]'); if (close) { await A.think(); await A.tapEl(close, 'fermer'); await A.wait(400); return true; }
+    if (vis('#sheet.on')) {
+      const b = vis('#sheet [data-sell]') || vis('#sheet [data-put]') || [...document.querySelectorAll('#sheet [data-buy]:not([disabled])')][0];
+      if (b) { await A.think(); await A.tapEl(b, 'fiche'); await A.wait(400); return true; }
+    }
+    return false;
+  }
+  // never act during a reward animation: the new-recipe card, flying cards and shells
+  async function settle(A) { for (let k = 0; k < 60 && A.running() && document.querySelector('.reveal'); k++) await A.wait(150); }
+
+  // ---------- one decision, like a player looking at the board ----------
+  async function turn(A, opt = {}) {
+    if (await popups(A)) return true;
+    await settle(A);
+    // treasures in the hand: coins, chests, packs (one tap each)
+    const tre = [...document.querySelectorAll('#hand .cc[data-hand]')].find(e => C[e.dataset.id] && (C[e.dataset.id].pack || e.dataset.id === 'chest' || C[e.dataset.id].coin));
+    if (tre) { await showInHand(A, tre); await A.think(); const id = tre.dataset.id, el = handEl(id); if (el) { const [x, y] = center(el, A); await A.tap(x, y, nm(id)); if (C[id].pack || id === 'chest') A.mark(C[id].pack ? 'paquet ouvert' : 'coffre ouvert'); await A.wait(C[id].coin ? 800 : 1300); } return true; }
+    // a row that makes nothing any more (a worn-out node, a lone worker): take its cards back
+    for (let i = 0; i < CS.rowsOpen(); i++) if (rowCards(i).length && !rowRecipe(i)) { await A.think(); await clearRow(A, i); return true; }
+    // too many loose cards: sell one with a long press, so the board never fills up
+    if (needs().all.length > 80) {
+      const ids = S().hand.filter(c => !isC(c.id) && C[c.id].sell && C[c.id].fam === 'res').map(c => c.id), id = ids.sort((a, b) => ids.filter(x => x === b).length - ids.filter(x => x === a).length)[0], el = id && handEl(id);
+      if (el) { await showInHand(A, el); const [x, y] = center(handEl(id) || el, A); await A.think(); await A.drag(x, y, x, y, 'appui long ' + nm(id), 650); await A.wait(300); const sb = vis('#sheet [data-sell]'); if (sb) await A.tapEl(sb, 'vendre'); await A.wait(500); return true; }
+    }
+    // the next recipe
+    const p = plan();
+    if (p) {
+      await A.think(); if (p.clear) await clearRow(A, p.i);
+      A.ev('recette_lancee', { id: p.r.id, rangee: p.i + 1 });
+      for (const c of p.cards) { if (!A.running()) break; if (!(await dragTo(A, c.id, p.i))) { A.ev('echec', { id: p.r.id, carte: c.id }); break; } await A.realWait(A.jitter(150, 400)); }
+      return true;
+    }
+    // nothing to build: open a pack from the deck with shells (never real money)
+    const pk = D.packs.filter(x => S().zones[x.zone] && x.price <= S().shells).pop();
+    if (pk && opt.packs !== false && needs().all.length < 60) {
+      await A.think(); if (await A.tapEl('#hud [data-a="packs"]', 'paquets')) { await A.wait(500); const b = vis(`#sheet [data-buy="${pk.id}"]`); if (b) { await A.think(); await A.tapEl(b, 'acheter ' + pk.id); await A.wait(900); } }
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- moments worth cutting on ----------
+  function watch(A) {
+    let disc = Object.keys(S().discovered).length, goal = S().goal, tide = S().tide, combo = G.combo, zones = Object.keys(S().zones).length, made = S().totals.made, phase = G.phase;
+    const iv = setInterval(() => {
+      if (!A.running()) return clearInterval(iv);
+      const d = Object.keys(S().discovered); if (d.length > disc) { const r = D.recipes.find(x => x.id === d[d.length - 1]); disc = d.length; A.mark('recette découverte : ' + (r ? nm(outOf(r)) : '?')); A.ev('decouverte', { id: r && r.id }); }
+      if (G.combo !== combo) { combo = G.combo; if (combo >= 2 && G.comboT > 3.5) A.mark('combo x' + combo); }
+      if (S().goal > goal) { goal = S().goal; A.mark('niveau ' + (goal + 1)); A.ev('niveau', { niveau: goal + 1 }); }
+      if (G.phase !== phase) { if (G.phase === 'tide') A.mark('fin de marée ' + S().tide); phase = G.phase; }
+      if (S().tide !== tide) { tide = S().tide; A.ev('maree', { maree: tide }); }
+      const z = Object.keys(S().zones).length; if (z > zones) { zones = z; A.mark('zone débloquée'); A.ev('deblocage', { zones: z }); }
+      if (S().totals.made > made) { A.ev('recolte', { n: S().totals.made - made }); made = S().totals.made; }
+    }, 100);
+  }
+
+  // ---------- title -> play ----------
+  async function start(A) {
+    if (A.opts.ui === 'propre' && S().consent == null) S().consent = false;   // clean takes: no consent window on camera (refused = no personalised ads)
+    if (A.opts.ui === 'propre') S().owned.noads = true;      // clean takes: no interstitials
+    if (G.phase !== 'title') return;
+    await A.wait(900); await A.tapEl('#title [data-play]', 'jouer'); await A.wait(700);
+    await popups(A); await A.wait(400);
+  }
+
+  // ---------- starting saves, built off camera by fast-forwarding the real rules (like tools/play-test.mjs) ----------
+  function botStep() {
+    const rows = S().rows, open = CS.rowsOpen();
+    rows.forEach((r, i) => { if ((r.a.length || r.b.length) && !CS.match(r.a.concat(r.b))) r.a.concat(r.b).forEach(c => CS.place(c.uid, 0, 'hand')); });
+    const n = needs();
+    for (let i = 0; i < open; i++) {
+      if (rows[i].a.length || rows[i].b.length) continue;
+      let best = null; for (const r of D.recipes) { const s = score(r, n, []); if (s <= 0) continue; const p = picks(r, S().hand); if (p && (!best || s > best.s)) best = { s, p }; }
+      if (best) best.p.forEach((c, k) => CS.place(c.uid, i, k === 0 ? 'a' : 'b'));
+    }
+    for (const c of S().hand.slice()) if (C[c.id].pack || c.id === 'chest' || C[c.id].coin) CS.tapCard(c, document.querySelector('#hand'));
+    if (n.all.length > 80) for (const c of S().hand.filter(c => C[c.id].fam === 'res' && C[c.id].sell).slice(0, n.all.length - 70)) { S().hand.splice(S().hand.indexOf(c), 1); S().shells += C[c.id].sell; }
+  }
+  async function fastForward(tides) {
+    const S0 = S(), noads = S0.owned.noads, end = S0.tide + tides; S0.owned.noads = true;
+    for (let k = 0; S0.tide < end && k < tides * 40; k++) {
+      await new Promise(r => setTimeout(r, 40));              // card rewards arrive on timers: let them land, and let the page breathe
+      if (G.phase === 'tide') {
+        const b = [...document.querySelectorAll('#modal [data-buy]')].reverse().find(b => (D.packs.find(p => p.id === b.dataset.buy) || {}).price <= S0.shells - 2); if (b) b.click();
+        const nx = document.querySelector('#modal [data-next]'); if (nx) nx.click(); continue;
+      }
+      botStep(); for (let i = 0; i < 20; i++) CS.step(0.5);
+    }
+    S0.owned.noads = noads; S0.tut = Math.max(S0.tut, 3); CS.save();
+  }
+  function tidy() {
+    document.querySelectorAll('.reveal, .toast, .jz, .fly, .float, .ghost').forEach(e => e.remove());
+    const cb = document.querySelector('#combo'); if (cb) cb.classList.remove('on');
+    const hand = document.querySelector('#hand'); if (hand) hand.scrollLeft = 0;
+  }
+  // the moment: a row one card short of a recipe never made before (props set off camera)
+  let staged = null;
+  function stageMoment() {
+    const S0 = S(); let r = D.recipes.filter(r => !S0.discovered[r.id] && r.in.length <= 3 && !/^r_(baby|sub)$/.test(r.id) && r.time <= 6).sort((a, b) => a.time - b.time)[0];
+    if (!r) { r = D.recipes.find(x => x.id === 'r_ink') || D.recipes[0]; delete S0.discovered[r.id]; }
+    const row = 0; rowCards(row).forEach(c => CS.place(c.uid, 0, 'hand'));
+    const want = r.in.map(t => t === 'W' ? 'diver' : t), have = S0.hand.slice();
+    for (const id of want) { const k = have.findIndex(c => c.id === id && !c.asleep); if (k >= 0) have.splice(k, 1); else S0.hand.push(CS.mkCard(id)); }
+    const p = picks(r, S0.hand); if (!p) return;
+    p.slice(0, -1).forEach((c, k) => CS.place(c.uid, row, k === 0 ? 'a' : 'b'));
+    staged = { r, row, last: p[p.length - 1].id }; CS.renderAll();
+  }
+
+  // progression runs the game faster: its frame step is capped at 50 ms, so the rule speed follows the clock speed
+  function syncSpeed(A) { let last = performance.now(); const f = now => { if (!A.running()) { G.speed = 1; return; } const d = now - last; last = now; G.speed = Math.max(1, d / 50); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+
+  BETA.dbg = { plan, needs, picks, score };   // for tools/beta probes
+  BETA.game({
+    sfx: CS.SFX,
+    logo: () => (window.CSART && CSART.logoURL && CSART.logoURL()) || '',
+    endText: () => S().lang === 'fr' ? 'Joue gratuitement' : 'Play free',
+    progress: () => [S().tide, Object.keys(S().discovered).length, S().totals.made, S().goal, G.phase],
+    async prepare(save, A) {
+      if (A.opts.scene === 'onboarding') return;            // onboarding always starts from the title screen
+      await start(A);
+      if (save === 'milieu') await fastForward(6); else if (save === 'avance') await fastForward(16);
+      if (A.opts.ui === 'propre') S().owned.noads = true;
+      if (save !== 'neuf') S().hand.forEach(c => { c.asleep = 0; });   // a fresh tide: the divers worn out by the fast-forward are rested
+      if (save !== 'neuf') {   // the fast-forward wears out the resource spots: give back a fresh seabed so there is something to harvest on camera
+        for (const id of ['rock', 'seabed', 'vent', 'wreck', 'coralpatch', 'sandbank', 'octopus', 'seaweed', 'seaweed', 'seaweed', 'seaweed'])
+          if (C[id] && S().hand.filter(c => c.id === id).length < (id === 'seaweed' ? 4 : 1)) S().hand.push(CS.mkCard(id));
+      }
+      if (A.opts.scene === 'moment') stageMoment();
+      await A.wait(save === 'neuf' ? 600 : 2500); tidy(); CS.renderAll();   // let the fast-forward leftovers settle off camera
+    },
+    scenes: {
+      // title -> consent -> the tutorial rows -> first recipes discovered, first goals
+      async onboarding(A) { watch(A); await start(A); for (let i = 0; i < 40 && A.running(); i++) if (!(await turn(A))) await A.wait(500); },
+      // the satisfying core: drag cards into rows, harvests land in the hand, new recipes and combos
+      async boucle(A) { watch(A); let packs = 0; for (let i = 0; i < 30 && A.running(); i++) { const before = S().shells; const ok = await turn(A, { packs: packs < 1 }); if (S().shells < before) packs++; if (!ok) await A.wait(400); } },
+      // before/after: the colony grows, sped up
+      async progression(A) { watch(A); A.speed(Math.max(4, A.opts.vitesse)); syncSpeed(A); for (let i = 0; i < 200 && A.running(); i++) if (!(await turn(A))) await A.wait(400); },
+      // the wow: the last card goes on the row, the new recipe flips in the middle of the screen
+      async moment(A) {
+        watch(A); await A.wait(400);
+        if (staged) { await A.think(); await dragTo(A, staged.last, staged.row); }
+        for (let k = 0; k < 120 && A.running() && !document.querySelector('.reveal'); k++) await A.wait(100);
+        await settle(A); await A.wait(800);
+        for (let i = 0; i < 3 && A.running(); i++) if (!(await turn(A, { packs: false }))) await A.wait(400);
+      },
+      // plays on until stopped (long tests, balance, memory)
+      async idle(A) { watch(A); while (A.running()) if (!(await turn(A))) await A.wait(600); },
+    },
+  });
+})();
+</script>
+
+</body>
+</html>

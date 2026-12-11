@@ -808,7 +808,7 @@ function endStage() {
   S.coins += tip; S.xp += G.stageCoins + 20; checkLevel();
   if (has('grandma')) cardFound();
   const st = D.route.stages[S.stage]; S.stage++; save();
-  G.calm = S.level > lv0 || (S.stage < D.route.stages.length && D.route.stages[S.stage].scene !== st.scene);   /* a level up or a new landscape reached: no interstitial after it (Expert) */
+  G.calm = S.stage < D.route.stages.length && D.route.stages[S.stage].scene !== st.scene;   /* a new landscape reached: no interstitial after it (Expert 11/12: level ups no longer block it) */
   SFX.fanfare(); JUICE.confetti(50);
   if (S.stage >= D.route.stages.length) return cityArrival();
   openModal(`<div class="big">🏁</div><h2>${t('stageDone')}</h2><p>${t('stageTxt', { s: P(D.route.stages[S.stage].name) })}</p>
@@ -1038,7 +1038,7 @@ const Store = {
   async restore() { if (IAP) { try { this.own(await iap('restore')); } catch (e) { toast(t('buyFail')); return false; } } toast(t('restored')); return true; }
 };
 // free coins for a video (by choice): one every 10 min, 5 a day (data.js ads), so the garage keeps its pace
-const bonusN = () => D.ads.bonusCoins + S.level * D.ads.bonusPerLevel;
+const bonusN = () => Math.min(100, D.ads.bonusCoins + S.level * D.ads.bonusPerLevel);
 const bonusWait = () => { const b = S.bonus; if (b.day !== today()) { b.day = today(); b.n = 0; } return b.n >= D.ads.bonusPerDay ? -1 : Math.max(0, b.at + D.ads.bonusEverySec * 1000 - Date.now()) / 1000; };
 const fmtWait = s => Math.floor(s / 60) + ':' + String(Math.ceil(s % 60) % 60).padStart(2, '0');
 function bonusHtml() {

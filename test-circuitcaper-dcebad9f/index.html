@@ -1161,7 +1161,7 @@ function hideout() {
 }
 // free loot for a video (by choice): one every 10 min, 5 a day, so decorating keeps its pace
 const BONUS = { coins: 60, perStar: 5, everySec: 600, perDay: 5 };
-const bonusN = () => BONUS.coins + BONUS.perStar * Object.values(S.stars).reduce((a, b) => a + b, 0);
+const bonusN = () => Math.min(200, BONUS.coins + BONUS.perStar * Object.values(S.stars).reduce((a, b) => a + b, 0));
 const bonusWait = () => { const b = S.bonus; if (b.day !== today()) { b.day = today(); b.n = 0; } return b.n >= BONUS.perDay ? -1 : Math.max(0, b.at + BONUS.everySec * 1000 - Date.now()) / 1000; };
 const fmtWait = s => Math.floor(s / 60) + ':' + String(Math.ceil(s % 60) % 60).padStart(2, '0');
 function bonusHtml() {
